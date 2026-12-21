@@ -31,6 +31,8 @@
   --z-preloader: 200; /* intro curtain */
   --z-chrome: 300; /* fixed UI chrome (theme toggle) */
   --z-scroll-ui: 500; /* scroll progress bar + percentage readout */
+  --z-viewer: 550; /* full-screen artwork viewer (ArtGallery.tsx) — over
+     all chrome, but under the cursor so the pointer never vanishes in it */
   --z-cursor: 600; /* custom cursor, above everything */
 }
 

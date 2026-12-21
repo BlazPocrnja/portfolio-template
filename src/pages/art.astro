@@ -1,0 +1,59 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import ArtGallery from '@/components/ArtGallery';
+import Footer from '@/components/Footer.astro';
+import { artworks, hasPlaceholders } from '@/data/artworks';
+---
+<Layout title="Art — Blaz Pocrnja" description="Oil painting and mixed media by Blaz Pocrnja.">
+  <section class="section-pad art-hero">
+    <a href="/" class="back-link">← Home</a>
+    <h1>Art</h1>
+    <p class="art-lede">Oil painting and mixed media.</p>
+    {hasPlaceholders() && (
+      <p class="art-note">The wall is hung with stand-in photographs until the paintings are photographed.</p>
+    )}
+  </section>
+
+  <section class="section-pad art-body">
+    <ArtGallery client:load artworks={artworks} shuffle />
+  </section>
+
+  <Footer />
+</Layout>
+
+<style>
+  /* Same opening as /work, so the two bodies of work arrive the same way. */
+  .art-hero {
+    padding-top: clamp(4rem, 10vw, 7rem);
+    padding-bottom: 2rem;
+  }
+  .back-link {
+    display: inline-block;
+    margin-bottom: 1.5rem;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--fg-dim);
+  }
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(2.5rem, 8vw, 5rem);
+    letter-spacing: -0.005em;
+    margin: 0;
+  }
+  .art-lede {
+    font-family: var(--font-serif);
+    font-size: clamp(1.15rem, 2vw, 1.5rem);
+    color: var(--fg-dim);
+    margin: 0.75rem 0 0;
+  }
+  .art-note {
+    color: var(--fg-dim);
+    max-width: 46ch;
+    margin: 0.75rem 0 0;
+  }
+  .art-body {
+    padding-bottom: clamp(4rem, 10vw, 7rem);
+  }
+</style>

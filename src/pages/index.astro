@@ -3,14 +3,17 @@ import Layout from '@/layouts/Layout.astro';
 import Hero from '@/components/Hero';
 import AboutSection from '@/components/AboutSection.astro';
 import ProjectsList from '@/components/ProjectsList';
+import ArtGallery from '@/components/ArtGallery';
 import ContactSection from '@/components/ContactSection.astro';
 import Footer from '@/components/Footer.astro';
 import ScrollProgress from '@/components/ScrollProgress';
 import { projects } from '@/data/projects';
+import { artworks, hasPlaceholders } from '@/data/artworks';
 
 const sections = [
   { id: 'about', label: 'About' },
   { id: 'work', label: 'Work' },
+  { id: 'art', label: 'Art' },
   { id: 'contact', label: 'Contact' },
 ];
 ---
@@ -26,6 +29,15 @@ const sections = [
     <ProjectsList client:visible projects={projects} />
   </section>
 
+  <section class="section-pad art-section" id="art">
+    <h2 class="section-heading">Art</h2>
+    {hasPlaceholders() && (
+      <p class="art-note">Stand-in photographs until the paintings are photographed.</p>
+    )}
+    <ArtGallery client:visible artworks={artworks} limit={10} />
+    <a href="/art" class="art-more">All the art →</a>
+  </section>
+
   <ContactSection />
   <Footer />
 </Layout>
@@ -38,5 +50,30 @@ const sections = [
     letter-spacing: 0.04em;
     color: var(--fg-dim);
     margin-bottom: 1rem;
+  }
+  /* The art gets the same weight as the work above it: same heading, same
+     gutters, and real room on either side. */
+  .art-section {
+    padding-top: clamp(4rem, 10vw, 8rem);
+  }
+  .art-note {
+    color: var(--fg-dim);
+    margin: -0.25rem 0 1.25rem;
+  }
+  .art-more {
+    position: relative;
+    display: inline-block;
+    margin-top: 1.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    border-bottom: 1px solid var(--fg);
+    padding-bottom: 0.15rem;
+  }
+  .art-more::before {
+    content: '';
+    position: absolute;
+    inset: -10px -8px;
   }
 </style>

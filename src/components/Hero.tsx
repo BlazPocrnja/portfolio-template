@@ -16,6 +16,7 @@ const SOCIALS = [
 
 const NAV = [
   { label: 'Work', href: '/work' },
+  { label: 'Art', href: '/art' },
   { label: 'Info', href: '/info' },
   { label: 'Contact', href: '/contact' },
 ];
