@@ -3,6 +3,9 @@ dist/
 # generated types
 .astro/
 
+# impeccable design-review screenshots (throwaway captures)
+.impeccable/review/
+
 # dependencies
 node_modules/
 
