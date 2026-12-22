@@ -12,7 +12,7 @@ interface Props {
 
 const {
   title,
-  description = 'Creative developer portfolio — built with Astro, React and GSAP.',
+  description = 'Blaz Pocrnja is a full stack developer and painter in Vancouver, BC.',
 } = Astro.props;
 ---
 <!DOCTYPE html>
@@ -22,6 +22,9 @@ const {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
     <meta name="theme-color" content="#0a0a0a" />
     <link id="favicon" rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <!-- Druk Wide (--font-display) is used above the fold (hero name, preloader

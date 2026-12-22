@@ -28,7 +28,7 @@ export default function ProjectsList({ projects }: Props) {
   useEffect(() => {
     if (!previewRef.current) return;
     gsap.to(previewRef.current, {
-      opacity: active ? 1 : 0,
+      opacity: active?.cover ? 1 : 0,
       duration: active ? 0.4 : 0.25,
       ease: active ? 'power2.out' : 'power2.in',
     });
@@ -49,7 +49,7 @@ export default function ProjectsList({ projects }: Props) {
           onMouseEnter={() => setActive(p)}
           onMouseLeave={() => setActive(null)}
         >
-          <span className="proj-item-title">
+          <span className="proj-item-title chr-wraps">
             <HoverLink label={p.title} />
           </span>
           <span className="proj-item-date">{p.date}</span>
@@ -57,7 +57,7 @@ export default function ProjectsList({ projects }: Props) {
       ))}
 
       <div ref={previewRef} className="proj-preview" aria-hidden="true">
-        {active && (
+        {active?.cover && (
           <div className="proj-card">
             <div className="proj-meta">
               <span>{active.date}</span>
@@ -77,6 +77,7 @@ export default function ProjectsList({ projects }: Props) {
           display: flex;
           align-items: center;
           justify-content: space-between;
+          gap: 1.5rem;
           padding: 1.1rem 0.25rem;
           border-bottom: 1px solid var(--line);
           font-family: var(--font-display);
@@ -91,6 +92,7 @@ export default function ProjectsList({ projects }: Props) {
           opacity: 1 !important;
         }
         .proj-item-date {
+          flex: none;
           font-family: var(--font-mono);
           font-size: 0.8rem;
           color: var(--fg-dim);

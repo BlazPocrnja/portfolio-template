@@ -15,19 +15,20 @@ const Heading = headingLevel;
   <Heading class="contact-title">Contact</Heading>
 
   <ScrollReveal client:visible as="p" className="contact-dispo">
-    Looking for an <span class="other-accent">apprenticeship / role</span> starting soon.
-    Eager to join a team and contribute to ambitious projects.
+    I’m looking for a <span class="other-accent">full stack, front-end, or platform role</span>,
+    in Vancouver or remote.
   </ScrollReveal>
 
   <ScrollReveal client:visible as="p" className="contact-dispo" delay={0.1}>
-    I'm available for <span class="other-accent">freelance work worldwide</span>, on{' '}
-    <span class="other-accent">ambitious projects</span> and collaborations.
+    I also take on freelance work, and I’m glad to hear about exhibitions and studio visits.
   </ScrollReveal>
 
   <div class="contact-bottom">
-    <nav class="contact-socials" aria-label="Social links">
+    <nav class="contact-socials" aria-label="Profiles and documents">
       <a href="https://github.com/BlazPocrnja" target="_blank" rel="noopener noreferrer">GitHub</a>
       <a href="https://www.linkedin.com/in/blaz-pocrnja" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      <a href="/blaz-pocrnja-resume.pdf">Resume</a>
+      <a href="/blaz-pocrnja-art-cv.pdf">Art CV</a>
     </nav>
     <a class="contact-mail" href="mailto:bpocrnja@gmail.com">bpocrnja@gmail.com</a>
   </div>
@@ -64,7 +65,8 @@ const Heading = headingLevel;
   }
   .contact-socials {
     display: flex;
-    gap: 1.5rem;
+    flex-wrap: wrap;
+    gap: 1rem 1.5rem;
     font-size: 0.8rem;
     text-transform: uppercase;
     letter-spacing: 0.03em;

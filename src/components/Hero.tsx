@@ -1468,9 +1468,8 @@ export default function Hero() {
 
         <div ref={contentRef} className="hero-content">
           <div ref={taglineRef} className="hero-tagline">
-            Quiet creator, <span className="other-accent">bringing ideas to life</span>,
-            <br />
-            through motion, detail and softness.
+            Full stack developer and painter, making things that{' '}
+            <span className="other-accent">hold{'\u00a0'}together</span>.
           </div>
 
           <div className="hero-bottom">

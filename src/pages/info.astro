@@ -2,44 +2,137 @@
 import Layout from '@/layouts/Layout.astro';
 import Footer from '@/components/Footer.astro';
 
-const skillGroups = [
-  { title: 'Frontend', items: ['React', 'Astro', 'TypeScript', 'GSAP'] },
-  { title: 'Animation & 3D', items: ['GSAP / ScrollTrigger', 'Three.js', 'Lenis'] },
-  { title: 'Backend', items: ['Node.js', 'REST / GraphQL APIs'] },
-  { title: 'Tools', items: ['Git', 'Figma', 'Docker'] },
+interface Entry {
+  title: string;
+  when: string;
+  lines: string[];
+}
+
+const software: Entry[] = [
+  {
+    title: 'Full Stack Developer',
+    when: '2019–2026',
+    lines: [
+      'EllisDon',
+      'Started the front end of a construction quality platform, then led its microservice architecture and DevOps.',
+    ],
+  },
+  {
+    title: 'Junior Programmer',
+    when: '2017–2019',
+    lines: [
+      'Hole School of Construction Engineering, University of Alberta',
+      'Built safety, simulation, and quantity take-off tools.',
+    ],
+  },
+];
+
+const skills = [
+  { title: 'Interfaces', items: 'TypeScript, JavaScript, React, Redux, UI/UX design, Storybook' },
+  { title: 'Services', items: 'Node.js, Moleculer, Socket.IO, Redis, MySQL, SQL Server' },
+  { title: 'Infrastructure', items: 'Docker, Kubernetes, Helm, Azure, GitHub Actions' },
+  { title: 'Also', items: 'C#, .NET, Python, Java' },
+];
+
+const exhibitions: Entry[] = [
+  {
+    title: 'CONSTRUCTS AHEAD',
+    when: '2026',
+    lines: ['Neighbourhood Gallery, Emily Carr University of Art + Design', 'Untitled (Mutable Skin), oil on sewn scrap canvas, 62 × 65 in'],
+  },
+  {
+    title: 'Surviving the Present Tense',
+    when: '2026',
+    lines: ['Online exhibition, made with the Humus Collective for an Emily Carr art history course'],
+  },
+  {
+    title: 'Student group exhibitions',
+    when: '2025',
+    lines: ['4th Floor, Emily Carr University of Art + Design'],
+  },
+  {
+    title: 'Connection',
+    when: '2023',
+    lines: ['Dundarave Print Workshop + Gallery, Vancouver'],
+  },
+  {
+    title: 'Langara Fine Arts Graduation Exhibition',
+    when: '2023',
+    lines: ['Vancouver'],
+  },
+];
+
+const recognition = [
+  { title: 'Scholarships', items: 'BC Arts Council and Vancouver Art Guild, 2025–2026' },
+  { title: 'Collections', items: 'Langara College, Vancouver; 1948 Hostel, Chiang Mai' },
+];
+
+const education: Entry[] = [
+  {
+    title: 'BFA, Visual Arts',
+    when: '2024–2026',
+    lines: ['Emily Carr University of Art + Design', 'Coursework complete, conferral May 2027'],
+  },
+  { title: 'Diploma in Fine Arts', when: '2021–2023', lines: ['Langara College'] },
+  { title: 'BSc, Computer Science', when: '2019', lines: ['University of Alberta'] },
+];
+
+const halves = [
+  { title: 'Software', entries: software, notes: skills, pdf: '/blaz-pocrnja-resume.pdf', label: 'Resume (PDF)' },
+  { title: 'Art', entries: exhibitions, notes: recognition, pdf: '/blaz-pocrnja-art-cv.pdf', label: 'Art CV (PDF)' },
 ];
 ---
-<Layout title="Info — Blaz Pocrnja">
+<Layout title="Info — Blaz Pocrnja" description="Experience, exhibitions, and education of Blaz Pocrnja, a full stack developer and painter in Vancouver, BC.">
   <section class="section-pad info-hero">
     <a href="/" class="back-link">← Home</a>
-    <h1>Creative developer, focused on interfaces, motion and detail.</h1>
-    <p class="role-desc">
-      I craft tailor-made web experiences where technical precision meets emotion.
-      Passionate about animation, interaction and <em>detail</em>, always seeking the
-      symbiosis between art and information.
+    <h1>Developer and painter.</h1>
+    <p class="lede">
+      I studied computer science first, then went to art school while working as a developer.
+      I live in Vancouver, BC, and I’m open to work.
     </p>
-
-    <div class="meta-row">
-      <div>
-        <span class="meta-label">Based in</span>
-        <span class="meta-value">Vancouver, BC, Canada</span>
-      </div>
-      <div>
-        <span class="meta-label">Status</span>
-        <span class="meta-value">Open to work</span>
-      </div>
-    </div>
   </section>
 
-  <section class="section-pad skills">
-    {skillGroups.map((group) => (
-      <div class="skill-group">
-        <h3>{group.title}</h3>
-        <ul>
-          {group.items.map((item) => <li>{item}</li>)}
+  <div class="section-pad halves">
+    {halves.map((half) => (
+      <section class="half">
+        <h2>{half.title}</h2>
+        <ul class="entries">
+          {half.entries.map((entry) => (
+            <li>
+              <div class="entry-head">
+                <h3>{entry.title}</h3>
+                <span class="when">{entry.when}</span>
+              </div>
+              {entry.lines.map((line) => <p>{line}</p>)}
+            </li>
+          ))}
         </ul>
-      </div>
+        <dl>
+          {half.notes.map((note) => (
+            <div>
+              <dt>{note.title}</dt>
+              <dd>{note.items}</dd>
+            </div>
+          ))}
+        </dl>
+        <a href={half.pdf} class="pdf">{half.label}</a>
+      </section>
     ))}
+  </div>
+
+  <section class="section-pad education">
+    <h2>Education</h2>
+    <ul class="entries">
+      {education.map((entry) => (
+        <li>
+          <div class="entry-head">
+            <h3>{entry.title}</h3>
+            <span class="when">{entry.when}</span>
+          </div>
+          {entry.lines.map((line) => <p>{line}</p>)}
+        </li>
+      ))}
+    </ul>
   </section>
 
   <Footer />
@@ -48,8 +141,7 @@ const skillGroups = [
 <style>
   .info-hero {
     padding-top: clamp(4rem, 10vw, 7rem);
-    padding-bottom: clamp(3rem, 8vw, 5rem);
-    max-width: 60ch;
+    padding-bottom: clamp(3rem, 8vw, 6rem);
   }
   .back-link {
     display: inline-block;
@@ -61,57 +153,117 @@ const skillGroups = [
   }
   h1 {
     font-family: var(--font-display);
-    /* Druk Wide ships 700/900 only (see fonts.css); a 400 declaration here
-       silently resolves to the 700 file anyway, so say what actually renders. */
-    font-weight: 700;
-    font-size: clamp(1.8rem, 4.5vw, 3rem);
-    letter-spacing: -0.005em;
-    line-height: 1.15;
-    margin: 0 0 1.25rem;
+    font-weight: 900;
+    font-size: clamp(1.75rem, 7.5vw, 6rem);
+    line-height: 0.95;
+    letter-spacing: 0;
+    text-wrap: balance;
+    margin: 0 0 clamp(1.5rem, 3vw, 2.5rem);
   }
-  .role-desc {
-    color: var(--fg-dim);
-    font-size: 1.05rem;
-    margin-bottom: 2rem;
+  .lede {
+    font-family: var(--font-serif);
+    font-size: clamp(1.4rem, 2.6vw, 2.1rem);
+    line-height: 1.3;
+    max-width: 36ch;
+    text-wrap: pretty;
+    margin: 0;
   }
-  .role-desc em {
-    color: var(--accent);
-    font-style: italic;
-  }
-  .meta-row {
-    display: flex;
-    gap: 2.5rem;
-    border-top: 1px solid var(--line);
-    padding-top: 1.25rem;
-  }
-  .meta-label {
-    display: block;
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    color: var(--fg-dim);
-    margin-bottom: 0.25rem;
-  }
-  .skills {
+  /* Two equal halves, on purpose: neither practice is a footnote to the other. */
+  .halves {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 2rem;
-    padding-bottom: clamp(4rem, 8vw, 6rem);
-    border-top: 1px solid var(--line);
-    padding-top: 2.5rem;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(2.5rem, 6vw, 6rem);
   }
-  .skill-group h3 {
-    font-size: 0.85rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--fg-dim);
-    margin: 0 0 0.75rem;
+  .half {
+    display: flex;
+    flex-direction: column;
   }
-  .skill-group ul {
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.5rem, 3.4vw, 2.6rem);
+    line-height: 1;
+    margin: 0 0 1.5rem;
+  }
+  .entries {
     list-style: none;
     margin: 0;
     padding: 0;
+  }
+  .entries li {
+    border-top: 1px solid var(--line);
+    padding: 1.1rem 0 1.25rem;
+  }
+  .entry-head {
     display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-bottom: 0.35rem;
+  }
+  h3 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: 1.35rem;
+    line-height: 1.25;
+    margin: 0;
+  }
+  .when {
+    flex: none;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--fg-dim);
+  }
+  .entries p {
+    margin: 0.2rem 0 0;
+    line-height: 1.5;
+    max-width: 52ch;
+  }
+  .entries p + p {
+    color: var(--fg-dim);
+  }
+  dl {
+    border-top: 1px solid var(--line);
+    margin: 0;
+    padding: 1.25rem 0 2rem;
+    display: grid;
+    gap: 1rem;
+  }
+  dt {
+    color: var(--fg-dim);
+    margin-bottom: 0.15rem;
+  }
+  dd {
+    margin: 0;
+    line-height: 1.5;
+    max-width: 52ch;
+  }
+  .pdf {
+    position: relative;
+    align-self: flex-start;
+    margin-top: auto;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    border-bottom: 1px solid var(--fg);
+    padding-bottom: 0.15rem;
+  }
+  .pdf::before {
+    content: '';
+    position: absolute;
+    inset: -10px -8px;
+  }
+  .education {
+    padding-top: clamp(4rem, 9vw, 7rem);
+    padding-bottom: clamp(4rem, 8vw, 6rem);
+  }
+  @media (max-width: 860px) {
+    .halves {
+      grid-template-columns: 1fr;
+      gap: 4rem;
+    }
   }
 </style>

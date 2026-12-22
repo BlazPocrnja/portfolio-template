@@ -1,94 +1,236 @@
-export interface GalleryImage {
+export interface Figure {
   src: string;
-  // Real content, not decoration — describe what's actually in the shot
-  // ("dashboard filter panel in the open state"), not a generic label.
+  width: number;
+  height: number;
+  // Describe what's actually in the shot, not a generic label.
   alt: string;
+  caption?: string;
+}
+
+export interface Section {
+  heading: string;
+  body: string[];
+  figure?: Figure;
 }
 
 export interface Project {
   slug: string;
   title: string;
-  date: string; // "MM YYYY", shown in the list + preview card
-  year: string;
-  cover: string; // placeholder path, swap for real images in /public
+  date: string; // shown in the list, the preview card and beside the title
+  cover?: string; // 4:3-ish crop for the hover preview; leave out if there's no image
   description: string;
-  tags: string[];
-  gallery: GalleryImage[];
+  facts: { label: string; value: string }[];
+  link?: { label: string; href: string };
+  sections: Section[];
 }
 
-// Swap `cover`/`gallery` for real assets under /public/images/projects/*
-// Using a placeholder image service so the template runs with zero assets.
-const ph = (seed: string, w = 1200, h = 900) =>
-  `https://picsum.photos/seed/${seed}/${w}/${h}`;
+// The Ethos screens are drawn from art-src/work/*.html with invented projects,
+// people and companies, because the real ones show other people's data.
+const RECREATED = 'Recreated for this page with sample data.';
 
 export const projects: Project[] = [
   {
-    slug: 'project-one',
-    title: 'Project One',
-    date: '01 2025',
-    year: '2025',
-    cover: ph('project-one'),
+    slug: 'ethos',
+    title: 'Ethos',
+    date: '2019–2026',
+    cover: '/work/ethos-ncr.webp',
     description:
-      'A short one or two sentence summary of what this project is, who it was for, and what you were responsible for.',
-    tags: ['Web Design', 'Development', 'Animation'],
-    gallery: [
-      { src: ph('project-one-a'), alt: 'Replace with a specific description of this shot — e.g. "homepage hero on desktop".' },
-      { src: ph('project-one-b'), alt: 'Replace with a specific description of this shot — e.g. "mobile navigation, open state".' },
-      { src: ph('project-one-c'), alt: 'Replace with a specific description of this shot — e.g. "detail view of the interaction pattern".' },
+      'A quality platform for construction teams at EllisDon. I started its front end and was its top contributor for six years.',
+    facts: [
+      { label: 'Role', value: 'Full stack developer, UI/UX design' },
+      { label: 'Team', value: 'About six developers' },
+      { label: 'Built with', value: 'React, Redux, Node.js, Socket.IO, Redis, MySQL' },
+    ],
+    sections: [
+      {
+        heading: 'What it does',
+        body: [
+          'Large construction projects produce a steady stream of questions and defects. Ethos is where site teams raised them as requests for information (RFIs) and non-conformance reports (NCRs), sent them to the right reviewers, ran audits, and tracked equipment.',
+          'By early 2024 it held more than 280 projects and 4,300 user accounts.',
+        ],
+      },
+      {
+        heading: 'What I built',
+        body: [
+          'I set up the React front end in 2019 and designed the interface for the features I built: most of the RFI and NCR screens, drag-and-drop dashboards, live notifications, an equipment map, QR codes, and PDF and Excel exports.',
+          'A report passes through a set order of people and decisions, so its page opens with that order. You can see where the report is, who has it, and what happens next.',
+        ],
+        figure: {
+          src: '/work/ethos-ncr.webp',
+          width: 2160,
+          height: 1020,
+          alt: 'A non-conformance report in Ethos: a six-step progress line across the top, project details and a recommended fix below, and the coordinators and approvers down the right side.',
+          caption: `A non-conformance report, waiting on its fourth step. ${RECREATED}`,
+        },
+      },
+      {
+        heading: 'Who can do what',
+        body: [
+          'A foreman, a quality manager, and an outside designer need different things from the same report. I started the permission system in 2020. Administrators choose what each role can do, one permission at a time.',
+        ],
+        figure: {
+          src: '/work/ethos-roles.webp',
+          width: 2160,
+          height: 1125,
+          alt: 'The roles and permissions page: a list of thirteen job roles on the left with Quality Manager selected, and a table of permissions with checkboxes on the right.',
+          caption: `Permissions for one role. ${RECREATED}`,
+        },
+      },
+      {
+        heading: 'My share of it',
+        body: [
+          'I wrote close to half of the commits across the platform’s seven repositories, and helped newer developers find their way around them.',
+        ],
+      },
     ],
   },
   {
-    slug: 'project-two',
-    title: 'Project Two',
-    date: '06 2025',
-    year: '2025',
-    cover: ph('project-two'),
+    slug: 'ethos-services',
+    title: 'Ethos Services',
+    date: '2023–2025',
+    cover: '/work/ethos-services.webp',
     description:
-      'Replace this with real project copy. Keep it tight — one idea, one outcome.',
-    tags: ['Branding', 'Interactive'],
-    gallery: [
-      { src: ph('project-two-a'), alt: 'Replace with a specific description of this shot.' },
-      { src: ph('project-two-b'), alt: 'Replace with a specific description of this shot.' },
+      'Moving a growing platform from one server to services that deploy and scale on their own.',
+    facts: [
+      { label: 'Role', value: 'Architecture, back end, DevOps' },
+      { label: 'Company', value: 'EllisDon' },
+      { label: 'Built with', value: 'TypeScript, Node.js, Moleculer, Redis, Docker, Kubernetes, Helm, Azure' },
+    ],
+    sections: [
+      {
+        heading: 'Why split it',
+        body: [
+          'Ethos began as a single Express server. As it grew, email, notifications, and scheduled reports needed room of their own. In January 2023 I started moving that work into separate services.',
+        ],
+      },
+      {
+        heading: 'The services',
+        body: [
+          'One service sends every email, text message, and in-app notification. Another runs scheduled tasks such as equipment reports and reminders. A third controls which outside systems can reach Ethos data. They pass messages through Redis, so each can be changed and deployed without touching the others.',
+        ],
+        figure: {
+          src: '/work/ethos-services.webp',
+          width: 2160,
+          height: 1350,
+          alt: 'Architecture diagram: the Ethos web app talks to the core API, the admin console talks to the access service, and both connect through a Redis message bus to the notification service and the scheduler.',
+          caption: 'Outlined in red: the services I created.',
+        },
+      },
+      {
+        heading: 'Keys for other systems',
+        body: [
+          'I designed an API key system where every key has its own scopes and expiry date. Keys can be replaced, revoked, or archived from an admin console I also built. The work supported the company’s SOC 2 certification.',
+        ],
+        figure: {
+          src: '/work/ethos-keys.webp',
+          width: 2160,
+          height: 1005,
+          alt: 'The admin console’s API key table, listing each key’s name, client, scopes and days until it expires, with actions to roll, revoke or archive it.',
+          caption: `Keys nearing expiry change colour. ${RECREATED}`,
+        },
+      },
+      {
+        heading: 'Getting it live',
+        body: [
+          'I packaged the services with Docker, wrote the Helm charts that run them on Kubernetes, and set up GitHub Actions to build and deploy them to Azure. I also looked after DNS and certificates.',
+        ],
+      },
     ],
   },
   {
-    slug: 'project-three',
-    title: 'Project Three',
-    date: '09 2025',
-    year: '2025',
-    cover: ph('project-three'),
-    description: 'Another placeholder entry — duplicate this shape for each real project.',
-    tags: ['Mobile App', 'UI/UX'],
-    gallery: [
-      { src: ph('project-three-a'), alt: 'Replace with a specific description of this shot.' },
-      { src: ph('project-three-b'), alt: 'Replace with a specific description of this shot.' },
-      { src: ph('project-three-c'), alt: 'Replace with a specific description of this shot.' },
+    slug: 'surviving-the-present-tense',
+    title: 'Surviving the Present Tense',
+    date: '2026',
+    cover: '/work/surviving.webp',
+    description:
+      'An online exhibition about imagining new futures, made with three classmates at Emily Carr.',
+    facts: [
+      { label: 'Role', value: 'Development and design' },
+      { label: 'With', value: 'Jade Fair, Kobe Ko, Belin Canbulat (Humus Collective)' },
+      { label: 'Built with', value: 'Astro, TypeScript, GSAP, Sanity' },
+    ],
+    link: { label: 'Visit the exhibition', href: 'https://ahis-325-exhibition-frontend.vercel.app' },
+    sections: [
+      {
+        heading: 'The exhibition',
+        body: [
+          'For an art history course on art and the social imaginary, the four of us brought together eleven artists, from H. R. Giger and Wangechi Mutu to Shuvinai Ashoona, who picture life outside the present order.',
+        ],
+        figure: {
+          src: '/work/surviving.webp',
+          width: 2160,
+          height: 1350,
+          alt: 'The exhibition’s opening page: its title and introduction on white, with small grey dots forming Game of Life patterns behind them.',
+        },
+      },
+      {
+        heading: 'Building it',
+        body: [
+          'I started from an open-source Astro and Sanity template and reworked it into an exhibition. I added a gallery that takes images and video, touch swiping, an essay section, and an opening page that runs Conway’s Game of Life behind the text.',
+          'The works and essay live in a content system, so they can be edited without touching the code.',
+        ],
+      },
     ],
   },
   {
-    slug: 'project-four',
-    title: 'Project Four',
-    date: '11 2025',
-    year: '2025',
-    cover: ph('project-four'),
-    description: 'Placeholder description text for the fourth project entry.',
-    tags: ['Three.js', 'WebGL'],
-    gallery: [
-      { src: ph('project-four-a'), alt: 'Replace with a specific description of this shot.' },
-      { src: ph('project-four-b'), alt: 'Replace with a specific description of this shot.' },
+    slug: 'this-site',
+    title: 'This Site',
+    date: '2026',
+    cover: '/work/site-hero.webp',
+    description: 'A portfolio that gives software and painting the same amount of room.',
+    facts: [
+      { label: 'Role', value: 'Design and development' },
+      { label: 'Built with', value: 'Astro, React, TypeScript, GSAP' },
+    ],
+    sections: [
+      {
+        heading: 'A paper lightbox',
+        body: [
+          'The opening scene is modelled on a laser-cut lightbox. Engravings stand at different depths, and scrolling moves the camera through the frame and past each one.',
+          'Every figure is a single-colour cut-out, so the same artwork is a shadow play in the dark theme and a paper theatre in the light one.',
+        ],
+        figure: {
+          src: '/work/site-hero.webp',
+          width: 2160,
+          height: 1350,
+          alt: 'The home page’s opening scene in the dark theme: engraved figures and clouds layered inside a decorated frame, with the name Blaz Pocrnja in large type.',
+        },
+      },
+      {
+        heading: 'A wall for the paintings',
+        body: [
+          'The art page hangs work at its true proportions, uncropped. Opening a piece lifts it off the wall to full screen, and closing it puts it back.',
+        ],
+      },
+      {
+        heading: 'Paper, too',
+        body: [
+          'My resume and art CV are web pages as well. A small Node script prints them to the PDFs linked on this site.',
+        ],
+      },
     ],
   },
   {
-    slug: 'project-five',
-    title: 'Project Five',
-    date: '02 2026',
-    year: '2026',
-    cover: ph('project-five'),
-    description: 'Placeholder description text for the fifth project entry.',
-    tags: ['Full-Stack', 'Database'],
-    gallery: [
-      { src: ph('project-five-a'), alt: 'Replace with a specific description of this shot.' },
-      { src: ph('project-five-b'), alt: 'Replace with a specific description of this shot.' },
+    slug: 'construction-research',
+    title: 'Construction Research',
+    date: '2017–2019',
+    description:
+      'Tools for researchers and industry partners at the University of Alberta’s Hole School of Construction Engineering.',
+    facts: [
+      { label: 'Role', value: 'Junior programmer' },
+      { label: 'Built with', value: 'React, Django, Python, C#, .NET' },
+    ],
+    sections: [
+      {
+        heading: 'Safer job sites',
+        body: ['I created a React and Django app for hazard assessments at Ledcor, a construction company.'],
+      },
+      {
+        heading: 'Simulation and measurement',
+        body: [
+          'I built charts for Simphony.NET, the school’s construction simulation software, and a tool that takes material quantities from 3D building models in Navisworks.',
+        ],
+      },
     ],
   },
 ];

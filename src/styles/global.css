@@ -197,10 +197,17 @@ img {
 }
 .chr-chars {
   display: inline-flex;
+  column-gap: 0.32em;
 }
-.ch-space {
-  display: inline-block;
-  width: 0.32em;
+.ch-word {
+  display: inline-flex;
+}
+/* For labels long enough to need a second line on a phone (project titles). */
+.chr-wraps {
+  min-width: 0;
+}
+.chr-wraps .chr-chars {
+  flex-wrap: wrap;
 }
 .ch-wrap {
   position: relative;

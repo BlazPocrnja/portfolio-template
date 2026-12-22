@@ -4,11 +4,11 @@ import ArtGallery from '@/components/ArtGallery';
 import Footer from '@/components/Footer.astro';
 import { artworks, hasPlaceholders } from '@/data/artworks';
 ---
-<Layout title="Art — Blaz Pocrnja" description="Oil painting and mixed media by Blaz Pocrnja.">
+<Layout title="Art — Blaz Pocrnja" description="Paintings, prints, and drawings by Blaz Pocrnja.">
   <section class="section-pad art-hero">
     <a href="/" class="back-link">← Home</a>
     <h1>Art</h1>
-    <p class="art-lede">Oil painting and mixed media.</p>
+    <p class="art-lede">Paintings, prints, and drawings.</p>
     {hasPlaceholders() && (
       <p class="art-note">The wall is hung with stand-in photographs until the paintings are photographed.</p>
     )}

@@ -90,7 +90,8 @@ import HoverLink from './HoverLink';
   }
   .footer-name {
     font-family: var(--font-display);
-    font-size: clamp(3rem, 14vw, 10rem);
+    /* "Pocrnja." is ~6.8em wide: keep it inside the gutters on a phone. */
+    font-size: min(clamp(3rem, 14vw, 10rem), calc((100vw - 2 * var(--container-pad)) / 7));
     font-weight: 900;
     letter-spacing: 0;
     line-height: 0.9;
