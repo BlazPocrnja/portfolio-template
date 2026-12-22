@@ -7,7 +7,7 @@ One-page US Letter documents in HTML/CSS, printed to PDF with the locally instal
 - `base.css`: fonts, page size and hairlines, shared by every template folder here
 
 ```
-npm run resume        # both, into resume/dist/
+npm run resume        # both, into resume/dist/ and public/
 npm run resume art    # just one
 ```
 
@@ -15,7 +15,7 @@ For live previews, run `npm run dev` and open `/resume/`. Edits to a template sh
 
 Text goes in `index.html`; spacing and colors are the variables in `style.css`. The page is fixed at one sheet, so anything past the bottom edge is cut off.
 
-This folder is outside `src/` and `public/`, so it is not part of the deployed site (`scripts/resume-preview.mjs` adds the dev-only preview).
+The site links to the copies in `public/` (`blaz-pocrnja-resume.pdf` and `blaz-pocrnja-art-cv.pdf`), so run `npm run resume` after an edit and commit them. The HTML here is not deployed; `scripts/resume-preview.mjs` adds the dev-only preview.
 
 ## Fonts
 

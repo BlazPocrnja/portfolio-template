@@ -1,10 +1,11 @@
 /* Art CV. Everything not set here comes from ../sidebar/style.css. */
-.main { grid-template-rows: 245pt 200pt 1fr 59.23pt; }
+.main { grid-template-rows: 314pt 192pt 1fr 59.23pt; }
 
 .exhibitions { --pad-top: 21.79pt; --h2-gap: 12.8pt; }
 .exhibitions article { display: grid; grid-template-columns: 78pt 1fr; }
 .exhibitions article p { grid-column: 2; }
 .exhibitions article + article { margin-top: 10pt; }
+em { font-style: normal; font-weight: 500; }
 
 .awards, .collections, .education, .work { --pad-top: 22.21pt; --h2-gap: 12.8pt; }
 .awards, .collections, .work { padding-right: 8pt; }

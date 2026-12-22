@@ -1,14 +1,18 @@
 // Prints each resume/<template>/index.html to resume/dist/<template>.pdf using
-// the locally installed Chrome or Edge.   npm run resume [template ...]
+// the locally installed Chrome or Edge, then copies the ones the site links to
+// into public/.   npm run resume [template ...]
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { mkdir, mkdtemp, readdir, rm, stat } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, readdir, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = fileURLToPath(new URL('../resume/', import.meta.url));
 const outDir = resolve(process.env.RESUME_OUT ?? join(root, 'dist'));
+
+// Download names used by the site. Skipped when RESUME_OUT redirects the output.
+const published = { sidebar: 'blaz-pocrnja-resume.pdf', art: 'blaz-pocrnja-art-cv.pdf' };
 
 const browser = [
   process.env.CHROME_PATH,
@@ -47,6 +51,9 @@ async function print(name) {
     });
     const { size } = await stat(pdf);
     console.log(`${pdf} (${Math.round(size / 1024)} KB)`);
+    if (published[name] && !process.env.RESUME_OUT) {
+      await copyFile(pdf, fileURLToPath(new URL(`../public/${published[name]}`, import.meta.url)));
+    }
   } finally {
     await rm(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
   }
