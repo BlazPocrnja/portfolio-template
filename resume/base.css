@@ -1,0 +1,43 @@
+/* Shared by every resume template: fonts, page size, reset, hairlines.
+   All sizes are in pt so CSS numbers match the printed page (Letter = 612 x 792pt).
+
+   Every face overrides its ascent/descent to .95/.25em, so in any font:
+   baseline = top of line + line-height / 2 + .35em */
+
+@font-face { font-family: "Resume Sans"; font-weight: 400; src: url(fonts/resume-sans-regular.woff2); ascent-override: 95%; descent-override: 25%; line-gap-override: 0%; }
+@font-face { font-family: "Resume Sans"; font-weight: 500; src: url(fonts/resume-sans-medium.woff2); ascent-override: 95%; descent-override: 25%; line-gap-override: 0%; }
+@font-face { font-family: "Resume Sans"; font-weight: 700; src: url(fonts/resume-sans-bold.woff2); ascent-override: 95%; descent-override: 25%; line-gap-override: 0%; }
+
+@page { size: 612pt 792pt; margin: 0; }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+body, h1, h2, h3, p, ul { margin: 0; padding: 0; font: inherit; }
+ul { list-style: none; }
+a { color: inherit; text-decoration: none; }
+
+.page {
+  position: relative;
+  width: 612pt;
+  height: 792pt;
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* Hairlines. Chrome rounds borders up to a full pixel, so these are 1px boxes
+   scaled down to --hairline (a unitless fraction of 1px). */
+.rule-top::before, .rule-left::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: var(--rule);
+}
+.rule-top::before { width: 100%; height: 1px; transform: translateY(-50%) scaleY(var(--hairline)); }
+.rule-left::after { height: 100%; width: 1px; transform: translateX(-50%) scaleX(var(--hairline)); }
+
+@media screen {
+  html { background: #777; }
+  .page { margin: 24px auto; }
+}
