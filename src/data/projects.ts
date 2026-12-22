@@ -132,7 +132,7 @@ export const projects: Project[] = [
       {
         heading: 'Getting it live',
         body: [
-          'I packaged the services with Docker, wrote the Helm charts that run them on Kubernetes, and set up GitHub Actions to build and deploy them to Azure. I also looked after DNS and certificates.',
+          'I wrote nearly all of the deployment code across six repositories: the Docker images, a Helm chart for running on Kubernetes, and the GitHub Actions that build and deploy to Azure. I also looked after DNS and certificates, and helped our data scientist deploy AI models to Azure.',
         ],
       },
     ],

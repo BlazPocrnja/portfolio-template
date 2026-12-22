@@ -28,7 +28,7 @@
 .side-arrow { position: absolute; top: 36.32pt; left: 41.54pt; width: 35.5pt; height: 35.5pt; }
 
 /* Main column */
-.main { position: relative; display: grid; grid-template-rows: 123pt 1fr 244pt 59.23pt; }
+.main { position: relative; display: grid; grid-template-rows: 102pt 1fr 242pt 59.23pt; }
 section { position: relative; padding: var(--pad-top) 46.78pt 0 26.27pt; }
 h2 { font-size: 21.16pt; line-height: 24pt; margin-bottom: var(--h2-gap); }
 h3 { font-weight: 700; margin-bottom: 1pt; }
