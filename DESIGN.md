@@ -130,7 +130,7 @@ One WebGL context paints every field on the page and skips the ones off screen. 
 - **Character roll** (`HoverLink.tsx`, `.chr-hover`): short interactive labels.
 - **Text link** (`.text-link`): a one-pixel underline.
 - **Hero, "The Shadow Box"** (`Hero.tsx`): the owner's engravings at real depths, flown through on scroll, printed over the sky field. The brain is the focus in both themes and nothing else in the scene may be as bright. In the light theme it stands dark against a pale sun, and the devil and cockatrice are ink over a burnt plate in the sky's own tones; in the dark theme the figures are pale. The floor darkens toward the bottom so the name and nav can be read.
-- **Resume and art CV** (`resume/`): the same ink and type on a lighter grey, with a still of a field down the side: ungraded crops from the shader, a different one each, in the footer's colours and in the About panel's, a little under half black, with the shader's own prism edges (settings in `resume/README.md`). A plain diagonal arrow sits above the role; the hero's figures and stars stay on the site.
+- **Resume and art CV** (`resume/`): the light theme's own grey, inks and rules, value for value (section headings in the loud oxide, everything else in `--fg`), with a still of a field down the side: ungraded crops from the shader, a different one each, in the footer's colours and in the About panel's, a little under half black, with the shader's own prism edges (settings in `resume/README.md`). A plain diagonal arrow sits above the role; the hero's figures and stars stay on the site.
 
 ## 6. Do's and Don'ts
 

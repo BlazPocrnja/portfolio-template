@@ -19,7 +19,7 @@ The site links to the copies in `public/` (`blaz-pocrnja-resume.pdf` and `blaz-p
 
 ## Look
 
-The same system as the site (see `DESIGN.md`): Aileron, one oxide ink on grey, and a strip of the site's field down the side. `img/footer.jpg` (resume) and `img/about.jpg` (CV) are straight, ungraded stills of the shader in `src/lib/field.ts`: a different crop for each, in the colours of the site's footer and its About panel. Each template picks one with `--field`.
+The same system as the site (see `DESIGN.md`): Aileron, the light theme's grey, its bright red for section headings and its darker red for everything else, and a strip of the site's field down the side. `img/footer.jpg` (resume) and `img/about.jpg` (CV) are straight, ungraded stills of the shader in `src/lib/field.ts`: a different crop for each, in the colours of the site's footer and its About panel. Each template picks one with `--field`.
 
 Both are `mode: 'hide', grain: 0.16` with reduced motion on, drawn 2405 × 360 and turned a quarter counter-clockwise. The stops are the site's, a little deeper at the bright end so the pale name reads:
 

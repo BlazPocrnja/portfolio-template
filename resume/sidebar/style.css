@@ -1,12 +1,13 @@
 :root {
-  /* The site's grey, a step lighter so it prints clean, and its one ink:
-     --loud for headings, --ink a shade darker for reading. */
-  --paper: #e6e5e2;
-  --ink: #7a1a04;
+  /* The site's light theme, value for value (src/styles/global.css):
+     --paper is its --bg, --ink its --fg, --rule its --line. Section headings
+     take --loud and everything else --ink, so the red changes with size. */
+  --paper: #d9d8d5;
+  --ink: #9c2004;
   --loud: #c72808;
-  --pale: #e6e5e2;
-  --rule: #c72808;
-  --hairline: .6;
+  --pale: #dddbd6;
+  --rule: rgba(156, 32, 4, 0.5);
+  --hairline: 1;
   --field: url(../img/footer.jpg);
   --text: 12.6pt;
   --leading: 15.79pt;
