@@ -111,7 +111,10 @@ export default function Marquee({ text, speed = 60 }: Props) {
         ))}
       </div>
       <style>{`
+        /* Positioned so it paints over the wood grain behind it, which would
+           otherwise hide the hover fill. */
         .marquee {
+          position: relative;
           display: block;
           width: 100%;
           overflow: hidden;
@@ -122,7 +125,8 @@ export default function Marquee({ text, speed = 60 }: Props) {
           padding: 0.85rem 0;
           transition: background 0.3s ease, color 0.3s ease;
         }
-        .marquee:hover {
+        .marquee:hover,
+        .marquee:focus-visible {
           background: var(--fg);
         }
         .marquee-track {
@@ -134,7 +138,8 @@ export default function Marquee({ text, speed = 60 }: Props) {
           color: var(--fg);
           transition: color 0.3s ease;
         }
-        .marquee:hover .marquee-track {
+        .marquee:hover .marquee-track,
+        .marquee:focus-visible .marquee-track {
           color: var(--bg);
         }
       `}</style>
