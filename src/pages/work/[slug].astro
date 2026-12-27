@@ -1,5 +1,6 @@
 ---
 import Layout from '@/layouts/Layout.astro';
+import PageBand from '@/components/PageBand.astro';
 import Footer from '@/components/Footer.astro';
 import HoverLink from '@/components/HoverLink';
 import { projects } from '@/data/projects';
@@ -7,17 +8,23 @@ import { projects } from '@/data/projects';
 export function getStaticPaths() {
   return projects.map((project, i) => ({
     params: { slug: project.slug },
-    props: { project, next: projects[(i + 1) % projects.length] },
+    props: { project, index: i, next: projects[(i + 1) % projects.length] },
   }));
 }
 
-const { project, next } = Astro.props;
+const { project, next, index } = Astro.props;
+// Each project keeps its own field, so the pages are told apart at a glance.
+const look = ([
+  { tone: 'ember', seed: 2 },
+  { tone: 'coal', seed: 10 },
+  { tone: 'violet', seed: 5 },
+  { tone: 'ember', seed: 13 },
+  { tone: 'coal', seed: 7 },
+] as const)[index % 5];
 ---
 <Layout title={`${project.title} — Blaz Pocrnja`} description={project.description}>
+  <PageBand title={project.title} back={{ href: '/work', label: 'Back to work' }} tone={look.tone} seed={look.seed} />
   <article class="detail section-pad">
-    <a href="/work" class="back-link">← Back to work</a>
-
-    <h1>{project.title}</h1>
     <p class="detail-desc">{project.description}</p>
 
     <dl class="facts">
@@ -71,30 +78,14 @@ const { project, next } = Astro.props;
 
 <style>
   .detail {
-    padding-top: clamp(4rem, 10vw, 7rem);
+    padding-top: clamp(2rem, 5vw, 4rem);
     padding-bottom: 4rem;
   }
-  .back-link {
-    display: inline-block;
-    margin-bottom: 2rem;
-    font-size: 0.85rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--fg-dim);
-  }
-  h1 {
-    font-family: var(--font-display);
-    font-weight: 900;
-    font-size: clamp(2rem, 8vw, 6rem);
-    line-height: 0.95;
-    letter-spacing: 0;
-    text-wrap: balance;
-    margin: 0 0 clamp(1.5rem, 3vw, 2.5rem);
-  }
   .detail-desc {
-    font-family: var(--font-serif);
-    font-size: clamp(1.5rem, 3vw, 2.4rem);
-    line-height: 1.25;
+    font-size: clamp(1.5rem, 3.2vw, 2.9rem);
+    font-weight: 700;
+    letter-spacing: -0.045em;
+    line-height: 1.05;
     max-width: 30ch;
     text-wrap: pretty;
     margin: 0 0 clamp(2.5rem, 6vw, 4.5rem);
@@ -108,11 +99,7 @@ const { project, next } = Astro.props;
     margin: 0;
   }
   dt {
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-    color: var(--fg-dim);
+    font-weight: 700;
     margin-bottom: 0.35rem;
   }
   dd {
@@ -124,12 +111,8 @@ const { project, next } = Astro.props;
     position: relative;
     display: inline-block;
     margin-top: 2rem;
-    font-family: var(--font-mono);
-    font-size: 0.85rem;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-    border-bottom: 1px solid var(--fg);
-    padding-bottom: 0.15rem;
+    font-weight: 700;
+    border-bottom: 1px solid currentColor;
   }
   .visit::before {
     content: '';
@@ -143,10 +126,12 @@ const { project, next } = Astro.props;
     margin-top: clamp(4rem, 9vw, 7.5rem);
   }
   h2 {
-    font-family: var(--font-serif);
-    font-weight: 400;
-    font-size: clamp(1.4rem, 2.2vw, 1.9rem);
-    line-height: 1.2;
+    font-weight: 800;
+    font-size: clamp(1.9rem, 3.4vw, 3.2rem);
+    letter-spacing: -0.055em;
+    line-height: 0.88;
+    text-transform: uppercase;
+    color: var(--loud);
     margin: 0;
   }
   .chapter-body p {
@@ -164,8 +149,6 @@ const { project, next } = Astro.props;
     display: block;
     width: 100%;
     height: auto;
-    border: 1px solid var(--line);
-    border-radius: 4px;
   }
   figcaption {
     margin-top: 0.75rem;
@@ -179,20 +162,18 @@ const { project, next } = Astro.props;
     justify-content: space-between;
     gap: 0.5rem 2rem;
     margin-top: clamp(5rem, 11vw, 9rem);
-    padding: 1.5rem 0;
-    border-block: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
   }
   .next-label {
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-    color: var(--fg-dim);
+    font-weight: 700;
   }
   .next-title {
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: clamp(1.4rem, 3.2vw, 2.1rem);
+    font-weight: 800;
+    font-size: clamp(1.9rem, 5.1vw, 5.6rem);
+    letter-spacing: -0.055em;
+    line-height: 0.9;
+    text-transform: uppercase;
+    color: var(--loud);
   }
   @media (max-width: 760px) {
     .chapter {

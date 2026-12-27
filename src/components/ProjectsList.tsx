@@ -2,14 +2,18 @@ import { useEffect, useRef, useState } from 'react';
 import { gsap } from '@/lib/gsap';
 import type { Project } from '@/data/projects';
 import HoverLink from './HoverLink';
+import Field from './Field';
 
 interface Props {
   projects: Project[];
 }
 
+const CARD_W = 260;
+
 export default function ProjectsList({ projects }: Props) {
   const previewRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState<Project | null>(null);
+  const [lit, setLit] = useState<string | null>(null); // keyboard focus lights a row too, without the preview
   const quickX = useRef<((v: number) => void) | null>(null);
   const quickY = useRef<((v: number) => void) | null>(null);
 
@@ -34,25 +38,39 @@ export default function ProjectsList({ projects }: Props) {
     });
   }, [active]);
 
+  // The card keeps to the open end of the row, so it never covers the title
+  // it belongs to; only its height follows the pointer.
   const handleMove = (e: React.MouseEvent) => {
-    quickX.current?.(e.clientX);
+    const row = e.target instanceof Element ? e.target.closest('.proj-item') : null;
+    const title = row?.querySelector('.proj-item-title')?.getBoundingClientRect();
+    if (title) {
+      const half = CARD_W / 2 + 28;
+      const fromLeft = title.left < window.innerWidth - title.right;
+      const x = fromLeft ? title.right + half : title.left - half;
+      quickX.current?.(Math.min(window.innerWidth - half, Math.max(half, x)));
+    }
     quickY.current?.(e.clientY);
   };
 
   return (
     <div className="projects-list" onMouseMove={handleMove}>
-      {projects.map((p) => (
+      {projects.map((p, i) => (
         <a
           key={p.slug}
           href={`/work/${p.slug}`}
           className="proj-item"
           onMouseEnter={() => setActive(p)}
           onMouseLeave={() => setActive(null)}
+          onFocus={() => setLit(p.slug)}
+          onBlur={() => setLit(null)}
         >
+          <span className="proj-wipe">
+            <Field mode="ember" seed={i * 2 + 2} scale={0.55} speed={2.2} active={active?.slug === p.slug || lit === p.slug} />
+          </span>
           <span className="proj-item-title chr-wraps">
             <HoverLink label={p.title} />
           </span>
-          <span className="proj-item-date">{p.date}</span>
+          <span className="proj-item-date">({p.date})</span>
         </a>
       ))}
 
@@ -71,39 +89,68 @@ export default function ProjectsList({ projects }: Props) {
       <style>{`
         .projects-list {
           position: relative;
-          border-top: 1px solid var(--line);
         }
+        /* An index page: each title sits on its own rule, and the entries
+           swing from one margin to the other. */
         .proj-item {
+          position: relative;
           display: flex;
-          align-items: center;
+          align-items: baseline;
           justify-content: space-between;
           gap: 1.5rem;
-          padding: 1.1rem 0.25rem;
+          padding: clamp(1.1rem, 2.4vw, 2.2rem) 0 0;
           border-bottom: 1px solid var(--line);
           font-family: var(--font-display);
-          font-size: clamp(1.4rem, 3.2vw, 2.1rem);
-          font-weight: 700;
-          transition: opacity 0.3s;
+          font-size: clamp(1.9rem, 5.1vw, 5.6rem);
+          font-weight: 800;
+          line-height: 0.9;
+          letter-spacing: -0.055em;
+          text-transform: uppercase;
+          color: var(--loud);
+          transition: color 0.25s;
         }
-        .projects-list:hover .proj-item {
-          opacity: 0.35;
+        .proj-item:nth-of-type(even) {
+          flex-direction: row-reverse;
         }
-        .proj-item:hover {
-          opacity: 1 !important;
+        .proj-item:nth-of-type(even) .proj-item-title {
+          text-align: right;
+        }
+        .proj-item:nth-of-type(even) .chr-chars {
+          justify-content: flex-end;
+        }
+        .proj-item-title,
+        .proj-item-date {
+          position: relative;
         }
         .proj-item-date {
           flex: none;
-          font-family: var(--font-mono);
-          font-size: 0.8rem;
-          color: var(--fg-dim);
-          text-transform: uppercase;
-          letter-spacing: 0.03em;
+          font-size: 1rem;
+          line-height: 1;
+          letter-spacing: -0.02em;
+          font-weight: 700;
+        }
+        /* The field wipes up behind the row the pointer is on. */
+        .proj-wipe {
+          position: absolute;
+          inset: 0 calc(var(--container-pad) * -1);
+          overflow: hidden;
+          transform: scaleY(0);
+          transform-origin: bottom;
+          transition: transform 0.45s var(--ease-out);
+        }
+        .proj-item:hover,
+        .proj-item:focus-visible {
+          color: var(--pale);
+        }
+        .proj-item:hover .proj-wipe,
+        .proj-item:focus-visible .proj-wipe {
+          transform: scaleY(1);
         }
         .proj-preview {
           position: fixed;
           top: 0;
           left: 0;
-          width: 220px;
+          width: ${CARD_W}px;
           pointer-events: none;
           opacity: 0;
           z-index: var(--z-preview);
@@ -111,18 +158,13 @@ export default function ProjectsList({ projects }: Props) {
         }
         .proj-card {
           background: var(--bg-elevated);
-          border: 1px solid var(--line);
           overflow: hidden;
-          border-radius: 4px;
         }
         .proj-meta {
           display: flex;
           justify-content: space-between;
           padding: 0.4rem 0.6rem;
-          font-family: var(--font-mono);
-          font-size: 0.65rem;
-          text-transform: uppercase;
-          letter-spacing: 0.05em;
+          font-size: 0.8rem;
           color: var(--fg-dim);
         }
         .proj-card img {
@@ -132,6 +174,9 @@ export default function ProjectsList({ projects }: Props) {
         }
         @media (hover: none) {
           .proj-preview { display: none; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .proj-wipe { transition: none; }
         }
       `}</style>
     </div>

@@ -4,20 +4,20 @@ import HoverLink from './HoverLink';
 type Theme = 'dark' | 'light';
 
 function readTheme(): Theme {
-  if (typeof document === 'undefined') return 'dark';
-  return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+  if (typeof document === 'undefined') return 'light';
+  return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
 }
 
 /**
- * Toggles [data-theme] on <html> between 'dark' (this template's native
- * look) and 'light', persisting the choice to localStorage. The actual
+ * Toggles [data-theme] on <html> between 'light' (the default) and
+ * 'dark', persisting the choice to localStorage. The actual
  * color values live entirely in the CSS custom properties in global.css
- * (:root vs :root[data-theme="light"]) — this component just flips the
+ * (:root vs :root[data-theme="dark"]) — this component just flips the
  * attribute. See the inline anti-flash script in Layout.astro, which sets
  * the attribute before first paint so there's no flash of the wrong theme.
  */
 export default function ThemeToggle() {
-  const [theme, setTheme] = useState<Theme>('dark');
+  const [theme, setTheme] = useState<Theme>('light');
 
   useEffect(() => {
     setTheme(readTheme());
@@ -27,10 +27,10 @@ export default function ThemeToggle() {
     const next: Theme = theme === 'dark' ? 'light' : 'dark';
     setTheme(next);
     document.documentElement.setAttribute('data-theme', next);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'light' ? '#f7f6f3' : '#0a0a0a');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'light' ? '#d9d8d5' : '#24221a');
     document.getElementById('favicon')?.setAttribute('href', next === 'light' ? '/favicon-light.svg' : '/favicon.svg');
     try {
-      localStorage.setItem('theme', next);
+      localStorage.setItem('ground', next);
     } catch {
       // localStorage can throw in private-browsing/sandboxed contexts — theme just won't persist.
     }
@@ -50,11 +50,10 @@ export default function ThemeToggle() {
           top: 1.5rem;
           right: 1.5rem;
           z-index: var(--z-chrome);
-          font-family: var(--font-mono);
-          font-size: 0.7rem;
-          font-weight: 500;
-          text-transform: uppercase;
-          letter-spacing: 0.06em;
+          font-size: 0.8rem;
+          font-weight: 700;
+          color: var(--fg);
+          letter-spacing: 0;
           padding: 0.5em 0.9em;
           border: 1px solid var(--line);
           border-radius: 50px;

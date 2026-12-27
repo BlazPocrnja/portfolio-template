@@ -2,12 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties }
 import { gsap, ScrollTrigger, ensureGsap } from '@/lib/gsap';
 import HoverLink from './HoverLink';
 import HeroAsciiArt from './HeroAsciiArt';
+import Field from './Field';
 import { createFloor } from '../lib/floor';
-import { drawBar, drawRail, frameGeom, readInk } from '../lib/tarot-frame';
-
-/** The card's number, set in the top rule's cartouche. XV is the Devil —
- *  the card the devil in this scene was cut from. */
-const CARD_NUMERAL = 'XV';
 
 const SOCIALS = [
   { label: 'GitHub', href: 'https://github.com/BlazPocrnja' },
@@ -775,6 +771,9 @@ function sweepScrollEnd(sceneW: number, sceneH: number, stageW: number, stageH: 
   return Math.max(0.05, last);
 }
 
+/* Which stretch of the pattern the scene opens on. */
+const HERO_SEED = 7;
+
 const CONTENT_FADE_END = 0.12; // hero tagline/name/nav are gone by this fraction
 
 export default function Hero() {
@@ -842,60 +841,6 @@ export default function Hero() {
 
   useEffect(() => {
     setTallHero(!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  }, []);
-
-  // The card frame (lib/tarot-frame.ts). The rail width and bar height are
-  // snapped to whole DEVICE pixels here and published on :root, so the
-  // rails, the bars, the edge-pinned layers (edgeHold reads --rail-w) and
-  // the theme toggle all agree on one integer-aligned frame. Redrawn on
-  // resize, zoom, theme change and font load — never per frame.
-  useEffect(() => {
-    const wrap = scrollWrapRef.current;
-    if (!wrap) return;
-    const root = document.documentElement;
-    const probe = wrap.querySelector<HTMLElement>('.hero-frame-probe');
-    const hero = wrap.querySelector<HTMLElement>('.hero');
-    const rails = [...wrap.querySelectorAll<HTMLCanvasElement>('.hero-rail canvas')];
-    const bars = [...wrap.querySelectorAll<HTMLCanvasElement>('.hero-frame-bar canvas')];
-    const numeral = wrap.querySelector<HTMLElement>('.hero-numeral');
-    if (!probe || !hero) return;
-
-    let raf = 0;
-    const draw = () => {
-      raf = 0;
-      const dpr = window.devicePixelRatio || 1;
-      const g = frameGeom(probe.getBoundingClientRect().width, dpr);
-      root.style.setProperty('--rail-w', `${g.rail / dpr}px`);
-      root.style.setProperty('--frame-h', `${g.bar / dpr}px`);
-      const ink = readInk();
-      const box = hero.getBoundingClientRect();
-      const h = Math.round(box.height * dpr);
-      const w = Math.round(box.width * dpr) - 2 * g.rail;
-      rails.forEach((c) => drawRail(c, c.dataset.side === 'right' ? 'right' : 'left', g, h, ink));
-      const half = numeral ? Math.round((numeral.getBoundingClientRect().width / 2) * dpr) + 3 * g.gap : 0;
-      bars.forEach((c) => drawBar(c, c.dataset.edge === 'bottom' ? 'bottom' : 'top', g, w, ink, c.dataset.edge === 'top' ? half : 0));
-    };
-    const schedule = () => {
-      if (!raf) raf = requestAnimationFrame(draw);
-    };
-    draw();
-
-    const ro = new ResizeObserver(schedule);
-    ro.observe(hero);
-    const mo = new MutationObserver(schedule);
-    mo.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
-    // Zoom changes devicePixelRatio without necessarily resizing the hero.
-    window.addEventListener('resize', schedule);
-    document.fonts?.ready.then(schedule);
-
-    return () => {
-      cancelAnimationFrame(raf);
-      ro.disconnect();
-      mo.disconnect();
-      window.removeEventListener('resize', schedule);
-      root.style.removeProperty('--rail-w');
-      root.style.removeProperty('--frame-h');
-    };
   }, []);
 
   // Tracks whether any part of the hero (including mid-flythrough, not just
@@ -992,8 +937,7 @@ export default function Hero() {
       // with the -50% self-centring translate already accounted for.
       m.cx = m.w / 2;
       m.cy = m.h / 2 + (stageH * (l.y ?? 0) * f) / 100;
-      const railEl = scene.parentElement?.querySelector<HTMLElement>('.hero-rail');
-      sweepEndRef.current = sweepScrollEnd(m.w, m.h, stageW, stageH, railEl?.clientWidth ?? 0);
+      sweepEndRef.current = sweepScrollEnd(m.w, m.h, stageW, stageH, 0);
       floor.setPlane({
         tileW: floorTileW(window.innerWidth),
         tileD: floorTileD(window.innerWidth),
@@ -1228,15 +1172,6 @@ export default function Hero() {
       const ir = { immediateRender: true } as const;
       entrance = gsap.timeline({ delay: 2.3, defaults: { ease: 'power3.out' } });
       entrance
-        /* The frame goes up first and stitches itself on: the top rule
-           opens out from the numeral, then the side bands run down the left
-           and up the right, like one thread laid round the card. Canvases
-           only; their paper (the solid rail/bar boxes) just fades. */
-        .from(q('.hero-rail, .hero-frame-bar'), { opacity: 0, duration: 0.7, ...ir }, 0)
-        .fromTo(q('.hero-frame-bar canvas'), { clipPath: 'inset(0% 50% 0% 50%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.9, ease: 'power2.inOut', clearProps: 'clipPath', ...ir }, 0.1)
-        .fromTo(q('.hero-rail.is-left canvas'), { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.4, ease: 'power2.inOut', clearProps: 'clipPath', ...ir }, 0.45)
-        .fromTo(q('.hero-rail.is-right canvas'), { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.4, ease: 'power2.inOut', clearProps: 'clipPath', ...ir }, 0.45)
-        .from(q('.hero-numeral'), { opacity: 0, duration: 0.8, ...ir }, 0.2)
         .from(prop('interior'), { opacity: 0, duration: 1.0, ...ir }, 0.1)
         /* 18% used to be 18% of a 2873px plane seen almost edge-on; on a
            full-bleed canvas the same number is 18% of the viewport. 5 lands
@@ -1317,6 +1252,8 @@ export default function Hero() {
     <div ref={scrollWrapRef} className={`hero-scroll-wrap${tallHero ? '' : ' is-compact'}`}>
       <section className="hero">
         <div className="hero-canvas" aria-hidden="true">
+          <Field mode="hide" tone="sky" scale={1.45} seed={HERO_SEED} />
+          <div className="hero-ground" />
           <div ref={sceneRef} className="hero-scene">
             {/* --stageW/--stageH are min() expressions, which getComputedStyle
                 hands back unresolved, and the floor renderer needs them as
@@ -1445,23 +1382,6 @@ export default function Hero() {
             })}
           </div>
 
-          {/* The screen IS the card: a tarot border pinned to the viewport
-              edges, outside the dolly — it never flies past. Drawn by
-              lib/tarot-frame.ts; see the frame effect above. */}
-          <div className="hero-frame-probe" />
-          <div className="hero-rail is-left">
-            <canvas data-side="left" />
-          </div>
-          <div className="hero-rail is-right">
-            <canvas data-side="right" />
-          </div>
-          <div className="hero-frame-bar is-top">
-            <canvas data-edge="top" />
-            <span className="hero-numeral">{CARD_NUMERAL}</span>
-          </div>
-          <div className="hero-frame-bar is-bottom">
-            <canvas data-edge="bottom" />
-          </div>
         </div>
 
         <div ref={washRef} className="hero-wash" aria-hidden="true" />
@@ -1473,7 +1393,7 @@ export default function Hero() {
           </div>
 
           <div className="hero-bottom">
-            <h1 className="hero-name">Blaz Pocrnja.</h1>
+            <h1 className="hero-name display">Blaz Pocrnja.</h1>
             <div className="hero-bar">
               <div className="hero-bar-left">
                 <HoverLink label="v1.0" />
@@ -1525,25 +1445,35 @@ export default function Hero() {
           z-index: 0;
           background: var(--bg);
         }
-        /* One number for the frame's width, because several things depend on
-           it: the rails, where an edge-pinned layer has to start so the rail
-           does not swallow it (see edgeHold), the content inset on phones,
-           and the theme toggle tucked into the frame's corner. They would
-           drift apart as literals. It is the x of the rail's inner hairline.
-           Set on :root (while the hero is on the page) because the toggle
-           lives outside the hero. --rail-w-raw is the design value; the
-           frame effect republishes --rail-w and --frame-h snapped to whole
-           device pixels, and the raw value is what it measures. */
-        :root:has(.hero-canvas) {
-          --rail-w-raw: clamp(44px, 5.2vw, 92px);
-          --rail-w: var(--rail-w-raw);
-          --frame-h: calc(var(--rail-w) * 0.3);
+        /* The scene is a print: one dark ink over the field's oranges. The
+           renderers read --fg and --bg off their own canvas, so scoping the
+           two here re-inks the whole cast. At night the ink turns pale and
+           the field burns lower. --rail-w is the edge the hands reach in
+           from (see handOffsets). */
+        .hero {
+          --rail-w: 0px;
+          --fg: #1d1a12;
+          --bg: #d9662a;
+          --accent: #f6cd7c;
         }
-        /* The toggle sits in the card's inner corner instead of on top of
-           the right rail. Only the homepage has the hero, so only it moves. */
-        :root:has(.hero-canvas) .theme-toggle {
-          top: calc(var(--frame-h) + 0.75rem);
-          right: calc(var(--rail-w) + 0.75rem);
+        :root[data-theme='dark'] .hero {
+          --fg: #f3cfa0;
+          --bg: #24160d;
+          --accent: #e0561a;
+        }
+        .field-tone-sky {
+          --f0: #a83a10;
+          --f1: #c9501a;
+          --f2: #e06f2c;
+          --f3: #ee9550;
+          --f4: #f1bb60;
+        }
+        :root[data-theme='dark'] .field-tone-sky {
+          --f0: #17150e;
+          --f1: #321a0d;
+          --f2: #6b2509;
+          --f3: #a8380c;
+          --f4: #d8641f;
         }
         .hero-scene {
           position: absolute;
@@ -1781,14 +1711,29 @@ export default function Hero() {
         .hl-ground {
           inset: 0;
         }
+        /* On a tall phone the checker's near edge stops short of the bottom
+           of the screen. This carries its colour the rest of the way down. */
+        .hero-ground {
+          position: absolute;
+          inset: 60% 0 0;
+          background: linear-gradient(transparent, #6f250a 24%);
+        }
+        :root[data-theme='dark'] .hero-ground {
+          background: linear-gradient(transparent, #24160d 24%);
+        }
         .hl-floor {
           position: absolute;
           inset: 0;
           display: block;
           width: 100%;
           height: 100%;
+          /* Both tiles are dark enough to carry the name and the nav. */
+          color: #a63409;
+          --floor-ink: #6f250a;
+        }
+        :root[data-theme='dark'] .hl-floor {
           color: var(--bg);
-          --floor-ink: color-mix(in srgb, var(--fg) 30%, var(--bg));
+          --floor-ink: #5b3a24;
         }
         /* Zero-cost reader for --stageW/--stageH. They are min() expressions,
            which getComputedStyle does not resolve, so the floor renderer
@@ -1802,66 +1747,6 @@ export default function Hero() {
           height: var(--stageH);
           visibility: hidden;
           pointer-events: none;
-        }
-        /* The card frame: two full-height rails and two bars between them.
-           Each box is SOLID paper — the scene never shows through the frame —
-           and carries one canvas that lib/tarot-frame.ts draws 1:1 in device
-           pixels (the effect snaps --rail-w and --frame-h so it can). */
-        .hero-frame-probe {
-          position: absolute;
-          width: var(--rail-w-raw);
-          height: 0;
-          visibility: hidden;
-        }
-        .hero-rail,
-        .hero-frame-bar {
-          position: absolute;
-          background: var(--bg);
-        }
-        .hero-rail {
-          top: 0;
-          bottom: 0;
-          width: var(--rail-w);
-        }
-        .hero-rail.is-left {
-          left: 0;
-        }
-        .hero-rail.is-right {
-          right: 0;
-        }
-        .hero-frame-bar {
-          left: var(--rail-w);
-          right: var(--rail-w);
-          height: var(--frame-h);
-        }
-        .hero-frame-bar.is-top {
-          top: 0;
-        }
-        .hero-frame-bar.is-bottom {
-          bottom: 0;
-        }
-        .hero-rail canvas,
-        .hero-frame-bar canvas {
-          position: absolute;
-          inset: 0;
-          width: 100%;
-          height: 100%;
-        }
-        /* The card's number, in the gap the top rules leave for it. Austin,
-           because a tarot numeral is a serif capital, not a label. */
-        .hero-numeral {
-          position: absolute;
-          left: 50%;
-          /* centred on the box between the paper margin and the hairline,
-             not on the bar: the margin (~9% of the rail) is not the box */
-          top: calc(50% + var(--rail-w) * 0.045);
-          transform: translate(-50%, -50%);
-          font-family: var(--font-serif);
-          font-size: calc(var(--frame-h) * 0.74);
-          line-height: 1;
-          letter-spacing: 0.08em;
-          color: color-mix(in srgb, var(--fg) 82%, var(--bg));
-          white-space: nowrap;
         }
         /* Idle life: candle-flicker on the light, game-style idle loops on
            the cast. These animate INNER elements only — the outer .hl
@@ -1902,26 +1787,16 @@ export default function Hero() {
           to { transform: translate(-0.5%, -1.4%) rotate(-0.25deg); }
         }
         .idle-hands { animation: hl-idle-hands 5s ease-in-out infinite alternate; }
-        /* Finale wash: dark theme fades to black with a dying ember at the
-           center (a white flash out of the void was jarring); light theme
-           blooms to white — the literal lamp, not a surface token. */
+        /* Finale: the light at the back fills the screen, then cools to the
+           page's own ground, so the next section rises out of it. */
         .hero-wash {
           position: absolute;
           inset: 0;
           z-index: 2;
           pointer-events: none;
           opacity: 0;
-          background: radial-gradient(circle at 50% 44%,
-            color-mix(in srgb, var(--accent) 22%, #000),
-            color-mix(in srgb, var(--accent) 8%, #000) 50%,
-            #000 100%);
+          background: var(--page);
           will-change: opacity;
-        }
-        :root[data-theme='light'] .hero-wash {
-          background: radial-gradient(circle at 50% 44%,
-            color-mix(in srgb, var(--accent) 42%, #fff),
-            color-mix(in srgb, var(--accent) 18%, #fff) 55%,
-            #fff 100%);
         }
         .hero-content {
           position: absolute;
@@ -1939,53 +1814,41 @@ export default function Hero() {
         .hero-content .chr-hover {
           pointer-events: auto;
         }
+        .hero-content {
+          color: var(--pale);
+        }
         .hero-tagline {
           position: absolute;
-          top: var(--container-pad);
+          top: 1.75rem;
           left: var(--container-pad);
-          font-family: var(--font-serif);
-          font-size: clamp(1.6rem, 3.2vw, 2.6rem);
-          font-weight: 400;
-          line-height: 1.3;
-          max-width: 14ch;
+          font-size: clamp(1.25rem, 2.1vw, 2rem);
+          font-weight: 700;
+          letter-spacing: -0.045em;
+          line-height: 1.02;
+          max-width: 25ch;
+          color: var(--fg);
         }
         .hero-bottom {
           position: absolute;
           left: var(--container-pad);
           right: var(--container-pad);
-          bottom: var(--container-pad);
+          bottom: clamp(1.1rem, 2.2vw, 1.75rem);
         }
+        /* As wide as the gutters allow, like the title on a cover. */
         .hero-name {
-          font-family: var(--font-display);
-          font-size: clamp(2.5rem, 9vw, 6.5rem);
-          font-weight: 900;
-          letter-spacing: 0;
-          line-height: 0.9;
-          /* The trailing 1rem + 1px is what the removed .hero-line divider used
-             to occupy (its own height plus its margin). Folded into the name's
-             margin rather than added back as margin-top on .hero-bar, because
-             adjacent siblings collapse in this block container — a 1rem
-             margin-top simply vanished inside this larger one, and the bar
-             crept 17px closer. Kept so deleting the rule changed nothing but
-             the rule itself. */
-          margin-bottom: calc(clamp(1.5rem, 4vw, 3rem) + 1rem + 1px);
+          color: var(--pale);
+          font-size: calc((100vw - 2 * var(--container-pad)) / 7.2);
+          margin-left: -0.055em; /* the B's own side bearing */
+          white-space: nowrap;
+          margin-bottom: clamp(1rem, 2.2vw, 1.75rem);
         }
-        /* Three columns rather than space-between. space-between only centres
-           its middle child when the OUTER two are the same width, and here
-           they are nowhere near it — "v1.0" is 46px against 174px of nav — so
-           the social links sat exactly (174 - 46) / 2 = 64px left of centre.
-           Equal 1fr tracks either side centre the middle column no matter
-           what flanks it. minmax(0, 1fr) rather than plain 1fr so the outer
-           tracks may shrink below their content on a narrow viewport instead
-           of forcing the bar to overflow. */
+        /* Equal side tracks, so the middle column is centred whatever its
+           neighbours weigh. */
         .hero-bar {
           display: grid;
           grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
           align-items: center;
-          font-family: var(--font-mono);
-          font-size: 0.8rem;
-          text-transform: uppercase;
-          letter-spacing: 0.03em;
+          font-weight: 700;
           gap: 0.75rem;
         }
         .hero-bar-left {
@@ -1993,80 +1856,35 @@ export default function Hero() {
         }
         .hero-bar-center {
           justify-self: center;
-        }
-        .hero-bar-right {
-          justify-self: end;
-        }
-        /* the near-camera hands pass right behind these labels — each group
-           carries a translucent page-colored chip so the type stays legible
-           over the dither without walling off the scene */
-        .hero-bar-left,
-        .hero-bar-center,
-        .hero-bar-right {
-          background: color-mix(in srgb, var(--bg) 72%, transparent);
-          padding: 0.3em 0.55em;
-          margin: -0.3em -0.55em;
-          border-radius: 4px;
-        }
-        .hero-bar-center {
           display: flex;
           gap: 0.5em;
         }
         .hero-bar-right {
+          justify-self: end;
           display: flex;
           gap: 1.5em;
         }
-        .sep {
-          color: var(--fg-dim);
-        }
-        /* Up to here --container-pad is smaller than the frame, so the
-           content would run over the rails: inset it from the frame's inner
-           edge instead. Above it the desktop pad already clears the frame,
-           and nothing there moves. */
-        @media (max-width: 768px) {
-          .hero-tagline {
-            left: calc(var(--rail-w) + 0.75rem);
-            top: max(var(--container-pad), calc(var(--frame-h) + 0.75rem));
-          }
-          .hero-bottom {
-            left: calc(var(--rail-w) + 0.75rem);
-            right: calc(var(--rail-w) + 0.75rem);
-            bottom: max(var(--container-pad), calc(var(--frame-h) + 0.75rem));
-            container-type: inline-size;
-          }
-          /* "Pocrnja." is the widest line once the name wraps, at ~6.8em:
-             never let it be wider than the space between the rails. */
-          .hero-name {
-            font-size: min(clamp(2.5rem, 9vw, 6.5rem), calc(100cqw / 7));
-          }
-        }
         @media (max-width: 640px) {
           .hero-tagline {
-            max-width: calc(100% - 2 * (var(--rail-w) + 0.75rem) - 4.5rem);
-            /* the measure is short enough here to strand "life," alone */
+            max-width: calc(100% - 2 * var(--container-pad) - 5rem);
             text-wrap: pretty;
           }
+          /* On a phone one line would be a whisper: stack it. */
+          .hero-name {
+            white-space: normal;
+            font-size: calc((100vw - 2 * var(--container-pad)) / 4.75);
+          }
         }
-        /* Too narrow for three columns: the 1fr side tracks shrink below the
-           nav's own width and it slid under the socials. Two rows instead, in
-           reading order: version and socials, then the nav, right-aligned
-           under them, so focus order still matches what the eye sees. */
+        /* Too narrow for three columns: two rows, in reading order. */
         @media (max-width: 560px) {
           .hero-bar {
             grid-template-columns: auto 1fr;
             grid-template-areas: 'left center' 'right right';
             row-gap: 1rem;
           }
-          .hero-bar-left {
-            grid-area: left;
-          }
-          .hero-bar-center {
-            grid-area: center;
-            justify-self: end;
-          }
-          .hero-bar-right {
-            grid-area: right;
-          }
+          .hero-bar-left { grid-area: left; }
+          .hero-bar-center { grid-area: center; justify-self: end; }
+          .hero-bar-right { grid-area: right; justify-self: stretch; justify-content: space-between; }
         }
         @media (prefers-reduced-motion: reduce) {
           .hl-glow,

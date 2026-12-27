@@ -1,20 +1,20 @@
 ---
 import Layout from '@/layouts/Layout.astro';
 import ArtGallery from '@/components/ArtGallery';
+import Field from '@/components/Field';
+import PageBand from '@/components/PageBand.astro';
 import Footer from '@/components/Footer.astro';
 import { artworks, hasPlaceholders } from '@/data/artworks';
 ---
 <Layout title="Art — Blaz Pocrnja" description="Paintings, prints, and drawings by Blaz Pocrnja.">
-  <section class="section-pad art-hero">
-    <a href="/" class="back-link">← Home</a>
-    <h1>Art</h1>
+  <PageBand title="Art" tone="violet" seed={5} scale={1} />
+
+  <section class="section-pad art-body ground-sand">
+    <Field client:load mode="cerused" scale={3.4} seed={2} />
     <p class="art-lede">Paintings, prints, and drawings.</p>
     {hasPlaceholders() && (
       <p class="art-note">The wall is hung with stand-in photographs until the paintings are photographed.</p>
     )}
-  </section>
-
-  <section class="section-pad art-body">
     <ArtGallery client:load artworks={artworks} shuffle />
   </section>
 
@@ -22,38 +22,22 @@ import { artworks, hasPlaceholders } from '@/data/artworks';
 </Layout>
 
 <style>
-  /* Same opening as /work, so the two bodies of work arrive the same way. */
-  .art-hero {
-    padding-top: clamp(4rem, 10vw, 7rem);
-    padding-bottom: 2rem;
+  .art-body {
+    position: relative;
+    padding-top: clamp(1.5rem, 3vw, 2.5rem);
+    padding-bottom: clamp(4rem, 10vw, 7rem);
   }
-  .back-link {
-    display: inline-block;
-    margin-bottom: 1.5rem;
-    font-size: 0.85rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--fg-dim);
-  }
-  h1 {
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: clamp(2.5rem, 8vw, 5rem);
-    letter-spacing: -0.005em;
-    margin: 0;
+  .art-body > :not(astro-island) {
+    position: relative;
   }
   .art-lede {
-    font-family: var(--font-serif);
-    font-size: clamp(1.15rem, 2vw, 1.5rem);
-    color: var(--fg-dim);
-    margin: 0.75rem 0 0;
+    font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    margin: 0 0 1.5rem;
   }
   .art-note {
-    color: var(--fg-dim);
     max-width: 46ch;
-    margin: 0.75rem 0 0;
-  }
-  .art-body {
-    padding-bottom: clamp(4rem, 10vw, 7rem);
+    margin: 0 0 1.5rem;
   }
 </style>

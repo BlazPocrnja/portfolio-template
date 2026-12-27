@@ -297,10 +297,10 @@ export default function FooterAscii({ leftSrc, rightSrc }: Props) {
            there and this rule only carries color and behavior. */
         .footer-ascii {
           display: block;
-          color: var(--accent);
+          color: var(--soot);
           --ascii-hit-bg: var(--accent);
-          --ascii-hit-fg: var(--bg);
-          opacity: 0.85;
+          --ascii-hit-fg: var(--soot);
+          opacity: 0.9;
           user-select: none;
           pointer-events: auto;
           cursor: none;

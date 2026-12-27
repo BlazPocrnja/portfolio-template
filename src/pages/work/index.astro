@@ -1,16 +1,14 @@
 ---
 import Layout from '@/layouts/Layout.astro';
 import ProjectsList from '@/components/ProjectsList';
+import PageBand from '@/components/PageBand.astro';
 import Footer from '@/components/Footer.astro';
 import { projects } from '@/data/projects';
 ---
 <Layout title="Work — Blaz Pocrnja" description="Software by Blaz Pocrnja: a construction quality platform, the services behind it, and research tools.">
-  <section class="section-pad work-hero">
-    <a href="/" class="back-link">← Home</a>
-    <h1>Selected Work</h1>
-  </section>
+  <PageBand title="Selected Work" seed={9} />
 
-  <section class="section-pad">
+  <section class="section-pad work-list">
     <ProjectsList client:load projects={projects} />
   </section>
 
@@ -18,25 +16,8 @@ import { projects } from '@/data/projects';
 </Layout>
 
 <style>
-  .work-hero {
-    padding-top: clamp(4rem, 10vw, 7rem);
-    padding-bottom: 2rem;
-  }
-  .back-link {
-    display: inline-block;
-    margin-bottom: 1.5rem;
-    font-size: 0.85rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--fg-dim);
-  }
-  h1 {
-    font-family: var(--font-display);
-    /* Druk Wide ships 700/900 only (see fonts.css); a 400 declaration here
-       silently resolves to the 700 file anyway, so say what actually renders. */
-    font-weight: 700;
-    font-size: clamp(2.5rem, 8vw, 5rem);
-    letter-spacing: -0.005em;
-    margin: 0;
+  .work-list {
+    padding-top: clamp(1.5rem, 4vw, 3.5rem);
+    padding-bottom: clamp(5rem, 11vw, 10rem);
   }
 </style>

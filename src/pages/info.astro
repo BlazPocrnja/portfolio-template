@@ -1,5 +1,6 @@
 ---
 import Layout from '@/layouts/Layout.astro';
+import PageBand from '@/components/PageBand.astro';
 import Footer from '@/components/Footer.astro';
 
 interface Entry {
@@ -83,9 +84,9 @@ const halves = [
 ];
 ---
 <Layout title="Info — Blaz Pocrnja" description="Experience, exhibitions, and education of Blaz Pocrnja, a full stack developer and painter in Vancouver, BC.">
+  <PageBand title="Developer and painter." seed={12} scale={1.2} />
+
   <section class="section-pad info-hero">
-    <a href="/" class="back-link">← Home</a>
-    <h1>Developer and painter.</h1>
     <p class="lede">
       I studied computer science first, then went to art school while working as a developer.
       I live in Vancouver, BC, and I’m open to work.
@@ -101,7 +102,7 @@ const halves = [
             <li>
               <div class="entry-head">
                 <h3>{entry.title}</h3>
-                <span class="when">{entry.when}</span>
+                <span class="when">({entry.when})</span>
               </div>
               {entry.lines.map((line) => <p>{line}</p>)}
             </li>
@@ -127,7 +128,7 @@ const halves = [
         <li>
           <div class="entry-head">
             <h3>{entry.title}</h3>
-            <span class="when">{entry.when}</span>
+            <span class="when">({entry.when})</span>
           </div>
           {entry.lines.map((line) => <p>{line}</p>)}
         </li>
@@ -140,31 +141,15 @@ const halves = [
 
 <style>
   .info-hero {
-    padding-top: clamp(4rem, 10vw, 7rem);
-    padding-bottom: clamp(3rem, 8vw, 6rem);
-  }
-  .back-link {
-    display: inline-block;
-    margin-bottom: 1.5rem;
-    font-size: 0.85rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--fg-dim);
-  }
-  h1 {
-    font-family: var(--font-display);
-    font-weight: 900;
-    font-size: clamp(1.75rem, 7.5vw, 6rem);
-    line-height: 0.95;
-    letter-spacing: 0;
-    text-wrap: balance;
-    margin: 0 0 clamp(1.5rem, 3vw, 2.5rem);
+    padding-top: clamp(2rem, 5vw, 4rem);
+    padding-bottom: clamp(3.5rem, 9vw, 7rem);
   }
   .lede {
-    font-family: var(--font-serif);
-    font-size: clamp(1.4rem, 2.6vw, 2.1rem);
-    line-height: 1.3;
-    max-width: 36ch;
+    font-size: clamp(1.5rem, 3.2vw, 2.9rem);
+    font-weight: 700;
+    letter-spacing: -0.045em;
+    line-height: 1.05;
+    max-width: 30ch;
     text-wrap: pretty;
     margin: 0;
   }
@@ -179,10 +164,12 @@ const halves = [
     flex-direction: column;
   }
   h2 {
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: clamp(1.5rem, 3.4vw, 2.6rem);
-    line-height: 1;
+    font-weight: 800;
+    font-size: clamp(2.4rem, 6.4vw, 6rem);
+    letter-spacing: -0.055em;
+    line-height: 0.84;
+    text-transform: uppercase;
+    color: var(--loud);
     margin: 0 0 1.5rem;
   }
   .entries {
@@ -202,19 +189,16 @@ const halves = [
     margin-bottom: 0.35rem;
   }
   h3 {
-    font-family: var(--font-serif);
-    font-weight: 400;
+    font-weight: 700;
     font-size: 1.35rem;
-    line-height: 1.25;
+    letter-spacing: -0.035em;
+    line-height: 1.15;
     margin: 0;
   }
   .when {
     flex: none;
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-    color: var(--fg-dim);
+    font-size: 0.95rem;
+    font-weight: 700;
   }
   .entries p {
     margin: 0.2rem 0 0;
@@ -244,12 +228,8 @@ const halves = [
     position: relative;
     align-self: flex-start;
     margin-top: auto;
-    font-family: var(--font-mono);
-    font-size: 0.85rem;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-    border-bottom: 1px solid var(--fg);
-    padding-bottom: 0.15rem;
+    font-weight: 700;
+    border-bottom: 1px solid currentColor;
   }
   .pdf::before {
     content: '';

@@ -25,45 +25,21 @@ const {
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
-    <meta name="theme-color" content="#0a0a0a" />
-    <link id="favicon" rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <!-- Druk Wide (--font-display) is used above the fold (hero name, preloader
-         wordmark) and set to font-display: optional in fonts.css, which only
-         avoids the fallback-then-reflow jitter if the font is already available
-         within its short block period — preloading makes that reliable instead
-         of racing the stylesheet's own font-face fetch. -->
-    <link rel="preload" href="/fonts/DrukWideCy-Bold-Web.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/DrukWideCy-Super-Web.woff2" as="font" type="font/woff2" crossorigin />
-    <!-- IBM Plex Mono (--font-mono) from Google Fonts, loaded non-blocking: a plain
-         <link rel="stylesheet"> (or a CSS @import) would stall first paint of the
-         whole page behind this external fetch. media="print" makes the browser
-         fetch it without waiting to apply it, then the onload flips it to "all"
-         once it's ready; the <noscript> fallback covers non-JS environments. -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
-      media="print"
-      onload="this.media='all'"
-    />
-    <noscript>
-      <link
-        rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
-      />
-    </noscript>
+    <meta name="theme-color" content="#d9d8d5" />
+    <link id="favicon" rel="icon" href="/favicon-light.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/aileron-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/aileron-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <script is:inline>
       // Set the theme attribute before first paint so there's no flash of
       // the wrong theme. Kept as a tiny inline script (not a React effect)
       // specifically so it runs synchronously ahead of any hydration.
       (function () {
         try {
-          var stored = localStorage.getItem('theme');
-          var isLight = stored === 'light';
-          document.documentElement.setAttribute('data-theme', isLight ? 'light' : 'dark');
-          if (isLight) {
-            document.getElementById('favicon').setAttribute('href', '/favicon-light.svg');
+          var isDark = localStorage.getItem('ground') === 'dark';
+          document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+          if (isDark) {
+            document.getElementById('favicon').setAttribute('href', '/favicon.svg');
+            document.querySelector('meta[name="theme-color"]').setAttribute('content', '#24221a');
           }
         } catch (e) {}
       })();

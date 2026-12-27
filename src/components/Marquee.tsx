@@ -127,11 +127,11 @@ export default function Marquee({ text, speed = 60 }: Props) {
         }
         .marquee-track {
           display: inline-flex;
-          font-family: var(--font-mono);
-          font-size: 0.75rem;
-          letter-spacing: 0.05em;
+          font-size: 0.9rem;
+          font-weight: 700;
+          letter-spacing: -0.01em;
           text-transform: uppercase;
-          color: var(--fg-dim);
+          color: var(--fg);
           transition: color 0.3s ease;
         }
         .marquee:hover .marquee-track {

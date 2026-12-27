@@ -1,0 +1,46 @@
+---
+import Field from './Field';
+import type { FieldMode, FieldTone } from '@/lib/field';
+
+/** A subpage's opening: its title across the top of a full-bleed field. */
+interface Props {
+  title: string;
+  back?: { href: string; label: string };
+  mode?: FieldMode;
+  tone?: FieldTone;
+  seed?: number;
+  scale?: number;
+}
+
+const { title, back = { href: '/', label: 'Home' }, mode = 'ember', tone = 'ember', seed = 2, scale = 1.1 } = Astro.props;
+---
+<header class="band on-field field-shade-top section-pad">
+  <Field client:load mode={mode} tone={tone} seed={seed} scale={scale} />
+  <a href={back.href} class="back-link">← {back.label}</a>
+  <h1 class="display">{title}</h1>
+</header>
+
+<style>
+  .band {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 3rem;
+    min-height: min(64vh, 40rem);
+    padding-top: 1.75rem;
+    padding-bottom: clamp(1.25rem, 2.5vw, 2.25rem);
+    overflow: hidden;
+  }
+  .back-link {
+    align-self: flex-start;
+    z-index: 1;
+    font-weight: 700;
+  }
+  h1 {
+    position: relative;
+    /* Long titles step down so a single word never outgrows the gutters. */
+    font-size: clamp(2.6rem, 11.5vw, 11rem);
+    text-wrap: balance;
+  }
+</style>

@@ -4,21 +4,17 @@ import ContactSection from '@/components/ContactSection.astro';
 import Footer from '@/components/Footer.astro';
 ---
 <Layout title="Contact — Blaz Pocrnja">
-  <section class="section-pad top-space">
-    <a href="/" class="back-link">← Home</a>
-  </section>
+  <a href="/" class="back-link on-field">← Home</a>
   <ContactSection headingLevel="h1" />
   <Footer />
 </Layout>
 
 <style>
-  .top-space {
-    padding-top: clamp(3rem, 8vw, 5rem);
-  }
   .back-link {
-    font-size: 0.85rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--fg-dim);
+    position: absolute;
+    top: 1.75rem;
+    left: var(--container-pad);
+    z-index: 1;
+    font-weight: 700;
   }
 </style>

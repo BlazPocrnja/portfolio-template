@@ -115,6 +115,17 @@ export default function ScrollProgress({ sections }: Props) {
         }
 
         label.textContent = segs[activeIdx]?.label ?? '';
+
+        // The two readouts sit over whatever is at mid-screen, and some of
+        // those sections are a dark field on one side and bare ground on the
+        // other. Each section says which side needs the pale ink.
+        const mid = window.innerHeight / 2;
+        const under = found.find(({ el }) => {
+          const r = el.getBoundingClientRect();
+          return r.top <= mid && r.bottom > mid;
+        })?.el;
+        pctEl.classList.toggle('is-pale', under?.dataset.inkLeft === 'pale');
+        wrap.classList.toggle('is-pale', under?.dataset.inkRight === 'pale');
       },
     });
 
@@ -154,10 +165,8 @@ export default function ScrollProgress({ sections }: Props) {
           position: absolute;
           right: 0;
           bottom: calc(100% + 10px);
-          font-family: var(--font-mono);
-          font-size: clamp(0.6rem, 0.85vw, 0.75rem);
-          text-transform: uppercase;
-          letter-spacing: 0.03em;
+          font-size: 0.85rem;
+          font-weight: 700;
           color: var(--fg);
           white-space: nowrap;
           text-align: right;
@@ -204,9 +213,9 @@ export default function ScrollProgress({ sections }: Props) {
           top: 50%;
           transform: translateY(-50%);
           z-index: var(--z-scroll-ui);
-          font-family: var(--font-mono);
-          font-size: clamp(0.65rem, 0.95vw, 0.8rem);
-          letter-spacing: 0.03em;
+          font-size: 0.9rem;
+          font-weight: 700;
+          font-variant-numeric: tabular-nums;
           color: var(--fg);
           pointer-events: none;
           opacity: 0;
@@ -214,6 +223,11 @@ export default function ScrollProgress({ sections }: Props) {
         }
         .scroll-pct.visible {
           opacity: 1;
+        }
+        .scroll-pct.is-pale,
+        .scroll-progress.is-pale {
+          --fg: var(--pale);
+          --line: rgba(221, 219, 214, 0.4);
         }
         @media (max-width: 768px) {
           .scroll-progress,

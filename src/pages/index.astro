@@ -6,6 +6,7 @@ import ProjectsList from '@/components/ProjectsList';
 import ArtGallery from '@/components/ArtGallery';
 import ContactSection from '@/components/ContactSection.astro';
 import Footer from '@/components/Footer.astro';
+import Field from '@/components/Field';
 import ScrollProgress from '@/components/ScrollProgress';
 import { projects } from '@/data/projects';
 import { artworks, hasPlaceholders } from '@/data/artworks';
@@ -24,18 +25,20 @@ const sections = [
 
   <AboutSection />
 
-  <section class="section-pad" id="work">
-    <h2 class="section-heading">Selected Work</h2>
+  <section class="section-pad work-section" id="work">
+    <Field client:visible mode="cerused" scale={2.6} seed={5} />
+    <h2 class="display section-title">Selected Work</h2>
     <ProjectsList client:visible projects={projects} />
   </section>
 
-  <section class="section-pad art-section" id="art">
-    <h2 class="section-heading">Art</h2>
+  <section class="section-pad art-section ground-sand" id="art">
+    <Field client:visible mode="cerused" scale={3.4} seed={2} />
+    <h2 class="display section-title">Art</h2>
     {hasPlaceholders() && (
       <p class="art-note">Stand-in photographs until the paintings are photographed.</p>
     )}
     <ArtGallery client:visible artworks={artworks} limit={10} />
-    <a href="/art" class="art-more">All the art →</a>
+    <a href="/art" class="art-more text-link">All the art →</a>
   </section>
 
   <ContactSection />
@@ -43,37 +46,24 @@ const sections = [
 </Layout>
 
 <style>
-  .section-heading {
-    font-family: var(--font-mono);
-    font-size: clamp(0.85rem, 1.4vw, 1rem);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--fg-dim);
-    margin-bottom: 1rem;
-  }
-  /* The art gets the same weight as the work above it: same heading, same
-     gutters, and real room on either side. */
+  .work-section,
   .art-section {
-    padding-top: clamp(4rem, 10vw, 8rem);
+    position: relative;
+    padding-top: clamp(4rem, 8vw, 7.5rem);
+    padding-bottom: clamp(4rem, 9vw, 8.5rem);
+  }
+  /* Everything prints on top of the section's own ground. */
+  .work-section > :not(astro-island),
+  .art-section > :not(astro-island) {
+    position: relative;
+  }
+  .section-title {
+    margin-bottom: clamp(1rem, 3vw, 2.75rem);
   }
   .art-note {
-    color: var(--fg-dim);
-    margin: -0.25rem 0 1.25rem;
+    margin: 0 0 1.25rem;
   }
   .art-more {
-    position: relative;
-    display: inline-block;
     margin-top: 1.75rem;
-    font-family: var(--font-mono);
-    font-size: 0.85rem;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-    border-bottom: 1px solid var(--fg);
-    padding-bottom: 0.15rem;
-  }
-  .art-more::before {
-    content: '';
-    position: absolute;
-    inset: -10px -8px;
   }
 </style>

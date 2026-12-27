@@ -101,14 +101,16 @@ export default function Preloader() {
           z-index: 3;
           display: flex;
           font-family: var(--font-display);
-          font-size: clamp(2rem, 6vw, 4.5rem);
-          font-weight: 700;
-          letter-spacing: -0.005em;
-          color: var(--fg);
+          font-size: clamp(2rem, 7vw, 6rem);
+          font-weight: 800;
+          line-height: 1;
+          text-transform: uppercase;
+          color: var(--loud);
         }
         .pre-letter-wrap {
           overflow: hidden;
           display: inline-block;
+          margin-right: -0.055em;
         }
         .pre-letter {
           display: inline-block;

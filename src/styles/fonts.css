@@ -1,186 +1,37 @@
 /*
- * Drop-in custom fonts, wired to the files in /public/fonts.
- *
- * Four roles feed --font-display / --font-serif / --font-sans / --font-mono
- * in global.css's :root:
- *   - Druk Wide     → --font-display  (big wordmark moments: hero name,
- *     footer name, section titles). Only ships Bold (700) and Super (900) —
- *     there is no 400 weight, so anything using --font-display sets
- *     font-weight to 700 or 900, never 400.
- *   - Austin        → --font-serif    (editorial/tagline text).
- *   - Graphik       → --font-sans     (actual body copy — About/Contact
- *     blurbs — where a plain grotesk reads better than a mono face).
- *   - IBM Plex Mono → --font-mono     (nav links, meta labels, ticker text —
- *     the technical register; loaded from Google Fonts via a non-blocking
- *     stylesheet link in Layout.astro's <head> instead of a local file. Not
- *     a plain `@import` here: `@import` is render-blocking — it delays the
- *     whole stylesheet (including the critical dark-bg/fg rules right below)
- *     until the external font CSS resolves. The `<head>` link uses the
- *     media="print" swap trick instead so it never blocks first paint.
+ * One family does every job: Aileron (CC0, files in /public/fonts). Heavy and
+ * set tight for display, regular for reading, italic for emphasis. Size and
+ * tracking make the roles, not a change of face.
  */
 
 @font-face {
-  font-family: 'Austin';
-  src: url('/fonts/AustinCy-Roman-Web.woff2') format('woff2');
+  font-family: 'Aileron';
+  src: url('/fonts/aileron-latin-400-normal.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
+
 @font-face {
-  font-family: 'Austin';
-  src: url('/fonts/AustinCy-RomanItalic-Web.woff2') format('woff2');
+  font-family: 'Aileron';
+  src: url('/fonts/aileron-latin-400-italic.woff2') format('woff2');
   font-weight: 400;
-  font-style: italic;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Austin';
-  src: url('/fonts/AustinCy-Semibold-Web.woff2') format('woff2');
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Austin';
-  src: url('/fonts/AustinCy-SemiboldItalic-Web.woff2') format('woff2');
-  font-weight: 600;
-  font-style: italic;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Austin';
-  src: url('/fonts/AustinCy-Bold-Web.woff2') format('woff2');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Austin';
-  src: url('/fonts/AustinCy-BoldItalic-Web.woff2') format('woff2');
-  font-weight: 700;
-  font-style: italic;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Austin';
-  src: url('/fonts/AustinCy-Fat-Web.woff2') format('woff2');
-  font-weight: 800;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Austin';
-  src: url('/fonts/AustinCy-Ultra-Web.woff2') format('woff2');
-  font-weight: 900;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Austin';
-  src: url('/fonts/AustinCy-UltraItalic-Web.woff2') format('woff2');
-  font-weight: 900;
   font-style: italic;
   font-display: swap;
 }
 
-/* `optional` (not `swap`) for Druk Wide specifically: it's an ultra-wide,
-   condensed display face used at huge sizes (hero name, section titles) —
-   metrics are nowhere near its sans-serif fallback, so a `swap`-driven
-   reflow (which always paints the fallback first, by spec, cache or not)
-   is a large, visible jitter on the biggest text on the page. `optional`
-   gives it a short block period and skips the later swap entirely, so a
-   cached/preloaded font just renders correctly with no reflow, at the cost
-   of occasionally sticking with the fallback on a very slow first load —
-   an acceptable trade for a headline face. */
 @font-face {
-  font-family: 'Druk Wide';
-  src: url('/fonts/DrukWideCy-Bold-Web.woff2') format('woff2');
+  font-family: 'Aileron';
+  src: url('/fonts/aileron-latin-700-normal.woff2') format('woff2');
   font-weight: 700;
   font-style: normal;
-  font-display: optional;
-}
-@font-face {
-  font-family: 'Druk Wide';
-  src: url('/fonts/DrukWideCy-Super-Web.woff2') format('woff2');
-  font-weight: 900;
-  font-style: normal;
-  font-display: optional;
+  font-display: swap;
 }
 
 @font-face {
-  font-family: 'Graphik';
-  src: url('/fonts/GraphikLC-Thin-Web.woff2') format('woff2');
-  font-weight: 100;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Graphik';
-  src: url('/fonts/GraphikLC-ExtraLight-Web.woff2') format('woff2');
-  font-weight: 200;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Graphik';
-  src: url('/fonts/GraphikLC-Light-Web.woff2') format('woff2');
-  font-weight: 300;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Graphik';
-  src: url('/fonts/GraphikLC-Regular-Web.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Graphik';
-  src: url('/fonts/GraphikLC-RegularItalic-Web.woff2') format('woff2');
-  font-weight: 400;
-  font-style: italic;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Graphik';
-  src: url('/fonts/GraphikLC-Medium-Web.woff2') format('woff2');
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Graphik';
-  src: url('/fonts/GraphikLC-MediumItalic-Web.woff2') format('woff2');
-  font-weight: 500;
-  font-style: italic;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Graphik';
-  src: url('/fonts/GraphikLC-Bold-Web.woff2') format('woff2');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Graphik';
-  src: url('/fonts/GraphikLC-BoldItalic-Web.woff2') format('woff2');
-  font-weight: 700;
-  font-style: italic;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Graphik';
-  src: url('/fonts/GraphikLC-Black-Web.woff2') format('woff2');
+  font-family: 'Aileron';
+  src: url('/fonts/aileron-latin-800-normal.woff2') format('woff2');
   font-weight: 800;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Graphik';
-  src: url('/fonts/GraphikLC-Super-Web.woff2') format('woff2');
-  font-weight: 900;
   font-style: normal;
   font-display: swap;
 }

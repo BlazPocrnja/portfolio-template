@@ -1,5 +1,7 @@
 ---
 import ScrollReveal from './ScrollReveal';
+import Field from './Field';
+import { artworks } from '@/data/artworks';
 
 interface Props {
   // Embedded on the homepage, Hero's name already carries the page's <h1>, so
@@ -10,82 +12,138 @@ interface Props {
 
 const { headingLevel = 'h2' } = Astro.props;
 const Heading = headingLevel;
+const piece = artworks.find((a) => a.slug === 'year-of-the-tiger') ?? artworks[0];
 ---
-<section class="contact section-pad" id="contact">
-  <Heading class="contact-title">Contact</Heading>
+<section class="contact" id="contact" data-ink-left="pale">
+  <div class="contact-main on-field field-shade-top">
+    <Field client:visible mode="ember" tone="coal" scale={0.9} seed={3} />
+    <Heading class="display section-title contact-title">Contact</Heading>
 
-  <ScrollReveal client:visible as="p" className="contact-dispo">
-    I’m looking for a <span class="other-accent">full stack, front-end, or platform role</span>,
-    in Vancouver or remote.
-  </ScrollReveal>
+    <div class="contact-copy">
+      <ScrollReveal client:visible as="p">
+        I’m looking for a <span class="other-accent">full stack, front-end, or platform role</span>,
+        in Vancouver or remote.
+      </ScrollReveal>
+      <ScrollReveal client:visible as="p" delay={0.1}>
+        I also take on freelance work, and I’m glad to hear about exhibitions and studio visits.
+      </ScrollReveal>
+    </div>
 
-  <ScrollReveal client:visible as="p" className="contact-dispo" delay={0.1}>
-    I also take on freelance work, and I’m glad to hear about exhibitions and studio visits.
-  </ScrollReveal>
+    <div class="contact-bottom">
+      <a class="contact-mail" href="mailto:bpocrnja@gmail.com">bpocrnja@gmail.com</a>
+      <nav class="contact-socials" aria-label="Profiles and documents">
+        <a href="https://github.com/BlazPocrnja" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://www.linkedin.com/in/blaz-pocrnja" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a href="/blaz-pocrnja-resume.pdf">Resume</a>
+        <a href="/blaz-pocrnja-art-cv.pdf">Art CV</a>
+      </nav>
+    </div>
+  </div>
 
-  <div class="contact-bottom">
-    <nav class="contact-socials" aria-label="Profiles and documents">
-      <a href="https://github.com/BlazPocrnja" target="_blank" rel="noopener noreferrer">GitHub</a>
-      <a href="https://www.linkedin.com/in/blaz-pocrnja" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-      <a href="/blaz-pocrnja-resume.pdf">Resume</a>
-      <a href="/blaz-pocrnja-art-cv.pdf">Art CV</a>
-    </nav>
-    <a class="contact-mail" href="mailto:bpocrnja@gmail.com">bpocrnja@gmail.com</a>
+  <div class="contact-side">
+    <Field client:visible mode="cerused" scale={2.4} seed={8} />
+    <a href="/art" class="contact-piece">
+      <img src={piece.thumb ?? piece.src} alt={piece.alt} width={piece.width} height={piece.height} loading="lazy" />
+      <span class="contact-caption"><em>{piece.title}</em>{[piece.year, piece.medium].filter(Boolean).map((t) => `, ${t}`).join('')}</span>
+    </a>
   </div>
 </section>
 
 <style>
   .contact {
-    padding-top: clamp(4rem, 12vw, 9rem);
-    padding-bottom: clamp(4rem, 12vw, 9rem);
-    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: 62fr 38fr;
+    min-height: 100vh;
+  }
+  .contact-main {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    padding: clamp(3rem, 6vw, 5.5rem) clamp(2rem, 16vw, 16rem) clamp(2.5rem, 4vw, 4rem) var(--container-pad);
+  }
+  .contact-main > :not(astro-island) {
+    position: relative;
   }
   .contact-title {
-    font-family: var(--font-display);
-    font-size: clamp(2.5rem, 8vw, 6rem);
-    font-weight: 700;
-    letter-spacing: -0.005em;
-    margin-bottom: 2rem;
-  }
-  :global(.contact-dispo) {
-    max-width: 40ch;
-    font-size: 1.1rem;
+    font-size: clamp(3rem, 9vw, 9rem);
     margin-bottom: 1rem;
   }
+  .contact-copy {
+    max-width: 36ch;
+    font-size: 1.1rem;
+    line-height: 1.4;
+  }
+  .contact-copy :global(p) {
+    margin: 0 0 1rem;
+  }
   .contact-bottom {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-top: 3rem;
-    flex-wrap: wrap;
-    gap: 1rem;
-    font-family: var(--font-mono);
-    border-top: 1px solid var(--line);
-    padding-top: 1.5rem;
+    margin-top: auto;
+    display: grid;
+    gap: 1.25rem;
+  }
+  .contact-mail {
+    justify-self: start;
+    font-weight: 700;
+    font-size: clamp(1.25rem, 2.3vw, 2.1rem);
+    letter-spacing: -0.04em;
+    border-bottom: 1px solid currentColor;
   }
   .contact-socials {
     display: flex;
     flex-wrap: wrap;
     gap: 1rem 1.5rem;
-    font-size: 0.8rem;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
   }
-  .contact-mail {
-    position: relative;
-    font-size: 1rem;
-  }
-  /* Invisible hit-area expansion (see global.css's .chr-hover::before for the
-     same pattern) — these links aren't wrapped in HoverLink like Hero's/
-     Footer's socials, so they need their own. 1.5rem/1rem gaps in this row
-     give enough room for -8px on every side without adjacent links overlapping. */
   .contact-socials a {
     position: relative;
   }
-  .contact-socials a::before,
-  .contact-mail::before {
+  .contact-socials a::before {
     content: '';
     position: absolute;
     inset: -8px;
+  }
+  .contact-side {
+    position: relative;
+  }
+  /* The painting hangs across the seam, half on the field, half on the wall. */
+  .contact-piece {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: min(125%, 40rem);
+    transform: translate(-32%, -50%);
+  }
+  .contact-piece img {
+    width: 100%;
+    height: auto;
+  }
+  .contact-caption {
+    display: block;
+    margin: 0.6rem 0 0 calc(32% + 0.75rem);
+    font-size: 0.9rem;
+  }
+  @media (max-width: 860px) {
+    .contact {
+      grid-template-columns: 1fr;
+    }
+    .contact-main {
+      padding-right: var(--container-pad);
+      padding-bottom: 7rem;
+      min-height: 80vh;
+    }
+    .contact-side {
+      padding: 0 var(--container-pad) 3rem;
+    }
+    .contact-piece {
+      position: relative;
+      display: block;
+      top: auto;
+      width: 100%;
+      transform: none;
+      margin-top: -4rem;
+    }
+    .contact-caption {
+      margin-left: 0;
+    }
   }
 </style>

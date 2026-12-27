@@ -476,7 +476,9 @@ const GALLERY_CSS = `
     width: 100%;
     height: 100%;
     object-fit: cover;
-    filter: grayscale(0.95);
+    /* At rest the wall is one tone, printed into the canvas it hangs on. */
+    filter: grayscale(1) contrast(1.08);
+    mix-blend-mode: multiply;
     /* colour is the whole bloom: no zoom, which would crop the edges of a
        painting at the moment someone looks at it */
     transition: filter 0.5s var(--ease-out);
@@ -486,7 +488,11 @@ const GALLERY_CSS = `
   .art-piece:hover img,
   .art-piece:focus-visible img,
   .art-piece.is-lit img {
-    filter: grayscale(0);
+    filter: none;
+    mix-blend-mode: normal;
+  }
+  :root[data-theme='dark'] .art-piece img {
+    mix-blend-mode: normal;
   }
 
   /* The one piece of control chrome, the theme toggle's pill: same type,
@@ -496,11 +502,8 @@ const GALLERY_CSS = `
     display: inline-flex;
     align-items: center;
     gap: 0.55em;
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    font-size: 0.8rem;
+    font-weight: 700;
     padding: 0.5em 0.9em;
     border: 1px solid var(--line);
     border-radius: 50px;
@@ -585,14 +588,14 @@ const GALLERY_CSS = `
     margin: 0;
   }
   .av-title {
-    font-family: var(--font-serif);
     font-size: clamp(1.15rem, 1.8vw, 1.5rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
     line-height: 1.2;
   }
   .av-meta,
   .av-count {
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
+    font-size: 0.9rem;
     color: var(--fg-dim);
     margin-top: 0.3rem;
   }

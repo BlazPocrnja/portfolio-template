@@ -2,8 +2,12 @@
 import Marquee from './Marquee';
 import FooterAscii from './FooterAscii';
 import HoverLink from './HoverLink';
+import Field from './Field';
 ---
-<footer class="footer">
+<div class="footer-marquee-wrap">
+  <Marquee client:visible text="— OPEN TO WORK — LET'S BUILD SOMETHING — SCROLL TO TOP —" />
+</div>
+<footer class="footer on-field">
   {/*
     Drop your own art in as `leftSrc`/`rightSrc` (e.g. files placed in
     public/images/, referenced as "/images/hand-left.png") — any image
@@ -11,17 +15,15 @@ import HoverLink from './HoverLink';
     keep the baked-in hand art for that side.
     <FooterAscii client:visible leftSrc="/images/hand-left.png" rightSrc="/images/hand-right.png" />
   */}
+  <Field client:visible mode="hide" tone="heat" scale={1.5} seed={4} />
+  <div class="footer-shade"></div>
   <FooterAscii client:visible />
-
-  <div class="footer-marquee-wrap">
-    <Marquee client:visible text="— OPEN TO WORK — LET'S BUILD SOMETHING — SCROLL TO TOP —" />
-  </div>
 
   <div class="footer-content section-pad">
     <div class="footer-top">
       <div class="footer-col">
         <a href="mailto:bpocrnja@gmail.com"><HoverLink label="bpocrnja@gmail.com" /></a>
-        <span class="footer-dim">© {new Date().getFullYear()}</span>
+        <span>© {new Date().getFullYear()}</span>
       </div>
       <nav class="footer-col" aria-label="Social links">
         <a href="https://github.com/BlazPocrnja" target="_blank" rel="noopener noreferrer"><HoverLink label="GitHub" /></a>
@@ -35,30 +37,35 @@ import HoverLink from './HoverLink';
       </nav>
     </div>
 
-    <div class="footer-name">Blaz Pocrnja.</div>
+    <div class="footer-name display">Blaz Pocrnja.</div>
   </div>
 </footer>
 
 <style>
   .footer {
     position: relative;
-    min-height: 62vh;
-    padding-top: clamp(2rem, 6vw, 4rem);
+    min-height: 100vh;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
     overflow: hidden;
   }
+  /* The pattern runs free at the top and burns down to soot at the foot,
+     which is where the words are. */
+  .footer-shade {
+    position: absolute;
+    inset: 38% 0 0;
+    background: linear-gradient(transparent, color-mix(in srgb, var(--soot) 80%, transparent) 42%, var(--soot) 88%);
+    pointer-events: none;
+  }
   .footer-marquee-wrap {
     position: relative;
-    z-index: 1;
     background: var(--bg);
   }
   .footer-content {
     position: relative;
     z-index: 1;
-    padding-top: 2rem;
-    padding-bottom: 2rem;
+    padding-bottom: clamp(1rem, 2vw, 1.75rem);
     /* Empty space inside this box would otherwise still capture pointer
        events (it's a hit-testable box even where nothing is drawn),
        shadowing the ascii hands underneath. Pass clicks through here and
@@ -72,28 +79,21 @@ import HoverLink from './HoverLink';
   .footer-top {
     display: flex;
     justify-content: space-between;
+    align-items: flex-end;
     flex-wrap: wrap;
     gap: 1.5rem;
-    margin-bottom: clamp(2rem, 8vw, 6rem);
+    margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
   }
   .footer-col {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-  }
-  .footer-dim {
-    color: var(--fg-dim);
+    line-height: 1.2;
   }
   .footer-name {
-    font-family: var(--font-display);
-    /* "Pocrnja." is ~6.8em wide: keep it inside the gutters on a phone. */
-    font-size: min(clamp(3rem, 14vw, 10rem), calc((100vw - 2 * var(--container-pad)) / 7));
-    font-weight: 900;
-    letter-spacing: 0;
-    line-height: 0.9;
+    /* Set to the gutters: the name is as wide as the page allows. */
+    font-size: calc((100vw - 2 * var(--container-pad)) / 7.2);
+    margin-left: -0.055em;
+    white-space: nowrap;
   }
 </style>

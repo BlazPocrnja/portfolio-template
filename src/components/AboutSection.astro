@@ -1,74 +1,109 @@
 ---
 import ScrollReveal from './ScrollReveal';
+import Field from './Field';
 ---
-<section class="about section-pad" id="about">
-  <div>
-    <ScrollReveal client:visible as="h2" className="about-text">
+<section class="about" id="about" data-ink-right="pale">
+  <div class="about-copy">
+    <Field client:visible mode="cerused" scale={2.1} seed={1} />
+    <ScrollReveal client:visible as="h2" className="about-text display">
       For six years I helped build the software EllisDon’s construction teams used to
       catch mistakes. I also <span class="other-accent">paint</span>.
     </ScrollReveal>
 
-    <ScrollReveal client:visible as="p" className="about-sub" delay={0.1}>
-      I design interfaces, write the services behind them, and run the infrastructure
-      underneath. My studio work is oil painting, print, and mixed media, including a
-      painting on scraps of canvas sewn together.
-    </ScrollReveal>
-
-    <a href="/info" class="about-btn">More about me →</a>
+    <div class="about-cols">
+      <ScrollReveal client:visible as="p" delay={0.1}>
+        I design interfaces, write the services behind them, and run the infrastructure
+        underneath.
+      </ScrollReveal>
+      <ScrollReveal client:visible as="p" delay={0.18}>
+        My studio work is oil painting, print, and mixed media, including a
+        painting on scraps of canvas sewn together.
+      </ScrollReveal>
+      <a href="/info" class="text-link">More about me →</a>
+    </div>
   </div>
 
-  <div class="about-hand" aria-hidden="true"></div>
+  <div class="about-panel" aria-hidden="true">
+    <Field client:visible mode="hide" tone="dusk" scale={0.95} seed={6} speed={0.8} fringe={0.3} />
+    <div class="about-hand is-left"></div>
+    <div class="about-hand is-right"></div>
+  </div>
 </section>
 
 <style>
   .about {
     display: grid;
-    grid-template-columns: 1.2fr 0.8fr;
-    gap: clamp(2rem, 6vw, 5rem);
-    padding-top: clamp(4rem, 10vw, 8rem);
-    padding-bottom: clamp(4rem, 10vw, 8rem);
-    align-items: start;
+    grid-template-columns: 1fr 1fr;
+    min-height: 100vh;
   }
-  :global(.about-text) {
-    font-family: var(--font-serif);
-    font-size: clamp(1.6rem, 3.2vw, 2.6rem);
-    font-weight: 400;
-    line-height: 1.3;
-    margin: 0 0 1.25rem;
-  }
-  :global(.about-sub) {
-    color: var(--fg-dim);
-    max-width: 46ch;
-    margin: 0 0 1.5rem;
-  }
-  .about-btn {
+  .about-copy {
     position: relative;
-    display: inline-block;
-    font-family: var(--font-mono);
-    font-size: 0.85rem;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-    border-bottom: 1px solid var(--fg);
-    padding-bottom: 0.15rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 3rem;
+    padding: clamp(3rem, 6vw, 5.5rem) clamp(1.5rem, 3vw, 3rem) clamp(2.5rem, 4vw, 4rem) var(--container-pad);
   }
-  /* Invisible hit-area expansion (see global.css's .chr-hover::before for the
-     same pattern) — this link sits alone before the photo, plenty of room. */
-  .about-btn::before {
-    content: '';
-    position: absolute;
-    inset: -10px -8px;
+  .about-copy > :global(:not(astro-island)),
+  .about-copy > :global(astro-island > :not(canvas)) {
+    position: relative;
   }
-  /* The hero's own dithered hand, as a mask so it follows the theme. Swap for a
-     portrait when there is one. */
+  .about-copy :global(.about-text) {
+    font-size: clamp(2.1rem, 4.35vw, 5rem);
+    line-height: 0.88;
+    text-wrap: pretty;
+  }
+  /* Two narrow columns under the headline, the way the wall text sits. */
+  .about-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem clamp(1.25rem, 2.5vw, 2.5rem);
+    max-width: 40rem;
+  }
+  .about-cols :global(p) {
+    margin: 0;
+    line-height: 1.4;
+  }
+  .about-cols .text-link {
+    justify-self: start;
+  }
+  .about-panel {
+    position: relative;
+    overflow: hidden;
+    min-height: 34rem;
+  }
+  /* The hero's own dithered hands, as masks, reaching across the light. */
   .about-hand {
-    aspect-ratio: 3 / 4;
-    background: var(--fg);
+    position: absolute;
+    width: 74%;
+    aspect-ratio: 375 / 500;
+    background: var(--soot);
+  }
+  .about-hand.is-left {
+    left: -14%;
+    top: 34%;
+    -webkit-mask: url('/hero/hand-left.png') center / contain no-repeat;
+    mask: url('/hero/hand-left.png') center / contain no-repeat;
+  }
+  .about-hand.is-right {
+    right: -14%;
+    top: 6%;
     -webkit-mask: url('/hero/hand-right.png') center / contain no-repeat;
     mask: url('/hero/hand-right.png') center / contain no-repeat;
   }
-  @media (max-width: 760px) {
+  @media (max-width: 860px) {
     .about {
       grid-template-columns: 1fr;
+    }
+    .about-copy {
+      padding-right: var(--container-pad);
+    }
+    .about-copy :global(.about-text) {
+      font-size: clamp(2.1rem, 9.4vw, 4.5rem);
+    }
+    .about-panel {
+      min-height: 0;
+      aspect-ratio: 1;
     }
   }
 </style>
