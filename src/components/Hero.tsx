@@ -337,7 +337,7 @@ const BASE_LAYERS: SceneLayer[] = [
      The flame reaches out to the right, into the gap between him and the
      brain — it needs no more box than the staff and snakes already claimed,
      which is why the crop did not have to widen for it. */
-  { id: 'devil', z: -250, track: 'left', w: 16, ar: 555 / 947, x: -24, y: 6.93, ascii: '/hero/devil-anim.png', asciiLight: '/hero/devil-anim-ink.png', frames: 20, frameCols: 6, peakFrame: 11, render: 'dither', tone: 'color-mix(in srgb, var(--fg) 74%, var(--bg))', toneLight: 'color-mix(in srgb, var(--fg) 86%, var(--bg))', fray: 0.12, idle: 'float-b' },
+  { id: 'devil', z: -250, track: 'left', w: 16, ar: 555 / 947, x: -24, y: 6.93, ascii: '/hero/devil-anim.png', asciiLight: '/hero/devil-anim-ink.png', frames: 20, frameCols: 6, peakFrame: 11, render: 'dither', tone: 'color-mix(in srgb, var(--fg) 74%, var(--bg))', toneLight: 'var(--fg)', fray: 0.12, idle: 'float-b' },
   /* The second atlas: the bird beats its wings, twice, as the camera comes
      for it. Its box grew far more than the devil's did (19 -> 23.25 wide, and
      a 1.24 aspect where the still was 1.09) and that is not a change of
@@ -355,7 +355,7 @@ const BASE_LAYERS: SceneLayer[] = [
      The feet land on the same row in all twenty frames, so the bird never
      wanders inside the box; only the wings move, which is the whole point of
      cropping to the union rather than per frame. */
-  { id: 'cockatrice', z: -490, track: 'right', w: 23.25, ar: 700 / 564, x: 19.08, y: 9.76, ascii: '/hero/cockatrice-anim.png', asciiLight: '/hero/cockatrice-anim-ink.png', frames: 20, frameCols: 4, peakFrame: 17, render: 'dither', tone: 'color-mix(in srgb, var(--fg) 82%, var(--bg))', toneLight: 'color-mix(in srgb, var(--fg) 90%, var(--bg))', fray: 0.12, idle: 'float-c' },
+  { id: 'cockatrice', z: -490, track: 'right', w: 23.25, ar: 700 / 564, x: 19.08, y: 9.76, ascii: '/hero/cockatrice-anim.png', asciiLight: '/hero/cockatrice-anim-ink.png', frames: 20, frameCols: 4, peakFrame: 17, render: 'dither', tone: 'color-mix(in srgb, var(--fg) 82%, var(--bg))', toneLight: 'var(--fg)', fray: 0.12, idle: 'float-c' },
   /* hands: one shared near-camera plane — first-person hands entering from
      the wings, at the framing the dithered exports were authored for. `ar`
      is the files' own 375x500 and MUST track it; the earlier photo cutouts
@@ -803,9 +803,24 @@ export default function Hero() {
     const m = new Map<string, (set: ((frame: number) => void) | null) => void>();
     for (const l of LAYERS) {
       if (!l.frames) continue;
+      const cols = l.frameCols ?? l.frames;
+      const rows = Math.ceil(l.frames / cols);
       m.set(l.id, (set) => {
-        if (set) framesRef.current.set(l.id, set);
-        else framesRef.current.delete(l.id);
+        if (!set) {
+          framesRef.current.delete(l.id);
+          return;
+        }
+        framesRef.current.set(l.id, (frame) => {
+          set(frame);
+          // The backing plate wears the same still as the linework over it.
+          const back = sceneRef.current?.querySelector<HTMLElement>(`[data-back="${l.id}"]`);
+          const pos = `${((frame % cols) / (cols - 1)) * 100}% ${(Math.floor(frame / cols) / (rows - 1)) * 100}%`;
+          if (back && back.dataset.pos !== pos) {
+            back.dataset.pos = pos;
+            back.style.maskPosition = pos;
+            back.style.setProperty('-webkit-mask-position', pos);
+          }
+        });
       });
     }
     return m;
@@ -1359,6 +1374,21 @@ export default function Hero() {
                         className={`hl-art${l.idle ? ` idle-${l.idle}` : ''}${l.fade ? ' hl-fade' : ''}`}
                         style={l.fade ? ({ '--hl-fade': `${l.fade}%` } as CSSProperties) : undefined}
                       >
+                        {/* By day the creatures are ink over a burnt plate cut from
+                            the solid figure, in the sky's own tones, so the
+                            brain is the one pale thing in the scene. */}
+                        {l.frames && l.asciiLight && (
+                          <div
+                            className="hl-back"
+                            data-back={l.id}
+                            style={{
+                              WebkitMaskImage: `url(${l.ascii})`,
+                              maskImage: `url(${l.ascii})`,
+                              WebkitMaskSize: `${(l.frameCols ?? 1) * 100}% ${Math.ceil(l.frames / (l.frameCols ?? 1)) * 100}%`,
+                              maskSize: `${(l.frameCols ?? 1) * 100}% ${Math.ceil(l.frames / (l.frameCols ?? 1)) * 100}%`,
+                            }}
+                          />
+                        )}
                         <HeroAsciiArt src={l.ascii} srcLight={l.asciiLight} seed={i + 1} variant={l.render ?? 'ascii'} ink={l.ink} tone={l.tone} toneLight={l.toneLight} churn={churnForDepth(l.z)} glitch={l.glitch} fray={l.fray} onSweep={l.sweep ? onSweep : undefined} sweepBand={l.sweep ? SWEEP_BAND : undefined} frames={l.frames} frameCols={l.frameCols} onFrames={onFramesFor.get(l.id)} />
                       </div>
                     )}
@@ -1387,6 +1417,7 @@ export default function Hero() {
         <div ref={washRef} className="hero-wash" aria-hidden="true" />
 
         <div ref={contentRef} className="hero-content">
+          <div className="hero-foot" />
           <div ref={taglineRef} className="hero-tagline">
             Full stack developer and painter, making things that{' '}
             <span className="other-accent">hold{'\u00a0'}together</span>.
@@ -1452,8 +1483,8 @@ export default function Hero() {
            from (see handOffsets). */
         .hero {
           --rail-w: 0px;
-          --fg: #1d1a12;
-          --bg: #d9662a;
+          --fg: #14100a;
+          --bg: #e8843c;
           --accent: #f6cd7c;
         }
         :root[data-theme='dark'] .hero {
@@ -1462,11 +1493,11 @@ export default function Hero() {
           --accent: #e0561a;
         }
         .field-tone-sky {
-          --f0: #a83a10;
-          --f1: #c9501a;
-          --f2: #e06f2c;
-          --f3: #ee9550;
-          --f4: #f1bb60;
+          --f0: #bd4214;
+          --f1: #d65c1f;
+          --f2: #e67b3b;
+          --f3: #ee9851;
+          --f4: #f3b66e;
         }
         :root[data-theme='dark'] .field-tone-sky {
           --f0: #17150e;
@@ -1550,6 +1581,18 @@ export default function Hero() {
         .hl-fade {
           -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--hl-fade), #000 calc(100% - var(--hl-fade)), transparent);
           mask-image: linear-gradient(90deg, transparent, #000 var(--hl-fade), #000 calc(100% - var(--hl-fade)), transparent);
+        }
+        .hl-back {
+          position: absolute;
+          inset: 0;
+          background: #a8441a;
+          -webkit-mask-repeat: no-repeat;
+          mask-repeat: no-repeat;
+          -webkit-mask-position: 0 0;
+          mask-position: 0 0;
+        }
+        :root[data-theme='dark'] .hl-back {
+          display: none;
         }
         .hl-ink {
           -webkit-mask-size: 100% 100%;
@@ -1703,6 +1746,17 @@ export default function Hero() {
               transparent 100%);
           animation: hl-flicker 4.1s ease-in-out -1.7s infinite;
         }
+        /* By day the lamp is a pale sun, for the brain to stand against. */
+        :root:not([data-theme='dark']) .hl-halo {
+          background: radial-gradient(ellipse 50% 50% at 50% 48%,
+            rgba(255, 243, 208, 0.96) 0%,
+            rgba(255, 240, 200, 0.92) 30%,
+            rgba(255, 234, 184, 0.72) 45%,
+            rgba(255, 226, 166, 0.4) 62%,
+            rgba(255, 220, 156, 0.14) 80%,
+            transparent 100%);
+          animation: none;
+        }
         /* The ground. A canvas across the frame, drawn per pixel by
            lib/floor.ts — see that file for why it is not a tilted div any
            more. The two colours are handed to the shader from here so the
@@ -1727,9 +1781,8 @@ export default function Hero() {
           display: block;
           width: 100%;
           height: 100%;
-          /* Both tiles are dark enough to carry the name and the nav. */
-          color: #a63409;
-          --floor-ink: #6f250a;
+          color: #e2762f;
+          --floor-ink: #a63c10;
         }
         :root[data-theme='dark'] .hl-floor {
           color: var(--bg);
@@ -1816,6 +1869,21 @@ export default function Hero() {
         }
         .hero-content {
           color: var(--pale);
+        }
+        /* The floor darkens toward the camera, so the figures stand on bright
+           tiles and the name and nav sit on dark ones. */
+        .hero-foot {
+          position: absolute;
+          inset: 64% 0 0;
+          background: linear-gradient(transparent, rgba(92, 26, 5, 0.84) 46%, #4a1504);
+          pointer-events: none;
+        }
+        /* In the dark theme the trouble is at the other end: the intro line is
+           pale and the sky behind it can run bright orange. */
+        :root[data-theme='dark'] .hero-foot {
+          inset: 0 0 auto;
+          height: 15rem;
+          background: linear-gradient(rgba(32, 30, 21, 0.86) 34%, transparent);
         }
         .hero-tagline {
           position: absolute;

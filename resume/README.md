@@ -17,6 +17,8 @@ Text goes in `index.html`; spacing and colors are the variables in `style.css`. 
 
 The site links to the copies in `public/` (`blaz-pocrnja-resume.pdf` and `blaz-pocrnja-art-cv.pdf`), so run `npm run resume` after an edit and commit them. The HTML here is not deployed; `scripts/resume-preview.mjs` adds the dev-only preview.
 
-## Fonts
+## Look
 
-Resume Sans is a modified, renamed TeX Gyre Heros (GUST Font License) standing in for Helvetica Neue; `fonts/build-resume-sans.py` generates it.
+The same system as the site (see `DESIGN.md`): Aileron, one oxide ink on grey, and a strip of the site's field down the side. `img/footer.jpg` (resume) and `img/about.jpg` (CV) are stills of the shader in `src/lib/field.ts`: the same pattern in the colours of the site's footer and its About panel. Each template picks one with `--field`.
+
+Aileron is CC0 (`fonts/LICENSE-aileron.txt`). The Resume Sans files next to it are from the previous design and are no longer loaded.

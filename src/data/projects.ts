@@ -186,14 +186,14 @@ export const projects: Project[] = [
       {
         heading: 'A paper lightbox',
         body: [
-          'The opening scene is modelled on a laser-cut lightbox. Engravings stand at different depths, and scrolling moves the camera through the frame and past each one.',
-          'Every figure is a single-colour cut-out, so the same artwork is a shadow play in the dark theme and a paper theatre in the light one.',
+          'The opening scene is modelled on a laser-cut lightbox. Engravings stand at different depths, and scrolling moves the camera past each one.',
+          'The figures are cut-outs that take their ink from the theme: dark against an orange sky in the light one, pale against embers in the dark one.',
         ],
         figure: {
           src: '/work/site-hero.webp',
           width: 2160,
           height: 1350,
-          alt: 'The home page’s opening scene in the dark theme: engraved figures and clouds layered inside a decorated frame, with the name Blaz Pocrnja in large type.',
+          alt: 'The home page’s opening scene: engraved figures, a brain, and two hands on a checkered floor under a flowing orange sky, with the name Blaz Pocrnja in large type.',
         },
       },
       {

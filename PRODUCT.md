@@ -32,7 +32,7 @@ One person who both ran the front end and services of a production platform and 
 
 ## Brand Personality
 
-Bold & experimental. The site should feel like an artist's studio that happens to be built by an engineer who's very good at motion — confident, a little raw, unafraid of intensity (aggressive display type, saturated accent, dark base) rather than polished-safe. Voice is direct and understated in copy, loud in visual/motion craft. Personality should come through in how things move and how type is handled, not through cute microcopy.
+Bold & experimental. The site should feel like an artist's studio that happens to be built by an engineer who's very good at motion — confident, a little raw, unafraid of intensity (aggressive display type, burnt oxide ink, live grainy fields) rather than polished-safe. Voice is direct and understated in copy, loud in visual/motion craft. Personality should come through in how things move and how type is handled, not through cute microcopy.
 
 ## Anti-references
 

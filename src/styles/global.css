@@ -59,28 +59,6 @@
   --line: rgba(240, 160, 106, 0.38);
 }
 
-/* The third ground: raw canvas, for the rooms where the paintings hang. */
-.ground-sand {
-  --bg: #dbd0be;
-  --bg-elevated: #cfc2ac;
-  --grain: #cabda6;
-  --fg: #931c03;
-  --loud: #b92506;
-  --fg-dim: #6e3a22;
-  --line: rgba(147, 28, 3, 0.5);
-  background: var(--bg);
-  color: var(--fg);
-}
-:root[data-theme='dark'] .ground-sand {
-  --bg: #33281c;
-  --bg-elevated: #413324;
-  --grain: #413324;
-  --fg: #f1bb80;
-  --loud: #f1a255;
-  --fg-dim: #cd9f73;
-  --line: rgba(241, 187, 128, 0.36);
-}
-
 /* Anything printed on a field: pale ink, whatever the theme. */
 .on-field {
   --fg: var(--pale);
@@ -252,6 +230,13 @@ img {
   inset: auto 0 0;
   height: 11rem;
   transform: scaleY(-1);
+}
+/* A stretch of bare page with the grain in it. Everything prints on top. */
+.grained {
+  position: relative;
+}
+.grained > :not(astro-island) {
+  position: relative;
 }
 .field-tone-ground {
   --f0: var(--bg);

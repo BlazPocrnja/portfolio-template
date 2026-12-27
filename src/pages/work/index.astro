@@ -1,6 +1,7 @@
 ---
 import Layout from '@/layouts/Layout.astro';
 import ProjectsList from '@/components/ProjectsList';
+import Field from '@/components/Field';
 import PageBand from '@/components/PageBand.astro';
 import Footer from '@/components/Footer.astro';
 import { projects } from '@/data/projects';
@@ -8,7 +9,8 @@ import { projects } from '@/data/projects';
 <Layout title="Work — Blaz Pocrnja" description="Software by Blaz Pocrnja: a construction quality platform, the services behind it, and research tools.">
   <PageBand title="Selected Work" seed={9} />
 
-  <section class="section-pad work-list">
+  <section class="section-pad work-list grained">
+    <Field client:load mode="cerused" />
     <ProjectsList client:load projects={projects} />
   </section>
 

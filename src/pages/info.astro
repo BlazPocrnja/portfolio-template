@@ -1,5 +1,6 @@
 ---
 import Layout from '@/layouts/Layout.astro';
+import Field from '@/components/Field';
 import PageBand from '@/components/PageBand.astro';
 import Footer from '@/components/Footer.astro';
 
@@ -86,6 +87,8 @@ const halves = [
 <Layout title="Info — Blaz Pocrnja" description="Experience, exhibitions, and education of Blaz Pocrnja, a full stack developer and painter in Vancouver, BC.">
   <PageBand title="Developer and painter." seed={12} scale={1.2} />
 
+  <div class="grained">
+  <Field client:load mode="cerused" />
   <section class="section-pad info-hero">
     <p class="lede">
       I studied computer science first, then went to art school while working as a developer.
@@ -135,6 +138,7 @@ const halves = [
       ))}
     </ul>
   </section>
+  </div>
 
   <Footer />
 </Layout>

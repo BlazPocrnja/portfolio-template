@@ -25,14 +25,14 @@ const sections = [
 
   <AboutSection />
 
-  <section class="section-pad work-section" id="work">
-    <Field client:visible mode="cerused" scale={2.6} seed={5} />
+  <section class="section-pad work-section grained" id="work">
+    <Field client:visible mode="cerused" />
     <h2 class="display section-title">Selected Work</h2>
     <ProjectsList client:visible projects={projects} />
   </section>
 
-  <section class="section-pad art-section ground-sand" id="art">
-    <Field client:visible mode="cerused" scale={3.4} seed={2} />
+  <section class="section-pad art-section grained" id="art">
+    <Field client:visible mode="cerused" />
     <h2 class="display section-title">Art</h2>
     {hasPlaceholders() && (
       <p class="art-note">Stand-in photographs until the paintings are photographed.</p>
@@ -48,14 +48,8 @@ const sections = [
 <style>
   .work-section,
   .art-section {
-    position: relative;
     padding-top: clamp(4rem, 8vw, 7.5rem);
     padding-bottom: clamp(4rem, 9vw, 8.5rem);
-  }
-  /* Everything prints on top of the section's own ground. */
-  .work-section > :not(astro-island),
-  .art-section > :not(astro-island) {
-    position: relative;
   }
   .section-title {
     margin-bottom: clamp(1rem, 3vw, 2.75rem);

@@ -1,188 +1,212 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-22T00:00:00.000Z",
+  "generatedAt": "2026-12-27T00:00:00.000Z",
   "title": "Design System: Creative Developer Portfolio",
   "extensions": {
     "colorMeta": {
-      "studio-red": {
-        "role": "primary",
-        "displayName": "Studio Red",
-        "canonical": "#ff3b14",
-        "tonalRamp": [
-          "#2b0a04",
-          "#4d1207",
-          "#731b0a",
-          "#a3260e",
-          "#ff3b14",
-          "#ff6a49",
-          "#ff9a7e",
-          "#ffcabb"
-        ]
-      },
-      "studio-blue": {
-        "role": "primary",
-        "displayName": "Studio Blue",
-        "canonical": "#155dfc",
-        "tonalRamp": [
-          "#050f2b",
-          "#0a1d4d",
-          "#0e2e73",
-          "#1043a3",
-          "#155dfc",
-          "#4a80fd",
-          "#84a6fe",
-          "#bfcffe"
-        ]
-      },
       "bg": {
         "role": "neutral",
-        "displayName": "Void",
-        "canonical": "#0a0a0a",
+        "displayName": "Putty",
+        "canonical": "#d9d8d5",
         "tonalRamp": [
-          "#000000",
-          "#0a0a0a",
-          "#141414",
-          "#1f1f1f",
-          "#3a3a3a",
-          "#5c5c5c",
-          "#8a8a86",
-          "#f2f0ec"
+          "#6a6862",
+          "#a2a09b",
+          "#d9d8d5",
+          "#dad9d5",
+          "#dcdad6"
         ]
       },
       "bg-elevated": {
         "role": "neutral",
-        "displayName": "Elevated Void",
-        "canonical": "#141414",
+        "displayName": "Putty, one step down",
+        "canonical": "#cccac4",
         "tonalRamp": [
-          "#0a0a0a",
-          "#141414",
-          "#1f1f1f",
-          "#2a2a2a",
-          "#3a3a3a",
-          "#5c5c5c",
-          "#8a8a86",
-          "#f2f0ec"
+          "#65635b",
+          "#989690",
+          "#cccac4",
+          "#d2d0ca",
+          "#d8d6d1"
+        ]
+      },
+      "grain": {
+        "role": "neutral",
+        "displayName": "Limed grain",
+        "canonical": "#c8c5be",
+        "tonalRamp": [
+          "#636159",
+          "#96938b",
+          "#c8c5be",
+          "#cfcdc6",
+          "#d7d4cf"
         ]
       },
       "fg": {
-        "role": "neutral",
-        "displayName": "Bone",
-        "canonical": "#f2f0ec",
+        "role": "primary",
+        "displayName": "Oxide",
+        "canonical": "#9c2004",
         "tonalRamp": [
-          "#0a0a0a",
-          "#3a3a3a",
-          "#5c5c5c",
-          "#8a8a86",
-          "#c4c2bc",
-          "#e0ded8",
-          "#f2f0ec",
-          "#ffffff"
+          "#521f0e",
+          "#771f09",
+          "#9c2004",
+          "#b3614e",
+          "#caa397"
+        ]
+      },
+      "loud": {
+        "role": "primary",
+        "displayName": "Loud oxide",
+        "canonical": "#c72808",
+        "tonalRamp": [
+          "#632210",
+          "#95250c",
+          "#c72808",
+          "#cf6750",
+          "#d6a598"
         ]
       },
       "fg-dim": {
         "role": "neutral",
-        "displayName": "Dim Bone",
-        "canonical": "#8a8a86",
+        "displayName": "Brown oxide",
+        "canonical": "#75391f",
         "tonalRamp": [
-          "#1f1f1e",
-          "#3a3a38",
-          "#565654",
-          "#6f6f6c",
-          "#8a8a86",
-          "#a5a5a1",
-          "#c4c2bc",
-          "#e0ded8"
-        ]
-      },
-      "bg-light": {
-        "role": "neutral",
-        "displayName": "Paper",
-        "canonical": "#f7f6f3",
-        "tonalRamp": [
-          "#10131a",
-          "#3a3d44",
-          "#5b5f6b",
-          "#8a8d94",
-          "#c4c2bc",
-          "#e9e7e2",
-          "#f7f6f3",
-          "#ffffff"
-        ]
-      },
-      "bg-elevated-light": {
-        "role": "neutral",
-        "displayName": "Elevated Paper",
-        "canonical": "#e9e7e2",
-        "tonalRamp": [
-          "#10131a",
-          "#3a3d44",
-          "#5b5f6b",
-          "#8a8d94",
-          "#c4c2bc",
-          "#dedcd6",
-          "#e9e7e2",
-          "#f7f6f3"
-        ]
-      },
-      "fg-light": {
-        "role": "neutral",
-        "displayName": "Ink",
-        "canonical": "#10131a",
-        "tonalRamp": [
-          "#000000",
-          "#10131a",
-          "#242832",
-          "#3a3d44",
-          "#5b5f6b",
-          "#8a8d94",
-          "#c4c2bc",
-          "#e9e7e2"
-        ]
-      },
-      "fg-dim-light": {
-        "role": "neutral",
-        "displayName": "Dim Ink",
-        "canonical": "#5b5f6b",
-        "tonalRamp": [
-          "#10131a",
-          "#242832",
-          "#3a3d44",
-          "#494d56",
-          "#5b5f6b",
-          "#797d86",
-          "#9a9da4",
-          "#c4c2bc"
+          "#422919",
+          "#5c311c",
+          "#75391f",
+          "#99725f",
+          "#beaa9f"
         ]
       },
       "line": {
         "role": "neutral",
-        "displayName": "Hairline (dark)",
-        "canonical": "rgba(242, 240, 236, 0.14)",
+        "displayName": "Rule",
+        "canonical": "rgba(156, 32, 4, 0.5)",
         "tonalRamp": []
       },
-      "line-light": {
+      "bg-dark": {
         "role": "neutral",
-        "displayName": "Hairline (light)",
-        "canonical": "rgba(16, 19, 26, 0.12)",
-        "tonalRamp": []
+        "displayName": "Olive soot",
+        "canonical": "#24221a",
+        "tonalRamp": [
+          "#222017",
+          "#232118",
+          "#24221a",
+          "#65635c",
+          "#a6a49e"
+        ]
+      },
+      "bg-elevated-dark": {
+        "role": "neutral",
+        "displayName": "Olive soot, one step up",
+        "canonical": "#312e23",
+        "tonalRamp": [
+          "#27241b",
+          "#2c291f",
+          "#312e23",
+          "#6d6b62",
+          "#a9a7a0"
+        ]
+      },
+      "grain-dark": {
+        "role": "neutral",
+        "displayName": "Dark grain",
+        "canonical": "#312d21",
+        "tonalRamp": [
+          "#27241a",
+          "#2c281d",
+          "#312d21",
+          "#6d6a60",
+          "#a9a7a0"
+        ]
+      },
+      "fg-dark": {
+        "role": "primary",
+        "displayName": "Apricot",
+        "canonical": "#f0a06a",
+        "tonalRamp": [
+          "#735237",
+          "#b27950",
+          "#f0a06a",
+          "#e9b590",
+          "#e3c9b6"
+        ]
+      },
+      "loud-dark": {
+        "role": "primary",
+        "displayName": "Loud apricot",
+        "canonical": "#f1813f",
+        "tonalRamp": [
+          "#744626",
+          "#b26332",
+          "#f1813f",
+          "#eaa074",
+          "#e3c0a9"
+        ]
+      },
+      "fg-dim-dark": {
+        "role": "neutral",
+        "displayName": "Dim apricot",
+        "canonical": "#c6926c",
+        "tonalRamp": [
+          "#624c38",
+          "#946f52",
+          "#c6926c",
+          "#ceac91",
+          "#d6c5b6"
+        ]
+      },
+      "honey": {
+        "role": "neutral",
+        "displayName": "Honey",
+        "canonical": "#f1bb60",
+        "tonalRamp": [
+          "#745d33",
+          "#b28c4a",
+          "#f1bb60",
+          "#eac689",
+          "#e3d1b3"
+        ]
+      },
+      "pale": {
+        "role": "neutral",
+        "displayName": "Pale",
+        "canonical": "#dddbd6",
+        "tonalRamp": [
+          "#6c6a62",
+          "#a4a29c",
+          "#dddbd6",
+          "#dddbd6",
+          "#dddbd6"
+        ]
+      },
+      "soot": {
+        "role": "neutral",
+        "displayName": "Soot",
+        "canonical": "#201e15",
+        "tonalRamp": [
+          "#201e15",
+          "#201e15",
+          "#201e15",
+          "#626059",
+          "#a4a29c"
+        ]
       }
     },
     "typographyMeta": {
       "display": {
         "displayName": "Display",
-        "purpose": "Hero name, footer name, section titles, contact title — one or two words at a time, 700 or 900 weight only."
+        "purpose": "Name, page, section and project titles: packed capitals."
       },
-      "serif": {
-        "displayName": "Serif / Editorial",
-        "purpose": "Hero tagline and About lede — the voice register, paired with italic accent emphasis."
+      "lede": {
+        "displayName": "Lede",
+        "purpose": "One sentence-case statement under a page title."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "About/Contact sub-copy and any long-form prose, capped ~46ch."
+        "purpose": "Anything meant to be read."
       },
       "label": {
-        "displayName": "Label / Mono",
-        "purpose": "Nav, socials, dates, meta labels, theme toggle — always uppercase and tracked."
+        "displayName": "Label",
+        "purpose": "Navigation, dates, captions, controls."
       }
     },
     "shadows": [],
@@ -218,79 +242,82 @@
       "name": "Theme Toggle",
       "kind": "button",
       "refersTo": "theme-toggle",
-      "description": "Fixed top-right pill button that flips [data-theme] between dark and light; label uses the character-hover roll instead of a color hover.",
+      "description": "Fixed top-right pill that flips [data-theme]; the label uses the character roll instead of a color hover.",
       "html": "<button class=\"ds-theme-toggle ds-chr-hover\" aria-label=\"Switch to light mode\"><span class=\"ds-chr-wrap\"><span class=\"ds-chr-top\">Light</span><span class=\"ds-chr-bot\">Light</span></span></button>",
-      "css": ".ds-theme-toggle { position: fixed; top: 1.5rem; right: 1.5rem; font-family: 'IBM Plex Mono', monospace; font-size: 0.7rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; padding: 0.5em 0.9em; border: 1px solid rgba(242,240,236,0.14); border-radius: 50px; background: #0a0a0a; color: #f2f0ec; } .ds-chr-wrap { position: relative; display: inline-block; overflow: hidden; } .ds-chr-bot { position: absolute; left: 0; top: 100%; transition: transform 0.6s cubic-bezier(0.87,0,0.13,1); } .ds-chr-top { display: block; transition: transform 0.6s cubic-bezier(0.87,0,0.13,1); } .ds-theme-toggle:hover .ds-chr-top, .ds-theme-toggle:hover .ds-chr-bot { transform: translateY(-100%); } .ds-theme-toggle:focus-visible { outline: 1px solid #ff3b14; outline-offset: 2px; }"
+      "css": ".ds-theme-toggle { position: fixed; top: 1.5rem; right: 1.5rem; font-family: 'Aileron', 'Helvetica Neue', Arial, sans-serif; font-size: 0.8rem; font-weight: 700; padding: 0.5em 0.9em; border: 1px solid rgba(156,32,4,0.5); border-radius: 50px; background: #d9d8d5; color: #9c2004; } .ds-chr-wrap { position: relative; display: inline-block; overflow: hidden; } .ds-chr-bot { position: absolute; left: 0; top: 100%; transition: transform 0.6s cubic-bezier(0.87,0,0.13,1); } .ds-chr-top { display: block; transition: transform 0.6s cubic-bezier(0.87,0,0.13,1); } .ds-theme-toggle:hover .ds-chr-top, .ds-theme-toggle:hover .ds-chr-bot { transform: translateY(-100%); }"
     },
     {
       "name": "Project Row",
       "kind": "custom",
       "refersTo": "proj-item",
-      "description": "Borderless list row for a project entry — display-font title, mono-font date, hairline top/bottom borders, group-hover dims siblings.",
-      "html": "<a class=\"ds-proj-item\" href=\"#\"><span class=\"ds-proj-title\">Project Name</span><span class=\"ds-proj-date\">2026</span></a>",
-      "css": ".ds-proj-item { display: flex; align-items: center; justify-content: space-between; padding: 1.1rem 0.25rem; border-bottom: 1px solid rgba(242,240,236,0.14); border-top: 1px solid rgba(242,240,236,0.14); font-family: 'Druk Wide', sans-serif; font-size: clamp(1.4rem, 3.2vw, 2.1rem); font-weight: 700; color: #f2f0ec; text-decoration: none; transition: opacity 0.3s; } .ds-proj-date { font-family: 'IBM Plex Mono', monospace; font-size: 0.8rem; color: #8a8a86; text-transform: uppercase; letter-spacing: 0.03em; } .ds-proj-item:hover { opacity: 1; }"
+      "description": "Index row: a packed-capitals title sitting on its rule with a bracketed date at the open end. Even rows are reversed. An ember field wipes up behind the row on hover and focus.",
+      "html": "<a class=\"ds-proj-item\" href=\"#\"><span class=\"ds-proj-title\">Project Name</span><span class=\"ds-proj-date\">(2026)</span></a>",
+      "css": ".ds-proj-item { display: flex; align-items: baseline; justify-content: space-between; gap: 1.5rem; padding: clamp(1.1rem, 2.4vw, 2.2rem) 0 0; border-bottom: 1px solid rgba(156,32,4,0.5); font-family: 'Aileron', 'Helvetica Neue', Arial, sans-serif; font-size: clamp(1.9rem, 5.1vw, 5.6rem); font-weight: 800; line-height: 0.9; letter-spacing: -0.055em; text-transform: uppercase; color: #c72808; text-decoration: none; } .ds-proj-item:nth-of-type(even) { flex-direction: row-reverse; } .ds-proj-date { flex: none; font-size: 1rem; line-height: 1; letter-spacing: -0.02em; font-weight: 700; }"
     },
     {
       "name": "Project Preview Card",
       "kind": "card",
       "refersTo": "proj-card",
-      "description": "Small cursor-following preview card shown on project-row hover — the only card surface in the system.",
+      "description": "Small preview shown on project-row hover, held at the row's open end so it never covers its own title.",
       "html": "<div class=\"ds-proj-card\"><div class=\"ds-proj-meta\"><span>2026</span><span>Preview</span></div><img src=\"\" alt=\"\" /></div>",
-      "css": ".ds-proj-card { width: 220px; background: #141414; border: 1px solid rgba(242,240,236,0.14); border-radius: 4px; overflow: hidden; } .ds-proj-meta { display: flex; justify-content: space-between; padding: 0.4rem 0.6rem; font-family: 'IBM Plex Mono', monospace; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.05em; color: #8a8a86; } .ds-proj-card img { width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; }"
+      "css": ".ds-proj-card { width: 220px; background: #cccac4; overflow: hidden; } .ds-proj-meta { display: flex; justify-content: space-between; padding: 0.4rem 0.6rem; font-family: 'Aileron', 'Helvetica Neue', Arial, sans-serif; font-size: 0.8rem; color: #75391f; } .ds-proj-card img { width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; }"
     },
     {
       "name": "Underline Link",
       "kind": "custom",
-      "description": "Plain text link with a bottom-border underline as its sole affordance — no button chrome.",
+      "description": "Plain text link with a one-pixel underline as its sole affordance.",
       "html": "<a class=\"ds-underline-link\" href=\"#\">More about me &rarr;</a>",
-      "css": ".ds-underline-link { font-family: 'IBM Plex Mono', monospace; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.03em; color: #f2f0ec; text-decoration: none; border-bottom: 1px solid #f2f0ec; padding-bottom: 0.15rem; } .ds-underline-link:focus-visible { outline: 1px solid #ff3b14; outline-offset: 2px; }"
+      "css": ".ds-underline-link { font-family: 'Aileron', 'Helvetica Neue', Arial, sans-serif; font-weight: 400; color: #9c2004; text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 0.1rem; }"
     }
   ],
   "narrative": {
-    "northStar": "The Studio Flythrough",
-    "overview": "The site opens with a literal camera flythrough — a shadow-play lightbox diorama the camera dollies into as they scroll — and that move sets the terms for everything after it: this is a studio you move *through*, not a brochure you skim. The base is near-black, flat, and unapologetic; type does the shouting (Druk Wide at 900 weight, filling the viewport) while the interface chrome stays deliberately minimal — hairline borders, mono labels, no shadows, no cards-as-default. Depth is real (3D transforms, scroll-scrubbed blur) rather than faked with drop-shadows.\n\nThis system explicitly rejects the sterile corporate/agency look and the generic dev-portfolio template (uniform card grids, gradient text, bento layouts, tracked-uppercase eyebrows used as decoration). It also refuses to treat any part of the practice — engineering or fine art — as a decorative aside; both get the same full-bleed, large-type treatment.",
+    "northStar": "Heat on Limed Wood",
+    "overview": "A quiet grey board with grain in it, printed in one burnt ink. Then, at full width, the board opens onto something hot and moving. The references are the owner's own slide deck (pale grey, oxide type, grainy orange), a wallpaper of liquid orange ribbons, cerused oak, and 70s science-fiction paperbacks. The engraved lightbox figures from the owner's physical work are printed over the fields like cover art.",
     "keyCharacteristics": [
-      "Near-black flat base, no shadows — depth from hairline borders and real 3D transforms only",
-      "Four-role type system, each role locked to a register (display = names/wordmarks, serif = editorial voice, sans = body copy, mono = technical/nav/label)",
-      "One accent color used sparingly (rings, italics, selection, hover glow) — never as a fill",
-      "Motion is choreographed and scroll-scrubbed (GSAP + Lenis), not just hover-state feedback",
-      "Rough-cut, borderless controls (list rows, underline links, one pill toggle) instead of card/button chrome"
+      "No pure black and no pure white, in either theme",
+      "One ink per theme for all type",
+      "One typeface, heavy and packed tight at size, plain when it is there to be read",
+      "Live fields carry the intensity; the ground stays still",
+      "Flat: no shadows"
     ],
     "rules": [
       {
-        "name": "The One Voice Rule",
-        "body": "Studio Red/Blue never fills a surface and never colors a button. It marks a single word, a hover state, or a scroll-driven glow — nothing structural.",
+        "name": "The One Ink Rule",
+        "body": "Type on the ground is the theme's ink, at one of its weights. Emphasis is italic, not a second colour.",
         "section": "colors"
       },
       {
-        "name": "The No-Regular-Display Rule",
-        "body": "`--font-display` is set to 700 or 900 only, never 400 — Druk Wide has no regular weight, and a lighter synthetic-bold render is worse than picking one of the two real weights.",
+        "name": "The One Ground Rule",
+        "body": "The page has one ground colour. Sections are told apart by scale and by fields, never by a second background tint.",
+        "section": "colors"
+      },
+      {
+        "name": "The Packed Capitals Rule",
+        "body": "Tight tracking belongs to display sizes. At reading sizes it is off: letters blur, and in the PDFs the spaces between words stop being extractable.",
         "section": "typography"
       },
       {
-        "name": "The Flat-by-Default Rule",
-        "body": "There are no `box-shadow`s anywhere in this system. Depth is conveyed two ways only: a one-step tonal shift (`--bg` → `--bg-elevated`) for anything that needs to read as \"above\" the page (the project-preview card), and real 3D transforms (`perspective`, `translate3d`, `rotateZ`) in the hero scene. A hairline border (`--line`) marks a boundary; nothing is ever lifted with a shadow.",
-        "section": "elevation"
+        "name": "The One Board Rule",
+        "body": "The grain is read in page coordinates, so it runs unbroken from section to section. Put it in with `<Field mode=\"cerused\" />` inside a `.grained` parent; never give a section its own scale or offset.",
+        "section": "field"
       }
     ],
     "dos": [
-      "Do keep Studio Red/Blue to single words, hover glows, and selection — never a fill or a button background (The One Voice Rule).",
-      "Do use the character-hover roll (`.chr-hover`) for short interactive labels (nav, socials, meta) instead of a plain color-change hover.",
-      "Do convey depth with a tonal background shift (`--bg` → `--bg-elevated`) or a hairline `--line` border — never a `box-shadow` (The Flat-by-Default Rule).",
-      "Do set `--font-display` to 700 or 900 only; Druk Wide has no 400 weight (The No-Regular-Display Rule).",
-      "Do honor `prefers-reduced-motion` on every scroll-scrubbed or choreographed animation, matching the existing hero/ScrollReveal pattern. The default experience keeps full motion — the fallback only reaches visitors who opted in at the OS level."
+      "Keep pale type off the bright end of a field: use ember, coal, or violet, or shade the field under it.",
+      "Give small type on a field a shade (`.field-shade-top`, `.field-shade-foot`).",
+      "Give the art the same scale and full-width treatment as the software.",
+      "Honour `prefers-reduced-motion` on anything that moves."
     ],
     "donts": [
-      "Don't default to card grids for content that isn't previewing an image — the project list is borderless rows on purpose, not a card grid (avoids the \"generic dev-portfolio template\" anti-reference from PRODUCT.md).",
-      "Don't add drop-shadows, glassmorphism, or any lifted/glowing surface treatment — this system is flat by doctrine, not by omission.",
-      "Don't use gradient text, tiny tracked uppercase \"eyebrows\" above every section, or numbered section markers (01/02/03) as decoration — named directly in PRODUCT.md's anti-references.",
-      "Don't let the fine-art side of the portfolio read as a smaller or secondary section — same display-type scale and full-bleed treatment as the engineering work.",
-      "Don't soften the palette toward a \"safe\" corporate look (muted pastels, rounded-everything, generic SaaS blue) — PRODUCT.md calls explicitly for bold/experimental intensity over polish-as-safety."
+      "Don't use pure black, pure white, or a second ground tint.",
+      "Don't add shadows, glass, gradient text, or card grids.",
+      "Don't put tracked uppercase labels or numbered markers above headings.",
+      "Don't put a field behind long reading text."
     ]
   },
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "fb51fe9fdc0428a7c565cc42acad91338364ddbe4cd1b9b0a2effeced2199c00"
+    "digest": "bbaa410d74c6bb89638c4112543ae7f9ebf537eb290d6ce4e10675671d4133db"
   }
 }

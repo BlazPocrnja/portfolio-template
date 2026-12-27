@@ -9,8 +9,8 @@ import { artworks, hasPlaceholders } from '@/data/artworks';
 <Layout title="Art — Blaz Pocrnja" description="Paintings, prints, and drawings by Blaz Pocrnja.">
   <PageBand title="Art" tone="violet" seed={5} scale={1} />
 
-  <section class="section-pad art-body ground-sand">
-    <Field client:load mode="cerused" scale={3.4} seed={2} />
+  <section class="section-pad art-body grained">
+    <Field client:load mode="cerused" />
     <p class="art-lede">Paintings, prints, and drawings.</p>
     {hasPlaceholders() && (
       <p class="art-note">The wall is hung with stand-in photographs until the paintings are photographed.</p>
@@ -23,12 +23,8 @@ import { artworks, hasPlaceholders } from '@/data/artworks';
 
 <style>
   .art-body {
-    position: relative;
     padding-top: clamp(1.5rem, 3vw, 2.5rem);
     padding-bottom: clamp(4rem, 10vw, 7rem);
-  }
-  .art-body > :not(astro-island) {
-    position: relative;
   }
   .art-lede {
     font-size: clamp(1.25rem, 2.2vw, 1.75rem);

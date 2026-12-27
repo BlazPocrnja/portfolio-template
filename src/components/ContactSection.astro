@@ -41,7 +41,7 @@ const piece = artworks.find((a) => a.slug === 'year-of-the-tiger') ?? artworks[0
   </div>
 
   <div class="contact-side">
-    <Field client:visible mode="cerused" scale={2.4} seed={8} />
+    <Field client:visible mode="cerused" />
     <a href="/art" class="contact-piece">
       <img src={piece.thumb ?? piece.src} alt={piece.alt} width={piece.width} height={piece.height} loading="lazy" />
       <span class="contact-caption"><em>{piece.title}</em>{[piece.year, piece.medium].filter(Boolean).map((t) => `, ${t}`).join('')}</span>

@@ -7,7 +7,9 @@
  *   ember    the same ribbons out of focus under heavy film grain, dark
  *            enough to set pale type on
  *   cerused  the same surface drawn as contour lines, tone on tone: limed
- *            wood grain in the page's own colour
+ *            wood grain in the page's own colour. Read in PAGE coordinates,
+ *            so every canvas shows its own part of one continuous board and
+ *            the grain runs on from section to section
  *
  * One WebGL context serves every field on the page. It renders each visible
  * one in turn and copies it into that field's own 2D canvas, so ten fields
@@ -27,7 +29,8 @@ void main() { gl_Position = vec4(aPos, 0.0, 1.0); }`;
 
 const FRAG = `precision highp float;
 uniform vec2 uRes;
-uniform float uT, uSeed, uScale, uMode, uGrain, uTick, uFringe;
+uniform float uT, uSeed, uScale, uMode, uGrain, uTick, uFringe, uPx;
+uniform vec2 uOrigin;
 uniform vec3 uC[5];
 
 float hash(vec2 p) {
@@ -58,6 +61,7 @@ void main() {
   vec2 px = gl_FragCoord.xy;
   vec2 p = (px - 0.5 * uRes) / min(uRes.y, uRes.x * 1.4) * uScale;
   p += uSeed * vec2(3.17, 5.71);
+  if (uMode > 1.5) p = (uOrigin + vec2(px.x, uRes.y - px.y) * uPx) * 0.0026;
 
   /* Everything flows along x, so the warp is stretched that way too. */
   vec2 a = p * vec2(0.62, 1.15);
@@ -115,6 +119,9 @@ interface Entry {
   colors: Float32Array;
   w: number;
   h: number;
+  /** Where the canvas sits on the page, in CSS px. Grain only. */
+  x: number;
+  y: number;
 }
 
 export interface FieldOptions {
@@ -132,6 +139,7 @@ export interface FieldOptions {
 const MAX_PIXELS = 900_000;
 /* Grain is painted once and left, so it can afford to be sharp. */
 const MAX_STILL = 5_000_000;
+const MAX_SIDE = 8192;
 const FRAME_MS = 1000 / 30;
 
 let glCanvas: HTMLCanvasElement | null = null;
@@ -178,7 +186,7 @@ function initGl(): boolean {
   g.enableVertexAttribArray(loc);
   g.vertexAttribPointer(loc, 2, g.FLOAT, false, 0, 0);
   uni = {};
-  for (const n of ['uRes', 'uT', 'uSeed', 'uScale', 'uMode', 'uGrain', 'uTick', 'uFringe', 'uC[0]']) uni[n] = g.getUniformLocation(prog, n);
+  for (const n of ['uRes', 'uT', 'uSeed', 'uScale', 'uMode', 'uGrain', 'uTick', 'uFringe', 'uPx', 'uOrigin', 'uC[0]']) uni[n] = g.getUniformLocation(prog, n);
   gl = g;
   return true;
 }
@@ -194,12 +202,25 @@ function measure(e: Entry) {
   const ch = e.canvas.clientHeight;
   if (!cw || !ch) return;
   // Grain lines are drawn at 1:1 or they shimmer; the blurry modes are not.
-  const s = Math.min(1, Math.sqrt((e.mode === 'cerused' ? MAX_STILL : MAX_PIXELS) / (cw * ch)));
+  const s = Math.min(1, MAX_SIDE / ch, Math.sqrt((e.mode === 'cerused' ? MAX_STILL : MAX_PIXELS) / (cw * ch)));
   const w = Math.round(cw * s);
   const h = Math.round(ch * s);
   if (w === e.w && h === e.h) return;
   e.w = e.canvas.width = w;
   e.h = e.canvas.height = h;
+  e.dirty = true;
+}
+
+/** Grain has to know where on the page it is, and that moves whenever
+ *  anything above it changes height. */
+function locate(e: Entry) {
+  if (e.mode !== 'cerused') return;
+  const r = e.canvas.getBoundingClientRect();
+  const x = Math.round(r.left + window.scrollX);
+  const y = Math.round(r.top + window.scrollY);
+  if (x === e.x && y === e.y) return;
+  e.x = x;
+  e.y = y;
   e.dirty = true;
 }
 
@@ -215,6 +236,8 @@ function paint(e: Entry, now: number) {
   gl.uniform1f(uni.uMode, e.mode === 'cerused' ? 2 : e.mode === 'ember' ? 1 : 0);
   gl.uniform1f(uni.uGrain, e.grain);
   gl.uniform1f(uni.uFringe, e.fringe);
+  gl.uniform1f(uni.uPx, e.canvas.clientWidth / e.w);
+  gl.uniform2f(uni.uOrigin, e.x, e.y);
   gl.uniform1f(uni.uTick, still ? 0 : Math.floor(now / 110) % 64);
   gl.uniform3fv(uni['uC[0]'], e.colors);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -268,8 +291,10 @@ function setup() {
       const e = find(it.target);
       if (e) measure(e);
     }
+    entries.forEach(locate);
     wake();
   });
+  ro.observe(document.body);
   new MutationObserver(() => {
     for (const e of entries) {
       readColors(e);
@@ -304,11 +329,12 @@ export function createField(canvas: HTMLCanvasElement, o: FieldOptions = {}) {
     fringe: o.fringe ?? 1,
     t: (o.seed ?? 1) * 1.3,
     visible: false, active: true, dirty: true,
-    colors: new Float32Array(15), w: 0, h: 0,
+    colors: new Float32Array(15), w: 0, h: 0, x: 0, y: 0,
   };
   readColors(e);
   entries.add(e);
   measure(e);
+  locate(e);
   io!.observe(canvas);
   ro!.observe(canvas);
   return {

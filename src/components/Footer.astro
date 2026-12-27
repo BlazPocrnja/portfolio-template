@@ -4,7 +4,8 @@ import FooterAscii from './FooterAscii';
 import HoverLink from './HoverLink';
 import Field from './Field';
 ---
-<div class="footer-marquee-wrap">
+<div class="footer-marquee-wrap grained">
+  <Field client:visible mode="cerused" />
   <Marquee client:visible text="— OPEN TO WORK — LET'S BUILD SOMETHING — SCROLL TO TOP —" />
 </div>
 <footer class="footer on-field">
@@ -57,10 +58,6 @@ import Field from './Field';
     inset: 38% 0 0;
     background: linear-gradient(transparent, color-mix(in srgb, var(--soot) 80%, transparent) 42%, var(--soot) 88%);
     pointer-events: none;
-  }
-  .footer-marquee-wrap {
-    position: relative;
-    background: var(--bg);
   }
   .footer-content {
     position: relative;

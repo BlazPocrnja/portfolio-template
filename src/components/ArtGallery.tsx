@@ -476,7 +476,7 @@ const GALLERY_CSS = `
     width: 100%;
     height: 100%;
     object-fit: cover;
-    /* At rest the wall is one tone, printed into the canvas it hangs on. */
+    /* At rest the wall is one tone, printed into the board it hangs on. */
     filter: grayscale(1) contrast(1.08);
     mix-blend-mode: multiply;
     /* colour is the whole bloom: no zoom, which would crop the edges of a

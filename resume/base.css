@@ -4,9 +4,10 @@
    Every face overrides its ascent/descent to .95/.25em, so in any font:
    baseline = top of line + line-height / 2 + .35em */
 
-@font-face { font-family: "Resume Sans"; font-weight: 400; src: url(fonts/resume-sans-regular.woff2); ascent-override: 95%; descent-override: 25%; line-gap-override: 0%; }
-@font-face { font-family: "Resume Sans"; font-weight: 500; src: url(fonts/resume-sans-medium.woff2); ascent-override: 95%; descent-override: 25%; line-gap-override: 0%; }
-@font-face { font-family: "Resume Sans"; font-weight: 700; src: url(fonts/resume-sans-bold.woff2); ascent-override: 95%; descent-override: 25%; line-gap-override: 0%; }
+@font-face { font-family: "Aileron"; font-weight: 400; src: url(fonts/aileron-latin-400-normal.woff2); ascent-override: 95%; descent-override: 25%; line-gap-override: 0%; }
+@font-face { font-family: "Aileron"; font-weight: 700; src: url(fonts/aileron-latin-700-normal.woff2); ascent-override: 95%; descent-override: 25%; line-gap-override: 0%; }
+@font-face { font-family: "Aileron"; font-weight: 800; src: url(fonts/aileron-latin-800-normal.woff2); ascent-override: 95%; descent-override: 25%; line-gap-override: 0%; }
+@font-face { font-family: "Aileron"; font-weight: 400; font-style: italic; src: url(fonts/aileron-latin-400-italic.woff2); ascent-override: 95%; descent-override: 25%; line-gap-override: 0%; }
 
 @page { size: 612pt 792pt; margin: 0; }
 
