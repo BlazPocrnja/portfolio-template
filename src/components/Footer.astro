@@ -1,6 +1,5 @@
 ---
 import Marquee from './Marquee';
-import FooterAscii from './FooterAscii';
 import HoverLink from './HoverLink';
 import Field from './Field';
 ---
@@ -9,16 +8,8 @@ import Field from './Field';
   <Marquee client:visible text="— OPEN TO WORK — LET'S BUILD SOMETHING — SCROLL TO TOP —" />
 </div>
 <footer class="footer on-field">
-  {/*
-    Drop your own art in as `leftSrc`/`rightSrc` (e.g. files placed in
-    public/images/, referenced as "/images/hand-left.png") — any image
-    works, it's sampled down to ascii by brightness. Omit either prop to
-    keep the baked-in hand art for that side.
-    <FooterAscii client:visible leftSrc="/images/hand-left.png" rightSrc="/images/hand-right.png" />
-  */}
   <Field client:visible mode="hide" tone="heat" scale={1.5} seed={4} />
   <div class="footer-shade"></div>
-  <FooterAscii client:visible />
 
   <div class="footer-content section-pad">
     <div class="footer-top">
@@ -65,7 +56,7 @@ import Field from './Field';
     padding-bottom: clamp(1rem, 2vw, 1.75rem);
     /* Empty space inside this box would otherwise still capture pointer
        events (it's a hit-testable box even where nothing is drawn),
-       shadowing the ascii hands underneath. Pass clicks through here and
+       shadowing anything underneath (FooterAscii, if it returns). Pass clicks through here and
        only re-enable them on the actual interactive/text children. */
     pointer-events: none;
   }

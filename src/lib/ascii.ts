@@ -65,7 +65,10 @@ export function buildAsciiGridFromImage(
   sourceH: number,
   cols: number,
   seed: number,
-  density: 'luminance' | 'alpha' = 'luminance'
+  density: 'luminance' | 'alpha' = 'luminance',
+  /** `gamma` under 1 lifts the light tones onto heavier characters; `top` is
+   * how far up the pools full ink reaches, 1 being the very densest. */
+  { gamma = 1, top = 0.85 }: { gamma?: number; top?: number } = {}
 ): AsciiGrid {
   if (!sourceW || !sourceH) return EMPTY_GRID;
   const rand = makeRng(seed);
@@ -77,6 +80,7 @@ export function buildAsciiGridFromImage(
   sample.height = rows;
   const sctx = sample.getContext('2d');
   if (!sctx) return EMPTY_GRID;
+  sctx.imageSmoothingQuality = 'high';
   sctx.drawImage(source, 0, 0, cols, rows);
 
   let data: Uint8ClampedArray;
@@ -105,9 +109,11 @@ export function buildAsciiGridFromImage(
         rowValues.push(-1);
         continue;
       }
-      const brightness =
-        density === 'alpha' ? a / 255 : ((0.299 * r + 0.587 * g + 0.114 * b) / 255) * (a / 255);
-      const pi = Math.min(POOLS.length - 1, Math.floor(brightness * (POOLS.length - 1) * 0.85));
+      const brightness = Math.pow(
+        density === 'alpha' ? a / 255 : ((0.299 * r + 0.587 * g + 0.114 * b) / 255) * (a / 255),
+        gamma
+      );
+      const pi = Math.min(POOLS.length - 1, Math.floor(brightness * (POOLS.length - 1) * top));
       const pool = POOLS[pi] ?? ' ';
       rowChars.push(pool[Math.floor(rand() * pool.length)] ?? ' ');
       rowPools.push(pi);
@@ -133,6 +139,14 @@ export interface AsciiMosaicOptions {
   churnCap?: number;
   /** How long a pointer-hit cell stays flashed in the accent, in ms. */
   hitMs?: number;
+  /** Draw nothing until the pointer finds it. Cells inside the ragged patch
+   * around the pointer flash as they open, show their own glyph while it
+   * stays, and close this many ms after it leaves, each in its own time.
+   * Whether a cell is open depends on distance; how it looks never does. */
+  hiddenHoldMs?: number;
+  /** Glyph size relative to the cell, and whether it is set bold. */
+  fontRatio?: number;
+  bold?: boolean;
 }
 
 /** Backing-store cap — beyond 2x the extra pixels aren't visible on this
@@ -175,6 +189,7 @@ export function createAsciiMosaic(canvas: HTMLCanvasElement, options: AsciiMosai
   const churn = options.churn ?? 0.08;
   const churnCap = options.churnCap ?? 900;
   const hitMs = options.hitMs ?? 260;
+  const holdMs = options.hiddenHoldMs ?? 0;
 
   const ctx = canvas.getContext('2d');
 
@@ -182,6 +197,8 @@ export function createAsciiMosaic(canvas: HTMLCanvasElement, options: AsciiMosai
   let noise: number[][] = [];
   let nonBlank: number[] = []; // flat y*cols+x indices, for O(1) churn/hit sampling
   const hits = new Map<number, number>(); // flat idx -> expiry timestamp (ms)
+  const open = new Map<number, number>(); // the same, for cells found while hidden
+  let pointer: { x: number; y: number } | null = null; // client px, hidden mode only
 
   let cellW = 0;
   let cellH = 0;
@@ -223,7 +240,7 @@ export function createAsciiMosaic(canvas: HTMLCanvasElement, options: AsciiMosai
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     cellW = viewW / grid.cols;
     cellH = viewH / grid.rows;
-    ctx.font = `${(cellH * FONT_RATIO).toFixed(2)}px ${MOSAIC_FONT}`;
+    ctx.font = `${options.bold ? 'bold ' : ''}${(cellH * (options.fontRatio ?? FONT_RATIO)).toFixed(2)}px ${MOSAIC_FONT}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     return true;
@@ -231,16 +248,38 @@ export function createAsciiMosaic(canvas: HTMLCanvasElement, options: AsciiMosai
 
   function drawCell(y: number, x: number) {
     if (!ctx) return;
+    if (holdMs) {
+      // Neighbours may be shut, so a glyph can't be allowed to spill into
+      // them: nothing would ever wipe it off.
+      const t = ctx.getTransform().a;
+      const l = Math.round(x * cellW * t) / t;
+      const u = Math.round(y * cellH * t) / t;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(l, u, Math.round((x + 1) * cellW * t) / t - l, Math.round((y + 1) * cellH * t) / t - u);
+      ctx.clip();
+      paintCell(y, x);
+      ctx.restore();
+    } else {
+      paintCell(y, x);
+    }
+  }
+
+  function paintCell(y: number, x: number) {
+    if (!ctx) return;
     const px = x * cellW;
     const py = y * cellH;
-    ctx.clearRect(px, py, cellW, cellH);
+    // Overdrawn by a pixel when clipped, so rounding never leaves a seam.
+    const o = holdMs ? 1 : 0;
+    ctx.clearRect(px - o, py - o, cellW + 2 * o, cellH + 2 * o);
     const pi = grid.pools[y]?.[x] ?? -1;
-    if (pi <= 0) return;
+    const flat = y * grid.cols + x;
+    if (pi <= 0 || (holdMs && !open.has(flat))) return;
 
-    if (hits.has(y * grid.cols + x)) {
+    if (hits.has(flat)) {
       ctx.globalAlpha = 1;
       ctx.fillStyle = hitBg;
-      ctx.fillRect(px, py, cellW, cellH);
+      ctx.fillRect(px - o, py - o, cellW + 2 * o, cellH + 2 * o);
       ctx.fillStyle = hitFg;
     } else {
       ctx.globalAlpha = opacityFor(grid.values[y]?.[x] ?? -1);
@@ -279,11 +318,23 @@ export function createAsciiMosaic(canvas: HTMLCanvasElement, options: AsciiMosai
     for (const [flat, until] of hits) {
       if (now >= until) {
         hits.delete(flat);
-        drawCell((flat / grid.cols) | 0, flat % grid.cols);
+        if (holdMs) reroll(flat); // from the flash's glyph back to its own
+        else drawCell((flat / grid.cols) | 0, flat % grid.cols);
       }
     }
 
-    if (churn > 0) {
+    if (holdMs) {
+      if (pointer) openAround(pointer.x, pointer.y, now);
+      for (const [flat, until] of open) {
+        if (now >= until) {
+          open.delete(flat);
+          hits.delete(flat);
+          drawCell((flat / grid.cols) | 0, flat % grid.cols);
+        } else if (!hits.has(flat) && Math.random() < churn) {
+          reroll(flat);
+        }
+      }
+    } else if (churn > 0) {
       const budget = Math.min(churnCap, Math.round(nonBlank.length * churn));
       for (let i = 0; i < budget; i++) {
         const flat = nonBlank[(Math.random() * nonBlank.length) | 0];
@@ -314,6 +365,7 @@ export function createAsciiMosaic(canvas: HTMLCanvasElement, options: AsciiMosai
       noise.push(nr);
     }
     hits.clear();
+    open.clear();
     readColors();
     if (measure()) drawAll();
     start();
@@ -337,7 +389,36 @@ export function createAsciiMosaic(canvas: HTMLCanvasElement, options: AsciiMosai
     drawCell(y, x);
   }
 
+  /** Hidden mode: holds open every cell in the patch. The radius is jittered
+   * per cell in proportion, so the edge is torn rather than round. */
+  function openAround(clientX: number, clientY: number, now: number) {
+    if (!grid.cols) return;
+    const rect = canvas.getBoundingClientRect();
+    const cx = ((clientX - rect.left) / rect.width) * grid.cols;
+    const cy = ((clientY - rect.top) / rect.height) * grid.rows;
+    const maxR = hoverRadius * 1.5;
+    for (let y = Math.max(0, Math.floor(cy - maxR)); y <= Math.min(grid.rows - 1, cy + maxR); y++) {
+      for (let x = Math.max(0, Math.floor(cx - maxR)); x <= Math.min(grid.cols - 1, cx + maxR); x++) {
+        if ((grid.pools[y]?.[x] ?? -1) <= 0) continue;
+        const n = (noise[y]?.[x] ?? 0) / 5; // -0.5..0.5
+        if (Math.hypot(x - cx, y - cy) > hoverRadius * (1 + n)) continue;
+        const flat = y * grid.cols + x;
+        const isNew = !open.has(flat);
+        open.set(flat, now + holdMs * (1 + n * 1.4));
+        if (isNew) flashHit(y, x, now);
+      }
+    }
+  }
+
+  function onLeave() {
+    pointer = null;
+  }
+
   function onMove(e: MouseEvent) {
+    if (holdMs) {
+      pointer = { x: e.clientX, y: e.clientY };
+      return;
+    }
     if (!grid.cols || !cellW || !cellH) return;
     const rect = canvas.getBoundingClientRect();
     // The hero panels live under a CSS 3D transform, so the on-screen box
@@ -361,6 +442,7 @@ export function createAsciiMosaic(canvas: HTMLCanvasElement, options: AsciiMosai
     }
   }
   canvas.addEventListener('mousemove', onMove);
+  canvas.addEventListener('mouseleave', onLeave);
 
   // Offscreen panels cost nothing: the boil is decoration, and a hero that
   // has scrolled away (or a backgrounded tab) has no reason to keep a rAF
@@ -399,6 +481,7 @@ export function createAsciiMosaic(canvas: HTMLCanvasElement, options: AsciiMosai
       themeObserver.disconnect();
       document.removeEventListener('visibilitychange', onVisibility);
       canvas.removeEventListener('mousemove', onMove);
+      canvas.removeEventListener('mouseleave', onLeave);
     },
   };
 }
