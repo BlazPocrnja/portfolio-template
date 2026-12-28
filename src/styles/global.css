@@ -281,6 +281,15 @@ img {
   --f3: #c9838f;
   --f4: #ebc7c4;
 }
+/* Dusk with the bright end held down, the way ember is to heat, so the About
+   panel's pattern can carry a pale title. */
+.field-tone-rose {
+  --f0: #17120e;
+  --f1: #57160f;
+  --f2: #a82a22;
+  --f3: #a24466;
+  --f4: #ba5873;
+}
 
 /* Character-hover link style: every letter gets its own stacked top/bottom
    copy that rolls upward on hover, staggered per-character via --i so the

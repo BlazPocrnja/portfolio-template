@@ -86,13 +86,15 @@ A quiet grey board with grain in it, printed in one burnt ink. Then, at full wid
 ### Field tones
 Five stops each, dark to light, as `.field-tone-*` classes in `global.css`.
 - **heat**: soot, rust, orange, honey. The footer.
-- **ember**: heat with the bright end held down so type can sit on it. Work and Info headers, row hover.
+- **ember**: heat with the bright end held down so type can sit on it. The Work header, project pages, row hover.
 - **coal**: near-black to deep red. Contact.
 - **violet**: Art header, the 404.
 - **dusk**: black, red, pink. Only the About panel.
+- **rose**: dusk with the bright end held down so type can sit on it. The Info header, which is the About panel's own page.
 - **sky**: the hero's own, set in `Hero.tsx`.
 
 ### Named rules
+**The Same Room Rule.** A page opens on the field its home section uses: About and Info are pink, Work and every project are ember, Contact is coal. A project page takes the seed of its own row.
 **The One Ink Rule.** Type on the ground is the theme's ink, at one of its weights. Emphasis is italic, not a second colour.
 **The One Ground Rule.** The page has one ground colour. Sections are told apart by scale and by fields, never by a second background tint.
 

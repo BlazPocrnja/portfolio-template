@@ -20,7 +20,7 @@ import { resolveColor } from './halftone';
 
 export type FieldMode = 'hide' | 'ember' | 'cerused';
 /** Each is a .field-tone-* class in global.css carrying five colour stops. */
-export type FieldTone = 'heat' | 'ember' | 'coal' | 'violet' | 'dusk' | 'sky' | 'ground';
+export type FieldTone = 'heat' | 'ember' | 'coal' | 'violet' | 'dusk' | 'rose' | 'sky' | 'ground';
 
 type RGB = [number, number, number];
 

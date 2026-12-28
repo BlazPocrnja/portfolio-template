@@ -94,7 +94,16 @@ export default function Preloader() {
           display: flex;
           align-items: center;
           justify-content: center;
-          background: var(--bg);
+          background: var(--under);
+          /* Each theme in its own colours. By day: the page's grey board with
+             the name in oxide, lifting off a sheet of the same oxide. */
+          --sheet: var(--bg);
+          --under: var(--loud);
+        }
+        /* By night: tangerine on honey, lifting off the soot. */
+        :root[data-theme='dark'] .preloader {
+          --sheet: color-mix(in srgb, var(--accent) 90%, var(--bg));
+          --under: var(--bg);
         }
         .preloader-name {
           position: relative;
@@ -122,14 +131,12 @@ export default function Preloader() {
           will-change: transform;
         }
         .panel-dark {
-          background: var(--bg);
+          background: var(--under);
           z-index: 1;
         }
         .panel-accent {
-          background: var(--accent);
+          background: var(--sheet);
           z-index: 2;
-          mix-blend-mode: normal;
-          opacity: 0.9;
         }
       `}</style>
     </div>

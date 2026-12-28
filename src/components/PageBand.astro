@@ -10,12 +10,14 @@ interface Props {
   tone?: FieldTone;
   seed?: number;
   scale?: number;
+  speed?: number;
+  fringe?: number;
 }
 
-const { title, back = { href: '/', label: 'Home' }, mode = 'ember', tone = 'ember', seed = 2, scale = 1.1 } = Astro.props;
+const { title, back = { href: '/', label: 'Home' }, mode = 'ember', tone = 'ember', seed = 2, scale = 1.1, speed, fringe } = Astro.props;
 ---
 <header class="band on-field field-shade-top section-pad">
-  <Field client:load mode={mode} tone={tone} seed={seed} scale={scale} />
+  <Field client:load mode={mode} tone={tone} seed={seed} scale={scale} speed={speed} fringe={fringe} />
   <a href={back.href} class="back-link">← {back.label}</a>
   <h1 class="display">{title}</h1>
 </header>

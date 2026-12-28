@@ -14,17 +14,11 @@ export function getStaticPaths() {
 }
 
 const { project, next, index } = Astro.props;
-// Each project keeps its own field, so the pages are told apart at a glance.
-const look = ([
-  { tone: 'ember', seed: 2 },
-  { tone: 'coal', seed: 10 },
-  { tone: 'violet', seed: 5 },
-  { tone: 'ember', seed: 13 },
-  { tone: 'coal', seed: 7 },
-] as const)[index % 5];
+// The same field that lights this project's row in ProjectsList.tsx.
+const seed = index * 2 + 2;
 ---
 <Layout title={`${project.title} — Blaz Pocrnja`} description={project.description}>
-  <PageBand title={project.title} back={{ href: '/work', label: 'Back to work' }} tone={look.tone} seed={look.seed} />
+  <PageBand title={project.title} back={{ href: '/work', label: 'Back to work' }} seed={seed} />
   <article class="detail section-pad grained">
     <Field client:load mode="cerused" />
     <p class="detail-desc">{project.description}</p>
