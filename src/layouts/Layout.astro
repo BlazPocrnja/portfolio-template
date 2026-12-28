@@ -25,7 +25,7 @@ const {
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
-    <meta name="theme-color" content="#d9d8d5" />
+    <meta name="theme-color" content="#e6cfca" />
     <link id="favicon" rel="icon" href="/favicon-light.svg" type="image/svg+xml" />
     <link rel="preload" href="/fonts/aileron-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/aileron-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
@@ -39,7 +39,7 @@ const {
           document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
           if (isDark) {
             document.getElementById('favicon').setAttribute('href', '/favicon.svg');
-            document.querySelector('meta[name="theme-color"]').setAttribute('content', '#24221a');
+            document.querySelector('meta[name="theme-color"]').setAttribute('content', '#2f1f26');
           }
         } catch (e) {}
       })();

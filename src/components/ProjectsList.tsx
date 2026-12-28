@@ -128,6 +128,8 @@ export default function ProjectsList({ projects }: Props) {
           line-height: 1;
           letter-spacing: -0.02em;
           font-weight: 700;
+          color: var(--fg);
+          transition: color 0.25s;
         }
         /* The field wipes up behind the row the pointer is on. */
         .proj-wipe {
@@ -138,8 +140,8 @@ export default function ProjectsList({ projects }: Props) {
           transform-origin: bottom;
           transition: transform 0.45s var(--ease-out);
         }
-        .proj-item:hover,
-        .proj-item:focus-visible {
+        .proj-item:is(:hover, :focus-visible),
+        .proj-item:is(:hover, :focus-visible) .proj-item-date {
           color: var(--pale);
         }
         .proj-item:hover .proj-wipe,

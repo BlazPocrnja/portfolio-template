@@ -227,7 +227,7 @@ export default function ScrollProgress({ sections }: Props) {
         .scroll-pct.is-pale,
         .scroll-progress.is-pale {
           --fg: var(--pale);
-          --line: rgba(221, 219, 214, 0.4);
+          --line: rgba(236, 226, 220, 0.4);
         }
         @media (max-width: 768px) {
           .scroll-progress,

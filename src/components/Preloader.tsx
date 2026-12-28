@@ -95,14 +95,15 @@ export default function Preloader() {
           align-items: center;
           justify-content: center;
           background: var(--under);
-          /* Each theme in its own colours. By day: the page's grey board with
-             the name in oxide, lifting off a sheet of the same oxide. */
+          /* Each theme in its own colours. By day: the page's pink with the
+             name in denim, lifting off a sheet of the same denim. */
           --sheet: var(--bg);
           --under: var(--loud);
         }
-        /* By night: tangerine on honey, lifting off the soot. */
+        /* By night: rust on olive, lifting off the aubergine. */
         :root[data-theme='dark'] .preloader {
-          --sheet: color-mix(in srgb, var(--accent) 90%, var(--bg));
+          --loud: #7a3226;
+          --sheet: #b9bb80;
           --under: var(--bg);
         }
         .preloader-name {

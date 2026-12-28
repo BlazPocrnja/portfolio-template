@@ -1302,7 +1302,7 @@ export default function Hero() {
     <div ref={scrollWrapRef} className={`hero-scroll-wrap${tallHero ? '' : ' is-compact'}`}>
       <section className="hero">
         <div className="hero-canvas" aria-hidden="true">
-          <Field mode="hide" tone="sky" scale={1.45} seed={HERO_SEED} />
+          <Field mode="hide" tone="sky" scale={1.45} seed={HERO_SEED} fringe={0.5} />
           <div className="hero-ground" />
           <div ref={sceneRef} className="hero-scene">
             {/* --stageW/--stageH are min() expressions, which getComputedStyle
@@ -1509,28 +1509,28 @@ export default function Hero() {
            from (see handOffsets). */
         .hero {
           --rail-w: 0px;
-          --fg: #14100a;
-          --bg: #e8843c;
-          --accent: #f6cd7c;
+          --fg: #1c1316;
+          --bg: #c08e7e;
+          --accent: #f3ddd0;
         }
         :root[data-theme='dark'] .hero {
-          --fg: #f3cfa0;
-          --bg: #24160d;
-          --accent: #e0561a;
+          --fg: #efe4df;
+          --bg: #241820;
+          --accent: #8c3e2c;
         }
         .field-tone-sky {
-          --f0: #bd4214;
-          --f1: #d65c1f;
-          --f2: #e67b3b;
-          --f3: #ee9851;
-          --f4: #f3b66e;
+          --f0: #6d7040;
+          --f1: #8e3a2c;
+          --f2: #7f98a6;
+          --f3: #d9a89a;
+          --f4: #f0ddd2;
         }
         :root[data-theme='dark'] .field-tone-sky {
-          --f0: #17150e;
-          --f1: #321a0d;
-          --f2: #6b2509;
-          --f3: #a8380c;
-          --f4: #d8641f;
+          --f0: #1d1217;
+          --f1: #33495b;
+          --f2: #74342a;
+          --f3: #85864f;
+          --f4: #b79a83;
         }
         .hero-scene {
           position: absolute;
@@ -1626,7 +1626,7 @@ export default function Hero() {
           mask-position: 0 0;
         }
         .hl-back {
-          background: #a8441a;
+          background: #7d3226;
           opacity: calc(0.7 * var(--haze, 1)); /* --haze: see AIR */
         }
         .hl-tint {
@@ -1786,11 +1786,11 @@ export default function Hero() {
         /* By day the lamp is a pale sun, for the brain to stand against. */
         :root:not([data-theme='dark']) .hl-halo {
           background: radial-gradient(ellipse 50% 50% at 50% 48%,
-            rgba(255, 243, 208, 0.96) 0%,
-            rgba(255, 240, 200, 0.92) 30%,
-            rgba(255, 234, 184, 0.72) 45%,
-            rgba(255, 226, 166, 0.4) 62%,
-            rgba(255, 220, 156, 0.14) 80%,
+            rgba(248, 236, 229, 0.96) 0%,
+            rgba(247, 233, 225, 0.92) 30%,
+            rgba(244, 226, 216, 0.72) 45%,
+            rgba(241, 218, 207, 0.4) 62%,
+            rgba(238, 210, 198, 0.14) 80%,
             transparent 100%);
           animation: none;
         }
@@ -1807,10 +1807,10 @@ export default function Hero() {
         .hero-ground {
           position: absolute;
           inset: 60% 0 0;
-          background: linear-gradient(transparent, #6f250a 24%);
+          background: linear-gradient(transparent, #22303d 24%);
         }
         :root[data-theme='dark'] .hero-ground {
-          background: linear-gradient(transparent, #24160d 24%);
+          background: linear-gradient(transparent, #241820 24%);
         }
         .hl-floor {
           position: absolute;
@@ -1818,12 +1818,12 @@ export default function Hero() {
           display: block;
           width: 100%;
           height: 100%;
-          color: #e2762f;
-          --floor-ink: #a63c10;
+          color: #dfc8c2;
+          --floor-ink: #3f5c74;
         }
         :root[data-theme='dark'] .hl-floor {
           color: var(--bg);
-          --floor-ink: #5b3a24;
+          --floor-ink: #4c657a;
         }
         /* Zero-cost reader for --stageW/--stageH. They are min() expressions,
            which getComputedStyle does not resolve, so the floor renderer
@@ -1912,7 +1912,7 @@ export default function Hero() {
         .hero-foot {
           position: absolute;
           inset: 64% 0 0;
-          background: linear-gradient(transparent, rgba(92, 26, 5, 0.84) 46%, #4a1504);
+          background: linear-gradient(transparent, rgba(34, 48, 61, 0.86) 46%, #1c2833);
           pointer-events: none;
         }
         /* In the dark theme the trouble is at the other end: the intro line is
@@ -1920,7 +1920,7 @@ export default function Hero() {
         :root[data-theme='dark'] .hero-foot {
           inset: 0 0 auto;
           height: 15rem;
-          background: linear-gradient(rgba(32, 30, 21, 0.86) 34%, transparent);
+          background: linear-gradient(rgba(36, 24, 32, 0.86) 34%, transparent);
         }
         .hero-tagline {
           position: absolute;

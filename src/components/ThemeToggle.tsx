@@ -27,7 +27,7 @@ export default function ThemeToggle() {
     const next: Theme = theme === 'dark' ? 'light' : 'dark';
     setTheme(next);
     document.documentElement.setAttribute('data-theme', next);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'light' ? '#d9d8d5' : '#24221a');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'light' ? '#e6cfca' : '#2f1f26');
     document.getElementById('favicon')?.setAttribute('href', next === 'light' ? '/favicon-light.svg' : '/favicon.svg');
     try {
       localStorage.setItem('ground', next);
