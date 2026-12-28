@@ -607,6 +607,15 @@ function flybyFrame(zNow: number, restZ: number, frames: number, peak: number) {
   return Math.max(0, Math.min(frames - 1, Math.round(t)));
 }
 
+/* AIR. The burnt haze behind the creatures by day is distance, so it thins as
+ * they come: all of it where they rest, HAZE_NEAR of it by the flyby's peak,
+ * nothing once they have gone by. */
+const HAZE_NEAR = 0.15;
+function hazeAt(zNow: number, restZ: number) {
+  const t = (zNow - restZ) / (peakZ(restZ) - restZ);
+  return Math.max(0, Math.min(1, 1 - t * (1 - HAZE_NEAR)));
+}
+
 /* How hard the fray runs, as a function of how near the camera a layer
  * currently is. Nearness here is the layer's PROJECTION — how big it reads —
  * because that is the same information the eye has: a plate at the back of
@@ -781,6 +790,20 @@ const HERO_SEED = 7;
 
 const CONTENT_FADE_END = 0.12; // hero tagline/name/nav are gone by this fraction
 
+/** Masks a box by one frame of a layer's atlas, less the same frame of `cut`. */
+function sheetMask(l: { frames?: number; frameCols?: number }, src: string, cut?: string): CSSProperties {
+  const cols = l.frameCols ?? l.frames ?? 1;
+  const image = cut ? `url(${src}), url(${cut})` : `url(${src})`;
+  const size = `${cols * 100}% ${Math.ceil((l.frames ?? 1) / cols) * 100}%`;
+  return {
+    WebkitMaskImage: image,
+    maskImage: image,
+    WebkitMaskSize: size,
+    maskSize: size,
+    ...(cut ? { maskComposite: 'subtract' } : null),
+  };
+}
+
 export default function Hero() {
   const taglineRef = useRef<HTMLDivElement>(null);
   const scrollWrapRef = useRef<HTMLDivElement>(null);
@@ -813,20 +836,18 @@ export default function Hero() {
           framesRef.current.delete(l.id);
           return;
         }
-        if (!l.tint) {
-          framesRef.current.set(l.id, set);
-          return;
-        }
         const cols = l.frameCols ?? l.frames!;
         const rows = Math.ceil(l.frames! / cols);
         framesRef.current.set(l.id, (frame) => {
           set(frame);
-          const el = sceneRef.current?.querySelector<HTMLElement>(`[data-tint="${l.id}"]`);
+          // What is laid behind the linework wears the same still as it.
           const pos = `${((frame % cols) / Math.max(1, cols - 1)) * 100}% ${(Math.floor(frame / cols) / Math.max(1, rows - 1)) * 100}%`;
-          if (!el || el.dataset.pos === pos) return;
-          el.dataset.pos = pos;
-          el.style.setProperty('-webkit-mask-position', pos);
-          el.style.maskPosition = pos;
+          sceneRef.current?.querySelectorAll<HTMLElement>(`[data-behind="${l.id}"]`).forEach((el) => {
+            if (el.dataset.pos === pos) return;
+            el.dataset.pos = pos;
+            el.style.setProperty('-webkit-mask-position', pos);
+            el.style.maskPosition = pos;
+          });
         });
       });
     }
@@ -1024,7 +1045,7 @@ export default function Hero() {
 
     /* Last value written per layer, so the loop below can tell a real change
        from a re-statement of what is already there. */
-    const state = layers.map(() => ({ tf: '', op: '', vis: '' }));
+    const state = layers.map(() => ({ tf: '', op: '', vis: '', haze: '' }));
 
     const update = (p: number) => {
       // exponent > 1 makes the camera accelerate through the scroll — the
@@ -1107,6 +1128,13 @@ export default function Hero() {
            early-outs on a repeat, and only a CHANGE of frame costs anything
            — twenty rasterisations per animated layer across the whole
            dolly. */
+        if (l.frames && l.asciiLight) {
+          const haze = hazeAt(zNow, l.z).toFixed(2);
+          if (state[i].haze !== haze) {
+            state[i].haze = haze;
+            el.style.setProperty('--haze', haze);
+          }
+        }
         if (l.frames) framesRef.current.get(l.id)?.(flybyFrame(zNow, l.z, l.frames, l.peakFrame ?? 0));
       });
 
@@ -1381,18 +1409,12 @@ export default function Hero() {
                         className={`hl-art${l.idle ? ` idle-${l.idle}` : ''}${l.fade ? ' hl-fade' : ''}`}
                         style={l.fade ? ({ '--hl-fade': `${l.fade}%` } as CSSProperties) : undefined}
                       >
-                        {l.tint && l.frames && (
-                          <div
-                            className="hl-tint"
-                            data-tint={l.id}
-                            style={{
-                              WebkitMaskImage: `url(${l.tint})`,
-                              maskImage: `url(${l.tint})`,
-                              WebkitMaskSize: `${(l.frameCols ?? l.frames) * 100}% ${Math.ceil(l.frames / (l.frameCols ?? l.frames)) * 100}%`,
-                              maskSize: `${(l.frameCols ?? l.frames) * 100}% ${Math.ceil(l.frames / (l.frameCols ?? l.frames)) * 100}%`,
-                            }}
-                          />
-                        )}
+                        {/* By day a burnt haze sits behind each creature, cut
+                            from its lit areas, so the brain stays the one pale
+                            thing in the scene. The flame is left out of it:
+                            that has its own shading. */}
+                        {l.frames && l.asciiLight && <div className="hl-back" data-behind={l.id} style={sheetMask(l, l.ascii, l.tint)} />}
+                        {l.frames && l.tint && <div className="hl-tint" data-behind={l.id} style={sheetMask(l, l.tint)} />}
                         <HeroAsciiArt src={l.ascii} srcLight={l.asciiLight} seed={i + 1} variant={l.render ?? 'ascii'} ink={l.ink} tone={l.tone} toneLight={l.toneLight} churn={churnForDepth(l.z)} glitch={l.glitch} fray={l.fray} onSweep={l.sweep ? onSweep : undefined} sweepBand={l.sweep ? SWEEP_BAND : undefined} frames={l.frames} frameCols={l.frameCols} onFrames={onFramesFor.get(l.id)} />
                       </div>
                     )}
@@ -1594,16 +1616,24 @@ export default function Hero() {
         }
         /* The devil's flame in his own ink, thinned, under his linework:
            left clear it could not be seen. No colour of its own. */
+        .hl-back,
         .hl-tint {
           position: absolute;
           inset: 0;
-          background: var(--fg);
-          opacity: 0.16;
           -webkit-mask-repeat: no-repeat;
           mask-repeat: no-repeat;
           -webkit-mask-position: 0 0;
           mask-position: 0 0;
         }
+        .hl-back {
+          background: #a8441a;
+          opacity: calc(0.7 * var(--haze, 1)); /* --haze: see AIR */
+        }
+        .hl-tint {
+          background: var(--fg);
+          opacity: 0.16;
+        }
+        :root[data-theme='dark'] .hl-back,
         :root[data-theme='dark'] .hl-tint {
           display: none;
         }
