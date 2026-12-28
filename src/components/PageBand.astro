@@ -12,14 +12,18 @@ interface Props {
   scale?: number;
   speed?: number;
   fringe?: number;
+  soft?: number;
 }
 
-const { title, back = { href: '/', label: 'Home' }, mode = 'ember', tone = 'ember', seed = 2, scale = 1.1, speed, fringe } = Astro.props;
+const { title, back = { href: '/', label: 'Home' }, mode = 'hide', tone = 'heat', seed = 2, scale = 1.1, speed = 0.8, fringe = 0.4, soft = 0.14 } = Astro.props;
+// 'hide' runs bright, so its title turns with it. 'ember' stays dim enough for
+// plain pale type.
+const over = mode === 'hide' ? tone : undefined;
 ---
-<header class="band on-field field-shade-top section-pad">
-  <Field client:load mode={mode} tone={tone} seed={seed} scale={scale} speed={speed} fringe={fringe} />
-  <a href={back.href} class="back-link">← {back.label}</a>
-  <h1 class="display">{title}</h1>
+<header class:list={['band on-field section-pad', { 'field-shade-top': !over }]}>
+  <Field client:load mode={mode} tone={tone} seed={seed} scale={scale} speed={speed} fringe={fringe} soft={soft} />
+  <a href={back.href} class="back-link" data-over={over}>← {back.label}</a>
+  <h1 class="display" data-over={over}>{title}</h1>
 </header>
 
 <style>

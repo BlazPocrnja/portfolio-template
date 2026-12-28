@@ -20,7 +20,7 @@ import { resolveColor } from './halftone';
 
 export type FieldMode = 'hide' | 'ember' | 'cerused';
 /** Each is a .field-tone-* class in global.css carrying five colour stops. */
-export type FieldTone = 'heat' | 'ember' | 'coal' | 'violet' | 'dusk' | 'rose' | 'sky' | 'ground';
+export type FieldTone = 'heat' | 'ember' | 'coal' | 'violet' | 'dusk' | 'sky' | 'ground';
 
 type RGB = [number, number, number];
 
@@ -29,7 +29,7 @@ void main() { gl_Position = vec4(aPos, 0.0, 1.0); }`;
 
 const FRAG = `precision highp float;
 uniform vec2 uRes;
-uniform float uT, uSeed, uScale, uMode, uGrain, uTick, uFringe, uPx;
+uniform float uT, uSeed, uScale, uMode, uGrain, uTick, uFringe, uPx, uSoft;
 uniform vec2 uOrigin;
 uniform vec3 uC[5];
 
@@ -85,7 +85,7 @@ void main() {
   } else {
     float ph = v * 13.0 + p.y * 0.8 + uT * 0.5;
     float focus = noise(b * 0.9 + 20.0);
-    float soft = uMode > 0.5 ? 0.62 : mix(0.05, 0.6, smoothstep(0.25, 0.8, focus));
+    float soft = uMode > 0.5 ? 0.62 : mix(0.05, uSoft, smoothstep(0.25, 0.8, focus));
     /* The prism edge: each channel reads the ribbon at a slightly different
        phase, so one side fringes red and the other blue. */
     float d = uMode > 0.5 ? 0.05 : mix(0.16, 0.34, focus) * uFringe;
@@ -112,6 +112,7 @@ interface Entry {
   speed: number;
   grain: number;
   fringe: number;
+  soft: number;
   t: number;
   visible: boolean;
   active: boolean;
@@ -132,6 +133,9 @@ export interface FieldOptions {
   grain?: number;
   /** Strength of the prism edge in 'hide', 1 = full. */
   fringe?: number;
+  /** How far 'hide' may drift out of focus. Low keeps every ribbon's edge
+   *  sharp, which a title blended against it needs ([data-over]). */
+  soft?: number;
 }
 
 /* The field is mostly blur, so it renders below the display's resolution and
@@ -186,7 +190,7 @@ function initGl(): boolean {
   g.enableVertexAttribArray(loc);
   g.vertexAttribPointer(loc, 2, g.FLOAT, false, 0, 0);
   uni = {};
-  for (const n of ['uRes', 'uT', 'uSeed', 'uScale', 'uMode', 'uGrain', 'uTick', 'uFringe', 'uPx', 'uOrigin', 'uC[0]']) uni[n] = g.getUniformLocation(prog, n);
+  for (const n of ['uRes', 'uT', 'uSeed', 'uScale', 'uMode', 'uGrain', 'uTick', 'uFringe', 'uSoft', 'uPx', 'uOrigin', 'uC[0]']) uni[n] = g.getUniformLocation(prog, n);
   gl = g;
   return true;
 }
@@ -236,6 +240,7 @@ function paint(e: Entry, now: number) {
   gl.uniform1f(uni.uMode, e.mode === 'cerused' ? 2 : e.mode === 'ember' ? 1 : 0);
   gl.uniform1f(uni.uGrain, e.grain);
   gl.uniform1f(uni.uFringe, e.fringe);
+  gl.uniform1f(uni.uSoft, e.soft);
   gl.uniform1f(uni.uPx, e.canvas.clientWidth / e.w);
   gl.uniform2f(uni.uOrigin, e.x, e.y);
   gl.uniform1f(uni.uTick, still ? 0 : Math.floor(now / 110) % 64);
@@ -327,6 +332,7 @@ export function createField(canvas: HTMLCanvasElement, o: FieldOptions = {}) {
     speed: o.speed ?? 1,
     grain: o.grain ?? (mode === 'ember' ? 0.5 : 0.16),
     fringe: o.fringe ?? 1,
+    soft: o.soft ?? 0.6,
     t: (o.seed ?? 1) * 1.3,
     visible: false, active: true, dirty: true,
     colors: new Float32Array(15), w: 0, h: 0, x: 0, y: 0,
@@ -335,6 +341,8 @@ export function createField(canvas: HTMLCanvasElement, o: FieldOptions = {}) {
   entries.add(e);
   measure(e);
   locate(e);
+  // An opaque canvas is black until painted, so don't wait for the loop.
+  paint(e, performance.now());
   io!.observe(canvas);
   ro!.observe(canvas);
   return {

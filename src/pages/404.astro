@@ -5,8 +5,8 @@ import Marquee from '@/components/Marquee';
 ---
 <Layout title="404 — Blaz Pocrnja">
   <section class="not-found on-field field-shade-foot section-pad">
-    <Field client:load mode="ember" tone="violet" scale={0.9} seed={7} />
-    <h1 class="display">This page got lost in the void.</h1>
+    <Field client:load mode="hide" tone="violet" scale={0.9} seed={7} speed={0.8} fringe={0.4} soft={0.14} />
+    <h1 class="display" data-over="violet">This page got lost in the void.</h1>
     <p>It doesn't exist, or no longer does.</p>
     <a href="/" class="text-link">← Back to home</a>
   </section>

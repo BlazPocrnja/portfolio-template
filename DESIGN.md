@@ -85,16 +85,16 @@ A quiet grey board with grain in it, printed in one burnt ink. Then, at full wid
 
 ### Field tones
 Five stops each, dark to light, as `.field-tone-*` classes in `global.css`.
-- **heat**: soot, rust, orange, honey. The footer.
-- **ember**: heat with the bright end held down so type can sit on it. The Work header, project pages, row hover.
+- **heat**: soot, rust, orange, honey. The footer, the Work header.
+- **ember**: heat with the bright end held down so pale type can sit on it. Project pages, row hover.
 - **coal**: near-black to deep red. Contact.
-- **violet**: Art header, the 404.
-- **dusk**: black, red, pink. Only the About panel.
-- **rose**: dusk with the bright end held down so type can sit on it. The Info header, which is the About panel's own page.
+- **violet**: midnight blue to pale lilac. Art header, the 404.
+- **dusk**: black, red, pink. The About panel and the Info header, which is that panel's own page.
 - **sky**: the hero's own, set in `Hero.tsx`.
 
 ### Named rules
-**The Same Room Rule.** A page opens on the field its home section uses: About and Info are pink, Work and every project are ember, Contact is coal. A project page takes the seed of its own row.
+**The Turning Title Rule.** On Work, Art, Info and the 404 the title is blended against it (`data-over="heat|violet|dusk"`: `mix-blend-mode: difference` with that field's own bright colour). It prints near-black on the ribbons, in their colour on the dark, and turns over as they move. The field keeps its full range and is never dimmed for the title. It must be `hide` with a low `soft`, because letters sink where a ribbon is out of focus. The back link does the same. Small reading text does not: shade the field under it. Project pages and Contact are the owner's exceptions: a dim `ember` field with a plain pale title.
+**The Same Room Rule.** A page opens on the field its home section uses: About and Info are pink, Work and every project are orange, Contact is red. A project page takes the seed of its own row.
 **The One Ink Rule.** Type on the ground is the theme's ink, at one of its weights. Emphasis is italic, not a second colour.
 **The One Ground Rule.** The page has one ground colour. Sections are told apart by scale and by fields, never by a second background tint.
 
@@ -137,7 +137,7 @@ One WebGL context paints every field on the page and skips the ones off screen. 
 ## 6. Do's and Don'ts
 
 **Do**
-- Keep pale type off the bright end of a field: use ember, coal, or violet, or shade the field under it.
+- Keep pale type off the bright end of a field: use ember or coal in `ember` mode, or shade the field under it. Titles on a bright field turn instead.
 - Give small type on a field a shade (`.field-shade-top`, `.field-shade-foot`).
 - Give the art the same scale and full-width treatment as the software.
 - Honour `prefers-reduced-motion` on anything that moves.

@@ -18,7 +18,7 @@ const { project, next, index } = Astro.props;
 const seed = index * 2 + 2;
 ---
 <Layout title={`${project.title} — Blaz Pocrnja`} description={project.description}>
-  <PageBand title={project.title} back={{ href: '/work', label: 'Back to work' }} seed={seed} />
+  <PageBand title={project.title} back={{ href: '/work', label: 'Back to work' }} mode="ember" tone="ember" seed={seed} speed={1} />
   <article class="detail section-pad grained">
     <Field client:load mode="cerused" />
     <p class="detail-desc">{project.description}</p>

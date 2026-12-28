@@ -268,11 +268,11 @@ img {
   --f4: #ee5a24;
 }
 .field-tone-violet {
-  --f0: #272b5c;
-  --f1: #3e4a93;
-  --f2: #4f59a3;
-  --f3: #6765ab;
-  --f4: #c9bfd4;
+  --f0: #17172b;
+  --f1: #2f3676;
+  --f2: #5a62b4;
+  --f3: #a398cf;
+  --f4: #dccfe2;
 }
 .field-tone-dusk {
   --f0: #17120e;
@@ -281,14 +281,22 @@ img {
   --f3: #c9838f;
   --f4: #ebc7c4;
 }
-/* Dusk with the bright end held down, the way ember is to heat, so the About
-   panel's pattern can carry a pale title. */
-.field-tone-rose {
-  --f0: #17120e;
-  --f1: #57160f;
-  --f2: #a82a22;
-  --f3: #a24466;
-  --f4: #ba5873;
+/* A title set straight on a field. These fields run from near-black to bright,
+   too wide for any one ink, so the title is differenced against the field's
+   own bright colour: it prints near-black on the ribbons, in their colour on
+   the dark, and turns over as they pass under it. The field has to be 'hide'
+   with a low soft, or the letters sink where a ribbon's edge is out of focus. */
+[data-over] {
+  mix-blend-mode: difference;
+}
+[data-over='heat'] {
+  color: #f09c4e;
+}
+[data-over='violet'] {
+  color: #c0b4d9;
+}
+[data-over='dusk'] {
+  color: #dfa9ae;
 }
 
 /* Character-hover link style: every letter gets its own stacked top/bottom

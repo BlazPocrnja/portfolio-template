@@ -9,18 +9,18 @@ interface Props extends FieldOptions {
 }
 
 /** A liquid ground that fills its positioned parent. See lib/field.ts. */
-export default function Field({ className, active = true, mode = 'hide', tone = mode === 'cerused' ? 'ground' : mode === 'ember' ? 'ember' : 'heat', scale, seed, speed, grain, fringe }: Props) {
+export default function Field({ className, active = true, mode = 'hide', tone = mode === 'cerused' ? 'ground' : mode === 'ember' ? 'ember' : 'heat', scale, seed, speed, grain, fringe, soft }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
   const handle = useRef<ReturnType<typeof createField>>(null);
 
   useEffect(() => {
     if (!ref.current) return;
-    handle.current = createField(ref.current, { mode, scale, seed, speed, grain, fringe });
+    handle.current = createField(ref.current, { mode, scale, seed, speed, grain, fringe, soft });
     return () => {
       handle.current?.destroy();
       handle.current = null;
     };
-  }, [mode, tone, scale, seed, speed, grain, fringe]);
+  }, [mode, tone, scale, seed, speed, grain, fringe, soft]);
 
   useEffect(() => {
     handle.current?.setActive(active);
