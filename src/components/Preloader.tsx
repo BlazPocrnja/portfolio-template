@@ -95,12 +95,12 @@ export default function Preloader() {
           align-items: center;
           justify-content: center;
           background: var(--under);
-          /* Each theme in its own colours. By day: the page's pink with the
-             name in denim, lifting off a sheet of the same denim. */
+          /* Each theme in its own colours. By day: the page's ground with the name
+             in the title colour, lifting off a sheet of that colour. */
           --sheet: var(--bg);
           --under: var(--loud);
         }
-        /* By night: rust on olive, lifting off the aubergine. */
+        /* By night: the name on a sheet of the title colour. */
         :root[data-theme='dark'] .preloader {
           --loud: #7a3226;
           --sheet: #b9bb80;

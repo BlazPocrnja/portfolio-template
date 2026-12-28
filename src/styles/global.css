@@ -1,11 +1,9 @@
 @import './fonts.css';
 
 :root {
-  /* "Clock, paper": palette 18 of the owner's Figma board, taken from a clock
-     tile on olive paper. Light (the default) is the pink of the clock faces,
-     titled in denim and read in plum; dark is aubergine, titled in the olive
-     of the paper. Neither theme has a black or a white in it. Toggled by
-     [data-theme] on <html>, see components/ThemeToggle.tsx. */
+  /* Palette 18, "Clock, paper", from the owner's Figma board. Titles take --loud,
+     everything that is read takes --fg. Neither theme has a black or a white
+     in it. Toggled by [data-theme] on <html>, see components/ThemeToggle.tsx. */
   --bg: #e6cfca;
   --page: #e6cfca; /* --bg, for places that rebind --bg */
   --bg-elevated: #dac1bb;

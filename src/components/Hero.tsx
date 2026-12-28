@@ -1409,7 +1409,7 @@ export default function Hero() {
                         className={`hl-art${l.idle ? ` idle-${l.idle}` : ''}${l.fade ? ' hl-fade' : ''}`}
                         style={l.fade ? ({ '--hl-fade': `${l.fade}%` } as CSSProperties) : undefined}
                       >
-                        {/* By day a burnt haze sits behind each creature, cut
+                        {/* By day a haze of the floor's dark tile sits behind each creature, cut
                             from its lit areas, so the brain stays the one pale
                             thing in the scene. The flame is left out of it:
                             that has its own shading. */}
@@ -1512,11 +1512,13 @@ export default function Hero() {
           --fg: #1c1316;
           --bg: #c08e7e;
           --accent: #f3ddd0;
+          --floor-ink: #3f5c74; /* also the haze behind the creatures */
         }
         :root[data-theme='dark'] .hero {
           --fg: #efe4df;
           --bg: #241820;
           --accent: #8c3e2c;
+          --floor-ink: #4c657a;
         }
         .field-tone-sky {
           --f0: #6d7040;
@@ -1626,8 +1628,8 @@ export default function Hero() {
           mask-position: 0 0;
         }
         .hl-back {
-          background: #7d3226;
-          opacity: calc(0.7 * var(--haze, 1)); /* --haze: see AIR */
+          background: var(--floor-ink);
+          opacity: calc(0.45 * var(--haze, 1)); /* --haze: see AIR */
         }
         .hl-tint {
           background: var(--fg);
@@ -1819,11 +1821,9 @@ export default function Hero() {
           width: 100%;
           height: 100%;
           color: #dfc8c2;
-          --floor-ink: #3f5c74;
         }
         :root[data-theme='dark'] .hl-floor {
           color: var(--bg);
-          --floor-ink: #4c657a;
         }
         /* Zero-cost reader for --stageW/--stageH. They are min() expressions,
            which getComputedStyle does not resolve, so the floor renderer
