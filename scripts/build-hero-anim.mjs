@@ -90,6 +90,9 @@ const CLIPS = {
     span: 2.62,
     frames: 20,
     frameW: 555,
+    /* Where his breath is, as fractions of the frame: x0, y0, x1, y1. */
+    flame: [0.6, 0, 1, 0.26],
+    slotFlame: 'devil-anim-flame.png',
   },
   cockatrice: {
     src: 'cockatrice-flap-source.mp4',
@@ -123,6 +126,10 @@ const CLIPS = {
     span: 2.4,
     frames: 20,
     frameW: 700,
+    seal: 11,
+    /* Real daylight, in clip pixels: between his shins, and between his
+       belly and the coil of the tail. */
+    gaps: [[822, 795], [1006, 753]],
   },
 };
 
@@ -347,6 +354,123 @@ function openEnclosedHoles(lum, outside, w, h, thresh) {
   }
 }
 
+/* THE SEAL. The cockatrice's contour has gaps, and its linework is as black as
+ * the clip's background, so the flood fill runs in through them and takes the
+ * lines behind. The dark stage never shows this (black is nothing there), but
+ * `ink` prints exactly what went missing: the bird came out with no body and
+ * no tail. So its ink matte is closed over any gap narrower than 2 x `seal`
+ * (clip pixels), and patches walled in by that which are smaller than PATCH
+ * are linework too, except the few that really are the ground showing through
+ * him: nothing measurable tells those from linework, so `gaps` lists them by
+ * position, and a patch centred within GAP_NEAR of one stays open. It goes no further out than the figure: there is no
+ * outline here that is not in the engraving. The devil's contour is whole and
+ * he does not use this. */
+const PATCH = 2500;
+const CRUMB = 6000;
+const GAP_NEAR = 30;
+function sealMatte(outside, w, h, seal, gaps = []) {
+  /** Spreads the 1s of `src` by a round r. */
+  const spread = (src, r) => {
+    const FAR = r + 1;
+    const dy = new Uint8Array(w * h).fill(FAR); // to the nearest 1 in the column, capped
+    for (let x = 0; x < w; x++) {
+      for (let y = 0, d = FAR, i = x; y < h; y++, i += w) { d = src[i] ? 0 : Math.min(FAR, d + 1); dy[i] = d; }
+      for (let y = h - 1, d = FAR, i = (h - 1) * w + x; y >= 0; y--, i -= w) { d = src[i] ? 0 : Math.min(FAR, d + 1); if (d < dy[i]) dy[i] = d; }
+    }
+    const reach = Array.from({ length: FAR + 1 }, (_, d) => (d > r ? -1 : Math.floor(Math.sqrt(r * r - d * d))));
+    const out = new Uint8Array(w * h);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const k = reach[dy[y * w + x]];
+        if (k >= 0) out.fill(1, y * w + Math.max(0, x - k), y * w + Math.min(w - 1, x + k) + 1);
+      }
+    }
+    return out;
+  };
+  const not = (a) => a.map((v) => (v ? 0 : 1));
+  const bg = spread(not(spread(not(outside), seal)), seal);
+  // Then drop what is too small to be what it claims: islands of figure (video
+  // noise, crumbs of ground) and islands of background inside the figure.
+  const seen = new Uint8Array(w * h);
+  for (const [kind, min] of [[1, PATCH], [0, CRUMB]]) for (let s = 0; s < w * h; s++) {
+    if (bg[s] !== kind || seen[s]) continue;
+    const blob = [s];
+    seen[s] = 1;
+    for (let k = 0; k < blob.length; k++) {
+      const i = blob[k], x = i % w;
+      for (const j of [x > 0 ? i - 1 : -1, x + 1 < w ? i + 1 : -1, i - w, i + w]) {
+        if (j >= 0 && j < w * h && bg[j] === kind && !seen[j]) { seen[j] = 1; blob.push(j); }
+      }
+    }
+    if (blob.length >= min) continue;
+    if (kind === 1) {
+      let sx = 0, sy = 0;
+      for (const i of blob) { sx += i % w; sy += (i / w) | 0; }
+      if (gaps.some(([x, y]) => Math.hypot(sx / blob.length - x, sy / blob.length - y) < GAP_NEAR)) continue;
+    }
+    for (const i of blob) { bg[i] = 1 - kind; seen[i] = 0; }
+  }
+  return bg;
+}
+
+/* THE FLAME. On paper his breath is an open outline like everything else that
+ * is lit, and Hero.tsx lays a thin wash of the same ink behind it. This finds where: in the
+ * material frame it is the one large solid area in its corner (the snakes
+ * beside it are all linework, so a blur thins them out and not it). It only
+ * ever writes the tint's own mask, never the engraving. */
+function flameMatte(alpha, w, h, [fx0, fy0, fx1, fy1]) {
+  const x0 = Math.round(fx0 * w), x1 = Math.round(fx1 * w), y0 = Math.round(fy0 * h), y1 = Math.round(fy1 * h);
+  const R = 5;
+  const solid = new Uint8Array(w * h);
+  for (let y = y0; y < y1; y++) {
+    for (let x = x0; x < x1; x++) {
+      let sum = 0, c = 0;
+      for (let v = Math.max(0, y - R); v <= Math.min(h - 1, y + R); v++) {
+        for (let u = Math.max(0, x - R); u <= Math.min(w - 1, x + R); u++) { sum += alpha[v * w + u]; c++; }
+      }
+      if (sum / c > 205) solid[y * w + x] = 1;
+    }
+  }
+  const flood = (start, ok, seen) => {
+    const out = [start];
+    seen[start] = 1;
+    for (let i = 0; i < out.length; i++) {
+      const x = out[i] % w, y = (out[i] / w) | 0;
+      for (const [u, v] of [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]]) {
+        const j = v * w + u;
+        if (u < x0 || u >= x1 || v < y0 || v >= y1 || seen[j] || !ok(j)) continue;
+        seen[j] = 1;
+        out.push(j);
+      }
+    }
+    return out;
+  };
+  const seen = new Uint8Array(w * h);
+  let best = [];
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+    const i = y * w + x;
+    if (!solid[i] || seen[i]) continue;
+    const blob = flood(i, (j) => solid[j], seen);
+    if (blob.length > best.length) best = blob;
+  }
+  const matte = new Uint8Array(w * h);
+  let sx = 0;
+  for (const i of best) sx += i % w;
+  // Not a flame: a knuckle (too small) or his near horn (too far left).
+  if (best.length < 700 || sx / best.length < 0.72 * w) return matte;
+  // Grow back what the blur ate, then close over the darker core.
+  for (const i of best) {
+    const x = i % w, y = (i / w) | 0;
+    for (let v = Math.max(0, y - R); v <= Math.min(h - 1, y + R); v++) {
+      for (let u = Math.max(0, x - R); u <= Math.min(w - 1, x + R); u++) if (alpha[v * w + u] > 110) matte[v * w + u] = 1;
+    }
+  }
+  const outer = new Uint8Array(w * h);
+  flood(y0 * w + x0, (j) => !matte[j], outer);
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) if (!outer[y * w + x]) matte[y * w + x] = 1;
+  return matte;
+}
+
 const BG = 30; // luminance at or under which a pixel may be background
 
 async function buildClip(name, cfg) {
@@ -424,7 +548,7 @@ async function buildClip(name, cfg) {
    *  still clips a horn. The convention is not the thing that was wrong. */
   function maskFrame(f, variant) {
     const lum = lums[f];
-    const outside = outsides[f];
+    const outside = variant === 'ink' && cfg.seal ? sealMatte(outsides[f], w, h, cfg.seal, cfg.gaps) : outsides[f];
     const out = Buffer.alloc(n * 4);
     for (let i = 0; i < n; i++) {
       if (outside[i]) continue;
@@ -472,6 +596,30 @@ async function buildClip(name, cfg) {
     const kb = (fs.statSync(path.join(outDir, slot)).size / 1024).toFixed(0);
     console.log('  built ' + slot + ' — ' + cfg.frames + ' frames of ' + frameW + 'x' + frameH +
       ' in a ' + COLS + 'x' + ROWS + ' sheet (' + kb + ' KB)');
+  }
+
+  if (cfg.flame) {
+    const sheet = Buffer.alloc(sheetW * sheetH * 4);
+    const lit = [];
+    for (let f = 0; f < cfg.frames; f++) {
+      const raw = await sharp(maskFrame(f, 'material'), { raw: { width: w, height: h, channels: 4 } })
+        .extract({ left: cx, top: cy, width: cw, height: ch })
+        .resize(frameW, frameH, { kernel: 'lanczos3' })
+        .raw()
+        .toBuffer();
+      const alpha = new Uint8Array(frameW * frameH);
+      for (let i = 0; i < alpha.length; i++) alpha[i] = raw[i * 4 + 3];
+      const matte = flameMatte(alpha, frameW, frameH, cfg.flame);
+      if (matte.includes(1)) lit.push(f);
+      const gx = (f % COLS) * frameW;
+      const gy = Math.floor(f / COLS) * frameH;
+      for (let i = 0; i < alpha.length; i++) if (matte[i]) sheet[((gy + ((i / frameW) | 0)) * sheetW + gx + (i % frameW)) * 4 + 3] = 255;
+    }
+    await sharp(sheet, { raw: { width: sheetW, height: sheetH, channels: 4 } })
+      .png({ compressionLevel: 9, effort: 10 })
+      .toFile(path.join(outDir, cfg.slotFlame));
+    console.log('  built ' + cfg.slotFlame + ' — flame in frames ' + lit.join(',') +
+      ' (' + (fs.statSync(path.join(outDir, cfg.slotFlame)).size / 1024).toFixed(0) + ' KB)');
   }
 
   /* Everything Hero.tsx has to be told, measured rather than guessed — and

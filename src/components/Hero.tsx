@@ -192,6 +192,9 @@ interface SceneLayer {
   /** The still this layer should be wearing as it passes the camera — the
    *  top of its gesture. Chosen off the sheet, not guessed; see THE FLYBY. */
   peakFrame?: number;
+  /** An atlas on the same grid as `ascii` marking one part of the figure to
+   *  shade faintly in its own ink, light theme only. The devil's flame. */
+  tint?: string;
   /** Ties this layer's horizontal place to the hand on that side, so it
    *  keeps its PROPORTION of the centre-to-hand span as the frame widens.
    *  The hand itself is the case where that proportion is 1. See handSpan(). */
@@ -337,7 +340,7 @@ const BASE_LAYERS: SceneLayer[] = [
      The flame reaches out to the right, into the gap between him and the
      brain — it needs no more box than the staff and snakes already claimed,
      which is why the crop did not have to widen for it. */
-  { id: 'devil', z: -250, track: 'left', w: 16, ar: 555 / 947, x: -24, y: 6.93, ascii: '/hero/devil-anim.png', asciiLight: '/hero/devil-anim-ink.png', frames: 20, frameCols: 6, peakFrame: 11, render: 'dither', tone: 'color-mix(in srgb, var(--fg) 74%, var(--bg))', toneLight: 'var(--fg)', fray: 0.12, idle: 'float-b' },
+  { id: 'devil', z: -250, track: 'left', w: 16, ar: 555 / 947, x: -24, y: 6.93, ascii: '/hero/devil-anim.png', asciiLight: '/hero/devil-anim-ink.png', tint: '/hero/devil-anim-flame.png', frames: 20, frameCols: 6, peakFrame: 11, render: 'dither', tone: 'color-mix(in srgb, var(--fg) 74%, var(--bg))', toneLight: 'var(--fg)', fray: 0.12, idle: 'float-b' },
   /* The second atlas: the bird beats its wings, twice, as the camera comes
      for it. Its box grew far more than the devil's did (19 -> 23.25 wide, and
      a 1.24 aspect where the still was 1.09) and that is not a change of
@@ -354,7 +357,9 @@ const BASE_LAYERS: SceneLayer[] = [
      same spot.
      The feet land on the same row in all twenty frames, so the bird never
      wanders inside the box; only the wings move, which is the whole point of
-     cropping to the union rather than per frame. */
+     cropping to the union rather than per frame.
+     `asciiLight` is not optional on either creature. The dark theme's plate
+     marks what is LIT, so in dark ink it is a photographic negative. */
   { id: 'cockatrice', z: -490, track: 'right', w: 23.25, ar: 700 / 564, x: 19.08, y: 9.76, ascii: '/hero/cockatrice-anim.png', asciiLight: '/hero/cockatrice-anim-ink.png', frames: 20, frameCols: 4, peakFrame: 17, render: 'dither', tone: 'color-mix(in srgb, var(--fg) 82%, var(--bg))', toneLight: 'var(--fg)', fray: 0.12, idle: 'float-c' },
   /* hands: one shared near-camera plane — first-person hands entering from
      the wings, at the framing the dithered exports were authored for. `ar`
@@ -803,23 +808,25 @@ export default function Hero() {
     const m = new Map<string, (set: ((frame: number) => void) | null) => void>();
     for (const l of LAYERS) {
       if (!l.frames) continue;
-      const cols = l.frameCols ?? l.frames;
-      const rows = Math.ceil(l.frames / cols);
       m.set(l.id, (set) => {
         if (!set) {
           framesRef.current.delete(l.id);
           return;
         }
+        if (!l.tint) {
+          framesRef.current.set(l.id, set);
+          return;
+        }
+        const cols = l.frameCols ?? l.frames!;
+        const rows = Math.ceil(l.frames! / cols);
         framesRef.current.set(l.id, (frame) => {
           set(frame);
-          // The backing plate wears the same still as the linework over it.
-          const back = sceneRef.current?.querySelector<HTMLElement>(`[data-back="${l.id}"]`);
-          const pos = `${((frame % cols) / (cols - 1)) * 100}% ${(Math.floor(frame / cols) / (rows - 1)) * 100}%`;
-          if (back && back.dataset.pos !== pos) {
-            back.dataset.pos = pos;
-            back.style.maskPosition = pos;
-            back.style.setProperty('-webkit-mask-position', pos);
-          }
+          const el = sceneRef.current?.querySelector<HTMLElement>(`[data-tint="${l.id}"]`);
+          const pos = `${((frame % cols) / Math.max(1, cols - 1)) * 100}% ${(Math.floor(frame / cols) / Math.max(1, rows - 1)) * 100}%`;
+          if (!el || el.dataset.pos === pos) return;
+          el.dataset.pos = pos;
+          el.style.setProperty('-webkit-mask-position', pos);
+          el.style.maskPosition = pos;
         });
       });
     }
@@ -1374,18 +1381,15 @@ export default function Hero() {
                         className={`hl-art${l.idle ? ` idle-${l.idle}` : ''}${l.fade ? ' hl-fade' : ''}`}
                         style={l.fade ? ({ '--hl-fade': `${l.fade}%` } as CSSProperties) : undefined}
                       >
-                        {/* By day the creatures are ink over a burnt plate cut from
-                            the solid figure, in the sky's own tones, so the
-                            brain is the one pale thing in the scene. */}
-                        {l.frames && l.asciiLight && (
+                        {l.tint && l.frames && (
                           <div
-                            className="hl-back"
-                            data-back={l.id}
+                            className="hl-tint"
+                            data-tint={l.id}
                             style={{
-                              WebkitMaskImage: `url(${l.ascii})`,
-                              maskImage: `url(${l.ascii})`,
-                              WebkitMaskSize: `${(l.frameCols ?? 1) * 100}% ${Math.ceil(l.frames / (l.frameCols ?? 1)) * 100}%`,
-                              maskSize: `${(l.frameCols ?? 1) * 100}% ${Math.ceil(l.frames / (l.frameCols ?? 1)) * 100}%`,
+                              WebkitMaskImage: `url(${l.tint})`,
+                              maskImage: `url(${l.tint})`,
+                              WebkitMaskSize: `${(l.frameCols ?? l.frames) * 100}% ${Math.ceil(l.frames / (l.frameCols ?? l.frames)) * 100}%`,
+                              maskSize: `${(l.frameCols ?? l.frames) * 100}% ${Math.ceil(l.frames / (l.frameCols ?? l.frames)) * 100}%`,
                             }}
                           />
                         )}
@@ -1582,23 +1586,26 @@ export default function Hero() {
           -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--hl-fade), #000 calc(100% - var(--hl-fade)), transparent);
           mask-image: linear-gradient(90deg, transparent, #000 var(--hl-fade), #000 calc(100% - var(--hl-fade)), transparent);
         }
-        .hl-back {
-          position: absolute;
-          inset: 0;
-          background: #a8441a;
-          -webkit-mask-repeat: no-repeat;
-          mask-repeat: no-repeat;
-          -webkit-mask-position: 0 0;
-          mask-position: 0 0;
-        }
-        :root[data-theme='dark'] .hl-back {
-          display: none;
-        }
         .hl-ink {
           -webkit-mask-size: 100% 100%;
           mask-size: 100% 100%;
           -webkit-mask-repeat: no-repeat;
           mask-repeat: no-repeat;
+        }
+        /* The devil's flame in his own ink, thinned, under his linework:
+           left clear it could not be seen. No colour of its own. */
+        .hl-tint {
+          position: absolute;
+          inset: 0;
+          background: var(--fg);
+          opacity: 0.16;
+          -webkit-mask-repeat: no-repeat;
+          mask-repeat: no-repeat;
+          -webkit-mask-position: 0 0;
+          mask-position: 0 0;
+        }
+        :root[data-theme='dark'] .hl-tint {
+          display: none;
         }
         .theme-light-only {
           display: none;
