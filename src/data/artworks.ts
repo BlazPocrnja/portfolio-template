@@ -1,6 +1,15 @@
+/** The Art page's four groups. The rule for each:
+ *  - painting: finished work in paint or pastel, on anything
+ *  - drawing: sketches in any material, charcoal, pencil, ink
+ *  - print: silkscreens and digital pictures
+ *  - object: whatever isn't a flat picture (sculpture, light, video, sound) */
+export type ArtKind = 'painting' | 'drawing' | 'print' | 'object';
+
 export interface Artwork {
   /** Stable id, also the React key. */
   slug: string;
+  /** Which group it hangs in on the Art page. */
+  kind: ArtKind;
   /** Full-size image, shown in the viewer. */
   src: string;
   /** Smaller copy for the wall. Falls back to `src`. */
@@ -13,6 +22,8 @@ export interface Artwork {
   /** For a moving piece: the video file. `src` and `thumb` are then a still
    *  from it, used on the wall and until it plays. */
   video?: string;
+  /** For a song: the sound file. `src` and `thumb` are then its cover. */
+  audio?: string;
   /** What is actually in the picture, for screen readers. */
   alt: string;
   /** Caption fields, all optional: the viewer shows whichever are set. */
@@ -40,7 +51,34 @@ export const artworks: Artwork[] = [
   // An empty medium or dimensions is left out of the caption.
   // Summer and fall 2026
   {
+    slug: 'untitled-smoke-2026',
+    kind: 'painting',
+    src: '/art/untitled-smoke-2026.webp',
+    thumb: '/art/untitled-smoke-2026-thumb.webp',
+    width: 1349,
+    height: 1800,
+    alt: 'A pink-skinned woman with a red teardrop of rouge on her cheek, in a black and white striped top, holding a cigarette, while a man in a purple suit sits with his head bowed at the table behind her, beside three oranges and a blue jug',
+    title: 'Untitled',
+    year: '2026',
+    medium: '',
+    dimensions: '',
+  },
+  {
+    slug: 'untitled-hound-2026',
+    kind: 'painting',
+    src: '/art/untitled-hound-2026.webp',
+    thumb: '/art/untitled-hound-2026-thumb.webp',
+    width: 1344,
+    height: 1800,
+    alt: 'A person in a dark suit and red bow tie with a rouged cheek, reaching one huge hand across a checkered table to press a finger on a playing card, with a thin teal hound beside them and pink swirls behind',
+    title: 'Untitled',
+    year: '2026',
+    medium: '',
+    dimensions: '',
+  },
+  {
     slug: 'untitled-pinstripe-2026',
+    kind: 'painting',
     src: '/art/untitled-pinstripe-2026.webp',
     thumb: '/art/untitled-pinstripe-2026-thumb.webp',
     width: 1341,
@@ -52,7 +90,21 @@ export const artworks: Artwork[] = [
     dimensions: '48 × 36 in',
   },
   {
+    slug: 'untitled-hood-2026',
+    kind: 'painting',
+    src: '/art/untitled-hood-2026.webp',
+    thumb: '/art/untitled-hood-2026-thumb.webp',
+    width: 1316,
+    height: 1800,
+    alt: 'A clown with a white face, drinking milk from a carton, in a teal hood with two long pointed horns and a purple top with yellow spots, outlined in glowing red against pale yellow',
+    title: 'Untitled',
+    year: '2026',
+    medium: '',
+    dimensions: '',
+  },
+  {
     slug: 'untitled-charcoal-2026',
+    kind: 'drawing',
     src: '/art/untitled-charcoal-2026.webp',
     thumb: '/art/untitled-charcoal-2026-thumb.webp',
     width: 1375,
@@ -65,6 +117,7 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'sketch-2026',
+    kind: 'drawing',
     src: '/art/sketch-2026.webp',
     thumb: '/art/sketch-2026-thumb.webp',
     width: 1350,
@@ -77,6 +130,7 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'sketch-watercolor-2026',
+    kind: 'drawing',
     src: '/art/sketch-watercolor-2026.webp',
     thumb: '/art/sketch-watercolor-2026-thumb.webp',
     width: 1350,
@@ -89,6 +143,7 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'sketch-visor-2026',
+    kind: 'drawing',
     src: '/art/sketch-visor-2026.webp',
     thumb: '/art/sketch-visor-2026-thumb.webp',
     width: 1350,
@@ -100,7 +155,21 @@ export const artworks: Artwork[] = [
     dimensions: '11 × 8.5 in',
   },
   {
+    slug: 'sketch-climber-2026',
+    kind: 'drawing',
+    src: '/art/sketch-climber-2026.webp',
+    thumb: '/art/sketch-climber-2026-thumb.webp',
+    width: 1278,
+    height: 1800,
+    alt: 'A watercolor sketch of a blond person in a white T-shirt and shorts with a red sash at the waist, rubbing white powder on their hands in front of orange and grey rock',
+    title: 'Sketch',
+    year: '2026',
+    medium: 'Watercolor and pencil on paper',
+    dimensions: '11 × 8.5 in',
+  },
+  {
     slug: 'sketch-figures-2026',
+    kind: 'drawing',
     src: '/art/sketch-figures-2026.webp',
     thumb: '/art/sketch-figures-2026-thumb.webp',
     width: 1350,
@@ -113,6 +182,7 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'sketch-fist-2026',
+    kind: 'drawing',
     src: '/art/sketch-fist-2026.webp',
     thumb: '/art/sketch-fist-2026-thumb.webp',
     width: 1226,
@@ -125,6 +195,7 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'sketch-lilac-2026',
+    kind: 'drawing',
     src: '/art/sketch-lilac-2026.webp',
     thumb: '/art/sketch-lilac-2026-thumb.webp',
     width: 1350,
@@ -137,6 +208,7 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'sketch-skeleton-2026',
+    kind: 'drawing',
     src: '/art/sketch-skeleton-2026.webp',
     thumb: '/art/sketch-skeleton-2026-thumb.webp',
     width: 1223,
@@ -149,6 +221,7 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'sketch-poncho-2026',
+    kind: 'drawing',
     src: '/art/sketch-poncho-2026.webp',
     thumb: '/art/sketch-poncho-2026-thumb.webp',
     width: 1350,
@@ -161,6 +234,7 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'sketch-tennis-2026',
+    kind: 'drawing',
     src: '/art/sketch-tennis-2026.webp',
     thumb: '/art/sketch-tennis-2026-thumb.webp',
     width: 1350,
@@ -172,12 +246,39 @@ export const artworks: Artwork[] = [
     dimensions: '16 × 12 in',
   },
   {
+    slug: 'untitled-horse-2026',
+    kind: 'painting',
+    src: '/art/untitled-horse-2026.webp',
+    thumb: '/art/untitled-horse-2026-thumb.webp',
+    width: 1500,
+    height: 1800,
+    alt: 'A dark horse rearing up on its hind legs in an arena, kicking up brown dust, with a pink cloth and purple panels at the barrier and violet mountains under a grey sky',
+    title: 'Untitled',
+    year: '2026',
+    medium: 'Oil on canvas',
+    dimensions: '78 × 65 in',
+  },
+  {
+    slug: 'untitled-boxers-2026',
+    kind: 'painting',
+    src: '/art/untitled-boxers-2026.webp',
+    thumb: '/art/untitled-boxers-2026-thumb.webp',
+    width: 1500,
+    height: 1800,
+    alt: 'Two boxers in headgear in a ring: one in green seen from behind, towering in the foreground, and one in orange facing us with dark gloves raised, with bare canvas left around the edges',
+    title: 'Untitled',
+    year: '2026',
+    medium: 'Oil on canvas',
+    dimensions: '78 × 65 in',
+  },
+  {
     slug: 'sketch-panel-2026',
+    kind: 'drawing',
     src: '/art/sketch-panel-2026.webp',
     thumb: '/art/sketch-panel-2026-thumb.webp',
-    width: 1350,
+    width: 1414,
     height: 1800,
-    alt: 'A painted sketch of an older person in a wide dark hat trimmed with gold, a cream suit jacket, and a rust red shirt, against a hazy blue sky, resting on a paint-covered easel',
+    alt: 'A painted sketch of an older person in a wide dark hat trimmed with gold, a cream suit jacket, and a rust red shirt, against a hazy blue sky',
     title: 'Sketch',
     year: '2026',
     medium: 'Oil on canvas panel',
@@ -185,6 +286,7 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'untitled-dogs-2026',
+    kind: 'painting',
     src: '/art/untitled-dogs-2026.webp',
     thumb: '/art/untitled-dogs-2026-thumb.webp',
     width: 1800,
@@ -198,9 +300,10 @@ export const artworks: Artwork[] = [
   // Fall 2025 and spring 2026
   {
     slug: 'knight-of-flowers',
+    kind: 'painting',
     src: '/art/knight-of-flowers.webp',
     thumb: '/art/knight-of-flowers-thumb.webp',
-    width: 1338,
+    width: 1350,
     height: 1800,
     alt: 'A man in a green cap, red fur collar, and embroidered shirt standing beside a brown horse whose head is covered in bright flowers',
     title: 'Knight of Flowers',
@@ -209,7 +312,23 @@ export const artworks: Artwork[] = [
     dimensions: '48 × 36 in',
   },
   {
+    slug: 'fifth-set',
+    kind: 'object',
+    src: '/art/fifth-set.webp',
+    thumb: '/art/fifth-set-thumb.webp',
+    audio: '/art/fifth-set.mp3',
+    width: 1800,
+    height: 1350,
+    alt: 'Two racks of modular synthesizer tangled in red, blue, purple, yellow, and white patch cables on a white table, with a small synth case, a keyboard, and a mixer in front',
+    title: 'Fifth Set',
+    year: '2026',
+    medium: 'Song, 2:36',
+    dimensions: '',
+    note: 'Modular synth, samples, and Ableton',
+  },
+  {
     slug: 'light-of-reason',
+    kind: 'object',
     src: '/art/light-of-reason.webp',
     thumb: '/art/light-of-reason-thumb.webp',
     width: 1800,
@@ -222,6 +341,7 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'virtual-self',
+    kind: 'object',
     src: '/art/virtual-self.webp',
     thumb: '/art/virtual-self-thumb.webp',
     video: '/art/virtual-self.mp4',
@@ -236,9 +356,10 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'man-reading',
+    kind: 'painting',
     src: '/art/man-reading.webp',
     thumb: '/art/man-reading-thumb.webp',
-    width: 1382,
+    width: 1350,
     height: 1800,
     alt: 'A bearded man with a cigarette in his mouth, sitting on a blanket on the grass and reading a paperback, outlined in hot pink',
     title: 'Man Reading',
@@ -248,9 +369,10 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'untitled-2026',
+    kind: 'painting',
     src: '/art/untitled-2026.webp',
     thumb: '/art/untitled-2026-thumb.webp',
-    width: 1359,
+    width: 1377,
     height: 1800,
     alt: 'A dark-haired woman in pink resting her chin on her fists and looking away, with a tiger sitting behind her, in a frame painted in blue and white streaks',
     title: 'Untitled',
@@ -260,9 +382,10 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'sketch-moustache-2026',
+    kind: 'drawing',
     src: '/art/sketch-moustache-2026.webp',
     thumb: '/art/sketch-moustache-2026-thumb.webp',
-    width: 1350,
+    width: 1347,
     height: 1800,
     alt: 'A painted sketch of a squinting man with a dark moustache and long parted hair, in a white T-shirt and a green patterned shirt, against a pale blue background',
     title: 'Sketch',
@@ -272,6 +395,7 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'wall-of-failure',
+    kind: 'painting',
     src: '/art/wall-of-failure.webp',
     thumb: '/art/wall-of-failure-thumb.webp',
     width: 1754,
@@ -283,7 +407,21 @@ export const artworks: Artwork[] = [
     dimensions: 'Various 16 × 12 in sheets',
   },
   {
+    slug: 'sketch-red-2026',
+    kind: 'drawing',
+    src: '/art/sketch-red-2026.webp',
+    thumb: '/art/sketch-red-2026-thumb.webp',
+    width: 1348,
+    height: 1800,
+    alt: 'A painted sketch of a red-haired man with a moustache, eyes closed and head tilted, in a yellow-green turtleneck, dark collar, and pale jacket, against bright red',
+    title: 'Sketch',
+    year: '2026',
+    medium: 'Oil on paper',
+    dimensions: '16 × 12 in',
+  },
+  {
     slug: 'condo-no-2',
+    kind: 'painting',
     src: '/art/condo-no-2.webp',
     thumb: '/art/condo-no-2-thumb.webp',
     width: 1800,
@@ -296,6 +434,7 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'destruction',
+    kind: 'painting',
     src: '/art/destruction.webp',
     thumb: '/art/destruction-thumb.webp',
     width: 1800,
@@ -308,6 +447,7 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'condo-no-1',
+    kind: 'painting',
     src: '/art/condo-no-1.webp',
     thumb: '/art/condo-no-1-thumb.webp',
     width: 1382,
@@ -320,6 +460,7 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'mutable-skin',
+    kind: 'painting',
     src: '/art/mutable-skin.webp',
     thumb: '/art/mutable-skin-thumb.webp',
     width: 1735,
@@ -333,10 +474,11 @@ export const artworks: Artwork[] = [
   // Summer 2025
   {
     slug: 'sketch-torso-2025',
+    kind: 'drawing',
     src: '/art/sketch-torso-2025.webp',
     thumb: '/art/sketch-torso-2025-thumb.webp',
     width: 1800,
-    height: 1350,
+    height: 1286,
     alt: 'A loose painted sketch of a nude figure lying on their back, the torso worked up in pinks and greys and the rest left as broad blue brush lines on white paper',
     title: 'Sketch',
     year: '2025',
@@ -345,6 +487,7 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'sketch-2025',
+    kind: 'drawing',
     src: '/art/sketch-2025.webp',
     thumb: '/art/sketch-2025-thumb.webp',
     width: 1800,
@@ -358,6 +501,7 @@ export const artworks: Artwork[] = [
   // Fall 2024 and spring 2025
   {
     slug: 'untitled-2024',
+    kind: 'painting',
     src: '/art/untitled-2024.webp',
     thumb: '/art/untitled-2024-thumb.webp',
     width: 1800,
@@ -370,6 +514,7 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'damned-to-remember',
+    kind: 'painting',
     src: '/art/damned-to-remember.webp',
     thumb: '/art/damned-to-remember-thumb.webp',
     width: 1214,
@@ -382,6 +527,7 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'war-boys-1',
+    kind: 'painting',
     src: '/art/war-boys-1.webp',
     thumb: '/art/war-boys-1-thumb.webp',
     width: 1185,
@@ -394,6 +540,7 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'shrapnel',
+    kind: 'painting',
     src: '/art/shrapnel.webp',
     thumb: '/art/shrapnel-thumb.webp',
     width: 1800,
@@ -406,6 +553,7 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'untitled-crib-2025',
+    kind: 'painting',
     src: '/art/untitled-crib-2025.webp',
     thumb: '/art/untitled-crib-2025-thumb.webp',
     width: 1800,
@@ -418,6 +566,7 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'castration-anxiety',
+    kind: 'painting',
     src: '/art/castration-anxiety.webp',
     thumb: '/art/castration-anxiety-thumb.webp',
     width: 1800,
@@ -430,6 +579,7 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'war-boys-2',
+    kind: 'painting',
     src: '/art/war-boys-2.webp',
     thumb: '/art/war-boys-2-thumb.webp',
     width: 1800,
@@ -442,6 +592,7 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'untitled-2025',
+    kind: 'painting',
     src: '/art/untitled-2025.webp',
     thumb: '/art/untitled-2025-thumb.webp',
     width: 1374,
@@ -454,6 +605,7 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'steppenwolf',
+    kind: 'painting',
     src: '/art/steppenwolf.webp',
     thumb: '/art/steppenwolf-thumb.webp',
     width: 1800,
@@ -466,6 +618,7 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'riders-on-the-storm',
+    kind: 'painting',
     src: '/art/riders-on-the-storm.webp',
     thumb: '/art/riders-on-the-storm-thumb.webp',
     width: 1800,
@@ -478,6 +631,7 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'saint-george-and-the-dragon',
+    kind: 'drawing',
     src: '/art/saint-george-and-the-dragon.webp',
     thumb: '/art/saint-george-and-the-dragon-thumb.webp',
     width: 1800,
@@ -490,11 +644,12 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'sketch-cap-2025',
+    kind: 'drawing',
     src: '/art/sketch-cap-2025.webp',
     thumb: '/art/sketch-cap-2025-thumb.webp',
-    width: 1350,
+    width: 1190,
     height: 1800,
-    alt: 'A watercolor in an open sketchbook of a maroon cap resting on a dark printed top and a pale denim jacket, the print showing a shocked face and an anime girl holding a rifle',
+    alt: 'A watercolor of a maroon cap resting on a dark printed top and a pale denim jacket, the print showing a shocked face and an anime girl holding a rifle',
     title: 'Sketch',
     year: '2025',
     medium: 'Watercolor on paper',
@@ -502,11 +657,12 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'sketch-clothes-2025',
+    kind: 'drawing',
     src: '/art/sketch-clothes-2025.webp',
     thumb: '/art/sketch-clothes-2025-thumb.webp',
-    width: 1350,
+    width: 1184,
     height: 1800,
-    alt: 'A watercolor in an open sketchbook of clothes hung together: a tan jacket with a large pocket, a pink buttoned shirt, and dark sleeves on either side',
+    alt: 'A watercolor of clothes hung together: a tan jacket with a large pocket, a pink buttoned shirt, and dark sleeves on either side',
     title: 'Sketch',
     year: '2025',
     medium: 'Watercolor on paper',
@@ -514,10 +670,24 @@ export const artworks: Artwork[] = [
   },
   // Winter and spring 2024
   {
+    slug: 'untitled-sculpture-2024',
+    kind: 'object',
+    src: '/art/untitled-sculpture-2024.webp',
+    thumb: '/art/untitled-sculpture-2024-thumb.webp',
+    width: 1800,
+    height: 1288,
+    alt: 'A metal sculpture in two parts on a concrete floor: angled sheets covered in blue, grey, and bronze rings like oil on water, one low like a ramp and two held up in a frame of thin black rods',
+    title: 'Untitled',
+    year: '2024',
+    medium: 'Metal sculpture',
+    dimensions: '',
+  },
+  {
     slug: 'untitled-eyes-2024',
+    kind: 'painting',
     src: '/art/untitled-eyes-2024.webp',
     thumb: '/art/untitled-eyes-2024-thumb.webp',
-    width: 1407,
+    width: 1390,
     height: 1800,
     alt: 'A tall painting on two stacked panels, crowded with big glossy cartoon eyes, cow-spotted shapes, and melting orange, green, and white lines over scribbled pink',
     title: 'Untitled',
@@ -527,6 +697,7 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'untitled-mario-2024',
+    kind: 'painting',
     src: '/art/untitled-mario-2024.webp',
     thumb: '/art/untitled-mario-2024-thumb.webp',
     width: 1800,
@@ -540,6 +711,7 @@ export const artworks: Artwork[] = [
   // 2023
   {
     slug: 'dont-think-about-it',
+    kind: 'painting',
     src: '/art/dont-think-about-it.webp',
     thumb: '/art/dont-think-about-it-thumb.webp',
     width: 1800,
@@ -552,6 +724,7 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'immaterial',
+    kind: 'painting',
     src: '/art/immaterial.webp',
     thumb: '/art/immaterial-thumb.webp',
     width: 1350,
@@ -564,6 +737,7 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'so-it-begins',
+    kind: 'painting',
     src: '/art/so-it-begins.webp',
     thumb: '/art/so-it-begins-thumb.webp',
     width: 1800,
@@ -576,6 +750,7 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'virtua',
+    kind: 'painting',
     src: '/art/virtua.webp',
     thumb: '/art/virtua-thumb.webp',
     width: 1401,
@@ -588,6 +763,7 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'driftwood',
+    kind: 'painting',
     src: '/art/driftwood.webp',
     thumb: '/art/driftwood-thumb.webp',
     width: 1343,
@@ -600,6 +776,7 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'entrance-of-the-gladiators',
+    kind: 'drawing',
     src: '/art/entrance-of-the-gladiators.webp',
     thumb: '/art/entrance-of-the-gladiators-thumb.webp',
     width: 1350,
@@ -612,6 +789,7 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'cherubim',
+    kind: 'painting',
     src: '/art/cherubim.webp',
     thumb: '/art/cherubim-thumb.webp',
     width: 1800,
@@ -624,6 +802,7 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'bunny-girl',
+    kind: 'print',
     src: '/art/bunny-girl.webp',
     thumb: '/art/bunny-girl-thumb.webp',
     width: 1800,
@@ -636,6 +815,7 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'inner-child-work',
+    kind: 'print',
     src: '/art/inner-child-work.webp',
     thumb: '/art/inner-child-work-thumb.webp',
     width: 1141,
@@ -648,6 +828,7 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'bodies-bodies-bodies-1',
+    kind: 'painting',
     src: '/art/bodies-bodies-bodies-1.webp',
     thumb: '/art/bodies-bodies-bodies-1-thumb.webp',
     width: 1350,
@@ -660,6 +841,7 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'love',
+    kind: 'print',
     src: '/art/love.webp',
     thumb: '/art/love-thumb.webp',
     width: 1800,
@@ -673,6 +855,7 @@ export const artworks: Artwork[] = [
   // 2021 and 2022
   {
     slug: 'the-dream',
+    kind: 'object',
     src: '/art/the-dream.webp',
     thumb: '/art/the-dream-thumb.webp',
     video: '/art/the-dream.mp4',
@@ -686,6 +869,7 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'night-market',
+    kind: 'painting',
     src: '/art/night-market.webp',
     thumb: '/art/night-market-thumb.webp',
     width: 1800,
@@ -697,6 +881,7 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'dis-integration',
+    kind: 'print',
     src: '/art/dis-integration.webp',
     thumb: '/art/dis-integration-thumb.webp',
     width: 1800,
@@ -708,6 +893,7 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'muse-2',
+    kind: 'painting',
     src: '/art/muse-2.webp',
     thumb: '/art/muse-2-thumb.webp',
     width: 1337,
@@ -719,6 +905,7 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'slow-dancing-in-the-dark',
+    kind: 'print',
     src: '/art/slow-dancing-in-the-dark.webp',
     thumb: '/art/slow-dancing-in-the-dark-thumb.webp',
     width: 1800,
@@ -730,6 +917,7 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'morning-brown',
+    kind: 'painting',
     src: '/art/morning-brown.webp',
     thumb: '/art/morning-brown-thumb.webp',
     width: 1332,
@@ -741,6 +929,7 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'devour-3',
+    kind: 'painting',
     src: '/art/devour-3.webp',
     thumb: '/art/devour-3-thumb.webp',
     width: 1254,
@@ -752,6 +941,7 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'pow',
+    kind: 'drawing',
     src: '/art/pow.webp',
     thumb: '/art/pow-thumb.webp',
     width: 1440,
@@ -763,6 +953,7 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'muse-1',
+    kind: 'painting',
     src: '/art/muse-1.webp',
     thumb: '/art/muse-1-thumb.webp',
     width: 1349,
@@ -774,6 +965,7 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'running-yellow',
+    kind: 'print',
     src: '/art/running-yellow.webp',
     thumb: '/art/running-yellow-thumb.webp',
     width: 1739,
@@ -785,6 +977,7 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'year-of-the-tiger',
+    kind: 'painting',
     src: '/art/year-of-the-tiger.webp',
     thumb: '/art/year-of-the-tiger-thumb.webp',
     width: 1800,
@@ -796,6 +989,7 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'brainstorm',
+    kind: 'drawing',
     src: '/art/brainstorm.webp',
     thumb: '/art/brainstorm-thumb.webp',
     width: 1800,
@@ -807,6 +1001,7 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'muse-3',
+    kind: 'painting',
     src: '/art/muse-3.webp',
     thumb: '/art/muse-3-thumb.webp',
     width: 1351,
@@ -818,6 +1013,7 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'impermanence',
+    kind: 'print',
     src: '/art/impermanence.webp',
     thumb: '/art/impermanence-thumb.webp',
     width: 1800,
@@ -829,6 +1025,7 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'devour-1',
+    kind: 'painting',
     src: '/art/devour-1.webp',
     thumb: '/art/devour-1-thumb.webp',
     width: 1339,
@@ -840,6 +1037,7 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'running-red',
+    kind: 'print',
     src: '/art/running-red.webp',
     thumb: '/art/running-red-thumb.webp',
     width: 1701,
@@ -851,6 +1049,7 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'devour-2',
+    kind: 'painting',
     src: '/art/devour-2.webp',
     thumb: '/art/devour-2-thumb.webp',
     width: 1327,
@@ -862,6 +1061,7 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'model-study',
+    kind: 'painting',
     src: '/art/model-study.webp',
     thumb: '/art/model-study-thumb.webp',
     width: 1440,
@@ -873,6 +1073,7 @@ export const artworks: Artwork[] = [
   },
   {
     slug: 'burst',
+    kind: 'print',
     src: '/art/burst.webp',
     thumb: '/art/burst-thumb.webp',
     width: 1800,
@@ -887,15 +1088,20 @@ export const artworks: Artwork[] = [
 /** The home page's selection, in hanging order. New pieces only show up there
  *  if their slug is added here. */
 const homeSlugs = [
+  'untitled-smoke-2026',
+  'untitled-hound-2026',
   'untitled-pinstripe-2026',
+  'untitled-hood-2026',
+  'untitled-horse-2026',
+  'untitled-boxers-2026',
   'untitled-charcoal-2026',
   'knight-of-flowers',
+  'untitled-sculpture-2024',
   'light-of-reason',
   'untitled-2026',
   'virtual-self',
   'condo-no-2',
   'man-reading',
-  'sketch-poncho-2026',
   'untitled-dogs-2026',
   'mutable-skin',
 ];

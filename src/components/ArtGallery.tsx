@@ -4,13 +4,26 @@ import { gsap } from '@/lib/gsap';
 import { Flip } from 'gsap/Flip';
 import { getLenis } from '@/lib/lenis';
 import HoverLink from './HoverLink';
-import type { Artwork } from '@/data/artworks';
+// Types only: importing a value would ship the whole list to the browser twice.
+import type { Artwork, ArtKind } from '@/data/artworks';
 
 interface Props {
   artworks: Artwork[];
+  /** Show the row of groups above the wall, which narrows it to one of them. */
+  filter?: boolean;
   /** Show the Shuffle control, which re-hangs the wall in a random order. */
   shuffle?: boolean;
 }
+
+type Group = ArtKind | 'all';
+
+const GROUPS: [Group, string][] = [
+  ['all', 'All'],
+  ['painting', 'Paintings'],
+  ['drawing', 'Sketches & drawings'],
+  ['print', 'Prints & digital'],
+  ['object', 'Objects, video & sound'],
+];
 
 const reducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -73,8 +86,12 @@ function hang(items: Artwork[]) {
  * Ported from the old portfolio's AllImageGrid; rebuilt without HeroUI,
  * Tailwind or lodash, in this site's tokens and controls.
  */
-export default function ArtGallery({ artworks, shuffle = false }: Props) {
+export default function ArtGallery({ artworks, filter = false, shuffle = false }: Props) {
+  // Every piece in its current order, whichever group is showing.
   const [order, setOrder] = useState<Artwork[]>(artworks);
+  const [group, setGroup] = useState<Group>('all');
+  // What is on the wall now.
+  const hung = useMemo(() => (group === 'all' ? order : order.filter((a) => a.kind === group)), [order, group]);
   const [open, setOpen] = useState<number | null>(null);
   const [mounted, setMounted] = useState(false);
   const wallRef = useRef<HTMLDivElement>(null);
@@ -82,7 +99,7 @@ export default function ArtGallery({ artworks, shuffle = false }: Props) {
   const flipState = useRef<Flip.FlipState | null>(null);
   const busy = useRef(false);
   const originRef = useRef<HTMLElement | null>(null);
-  const placement = useMemo(() => hang(order), [order]);
+  const placement = useMemo(() => hang(hung), [hung]);
 
   useEffect(() => {
     gsap.registerPlugin(Flip);
@@ -102,26 +119,51 @@ export default function ArtGallery({ artworks, shuffle = false }: Props) {
     );
     wall.querySelectorAll('.art-piece').forEach((el) => io.observe(el));
     return () => io.disconnect();
-  }, [order]);
+  }, [hung]);
+
+  /** Notes where every piece hangs, just before the wall is re-hung. */
+  const remember = () => {
+    if (reducedMotion() || !wallRef.current) return;
+    const pieces = wallRef.current.querySelectorAll('.art-piece');
+    flipState.current = Flip.getState(pieces);
+    // Caught mid-flight: finish that flight now, so the next one starts from
+    // where the pieces look to be and nothing is left half-sized.
+    Flip.killFlipsOf(pieces, true);
+  };
 
   const doShuffle = () => {
     if (busy.current) return;
     busy.current = true;
     setTimeout(() => (busy.current = false), 900);
-    if (!reducedMotion() && wallRef.current) {
-      flipState.current = Flip.getState(wallRef.current.querySelectorAll('.art-piece'));
-      gsap.to(iconRef.current, { rotation: '+=720', duration: 0.9, ease: 'power3.inOut' });
-    }
-    setOrder((o) => shuffled(o));
+    remember();
+    if (!reducedMotion()) gsap.to(iconRef.current, { rotation: '+=720', duration: 0.9, ease: 'power3.inOut' });
+    // Only what is showing changes places; the other groups keep their order.
+    const mixed = shuffled(hung);
+    const showing = new Set(hung);
+    let k = 0;
+    setOrder(order.map((a) => (showing.has(a) ? mixed[k++] : a)));
+  };
+
+  const show = (g: Group) => {
+    if (g === group) return;
+    remember();
+    setGroup(g);
   };
 
   // React has already moved the nodes; Flip plays each one in from where it
-  // hung a moment ago.
+  // hung a moment ago. Pieces joining the wall have no old place: they fade in.
   useLayoutEffect(() => {
-    if (!flipState.current) return;
-    Flip.from(flipState.current, { duration: 0.9, ease: 'power3.inOut', stagger: 0.012 });
+    if (!flipState.current || !wallRef.current) return;
+    Flip.from(flipState.current, {
+      targets: wallRef.current.querySelectorAll('.art-piece'),
+      duration: 0.9,
+      ease: 'power3.inOut',
+      stagger: 0.012,
+      onEnter: (els) =>
+        gsap.fromTo(els, { opacity: 0 }, { opacity: 1, duration: 0.6, delay: 0.3, ease: 'power2.out', clearProps: 'opacity' }),
+    });
     flipState.current = null;
-  }, [order]);
+  }, [hung]);
 
   const thumbAt = useCallback(
     (i: number) => wallRef.current?.querySelector<HTMLElement>(`.art-piece[data-i="${i}"]`) ?? null,
@@ -130,9 +172,21 @@ export default function ArtGallery({ artworks, shuffle = false }: Props) {
 
   return (
     <div className="art-gallery">
+      {filter && (
+        <div className="art-groups" role="group" aria-label="Show">
+          {GROUPS.map(([g, label]) => (
+            <button key={g} type="button" className="art-group" aria-pressed={g === group} onClick={() => show(g)}>
+              {label}
+            </button>
+          ))}
+          <span className="sr-only" aria-live="polite">
+            {hung.length} pieces
+          </span>
+        </div>
+      )}
       <div className="art-frame">
       <div ref={wallRef} className="art-wall">
-        {order.map((a, i) => (
+        {hung.map((a, i) => (
           <button
             key={a.slug}
             type="button"
@@ -155,7 +209,7 @@ export default function ArtGallery({ artworks, shuffle = false }: Props) {
               draggable={false}
               onContextMenu={(e) => e.preventDefault()}
             />
-            {a.video && (
+            {(a.video || a.audio) && (
               <span className="art-play" aria-hidden="true">
                 <svg viewBox="0 0 16 16"><path d="M5 3.2v9.6L12.8 8z" /></svg>
               </span>
@@ -183,7 +237,7 @@ export default function ArtGallery({ artworks, shuffle = false }: Props) {
         open !== null &&
         createPortal(
           <Viewer
-            items={order}
+            items={hung}
             start={open}
             origin={originRef.current}
             thumbAt={thumbAt}
@@ -193,6 +247,67 @@ export default function ArtGallery({ artworks, shuffle = false }: Props) {
         )}
 
       <style>{GALLERY_CSS}</style>
+    </div>
+  );
+}
+
+/* ---- song ---------------------------------------------------------------- */
+
+const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+/** Plays a song piece. Never starts by itself; stops when you step or close. */
+function Song({ src, title }: { src: string; title: string }) {
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const [time, setTime] = useState(0);
+  const [length, setLength] = useState(0);
+
+  useEffect(() => {
+    const el = audioRef.current;
+    // The file's length can arrive before React is listening for it.
+    if (el && Number.isFinite(el.duration)) setLength(el.duration);
+    return () => el?.pause();
+  }, []);
+
+  const toggle = () => {
+    const el = audioRef.current;
+    if (!el) return;
+    if (el.paused) el.play().catch(() => setPlaying(false));
+    else el.pause();
+  };
+
+  return (
+    <div className="av-song">
+      <audio
+        ref={audioRef}
+        src={src}
+        preload="metadata"
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
+        onLoadedMetadata={(e) => setLength(e.currentTarget.duration)}
+      />
+      <button type="button" className="art-pill" onClick={toggle} aria-label={`${playing ? 'Pause' : 'Play'} ${title}`}>
+        <HoverLink label={playing ? 'Pause' : 'Play'} />
+      </button>
+      <input
+        type="range"
+        min={0}
+        max={length || 1}
+        step={1}
+        value={Math.min(time, length || 1)}
+        aria-label="Position in the song"
+        aria-valuetext={`${clock(time)} of ${clock(length)}`}
+        style={{ '--at': `${length ? (time / length) * 100 : 0}%` } as CSSProperties}
+        onChange={(e) => {
+          const t = Number(e.target.value);
+          if (audioRef.current) audioRef.current.currentTime = t;
+          setTime(t);
+        }}
+      />
+      <span className="av-time" aria-hidden="true">
+        {clock(time)} / {clock(length)}
+      </span>
     </div>
   );
 }
@@ -358,12 +473,12 @@ function Viewer({ items, start, origin, thumbAt, onClosed }: ViewerProps) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') return close();
-      // With the video focused, the arrows are its own: they seek.
-      if (e.target instanceof HTMLVideoElement && e.key !== 'Tab') return;
+      // With the video or a song's line focused, the arrows are its own: they seek.
+      if ((e.target instanceof HTMLVideoElement || e.target instanceof HTMLInputElement) && e.key !== 'Tab') return;
       if (e.key === 'ArrowLeft') return step(-1);
       if (e.key === 'ArrowRight') return step(1);
       if (e.key !== 'Tab' || !rootRef.current) return;
-      const btns = [...rootRef.current.querySelectorAll<HTMLElement>('video, button')];
+      const btns = [...rootRef.current.querySelectorAll<HTMLElement>('video, input, button')];
       const i = btns.indexOf(document.activeElement as HTMLElement);
       const next = e.shiftKey ? (i <= 0 ? btns.length - 1 : i - 1) : i === btns.length - 1 ? 0 : i + 1;
       e.preventDefault();
@@ -426,10 +541,13 @@ function Viewer({ items, start, origin, thumbAt, onClosed }: ViewerProps) {
       </div>
 
       <div ref={barRef} className="av-bar">
-        <div className="av-caption" aria-live="polite">
-          {item.title && <p className="av-title">{item.title}</p>}
-          {meta && <p className="av-meta">{meta}</p>}
-          {item.note && <p className="av-note">{item.note}</p>}
+        <div className="av-caption">
+          <div aria-live="polite">
+            {item.title && <p className="av-title">{item.title}</p>}
+            {meta && <p className="av-meta">{meta}</p>}
+            {item.note && <p className="av-note">{item.note}</p>}
+          </div>
+          {item.audio && <Song key={item.slug} src={item.audio} title={item.title ?? 'the song'} />}
         </div>
         <div className="av-controls">
           <button type="button" className="art-pill" onClick={() => step(-1)} aria-label="Previous piece">
@@ -457,6 +575,33 @@ function Viewer({ items, start, origin, thumbAt, onClosed }: ViewerProps) {
 const GALLERY_CSS = `
   .art-gallery {
     position: relative;
+  }
+  /* The groups are the page's opening line, set as text rather than pills.
+     The one showing is full ink over a thin rule; the rest sit back. */
+  .art-groups {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem clamp(1.1rem, 2.4vw, 2rem);
+    margin: 0 0 1.5rem;
+  }
+  .art-group {
+    padding: 0.35em 0;
+    border: 0;
+    background: linear-gradient(var(--accent), var(--accent)) left calc(100% - 0.2em) / 0% 2px no-repeat;
+    color: var(--fg-dim);
+    font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1.2;
+    text-align: left;
+    transition: color 0.3s var(--ease-out), background-size 0.45s var(--ease-out);
+  }
+  .art-group:hover {
+    color: var(--fg);
+  }
+  .art-group[aria-pressed='true'] {
+    color: var(--loud);
+    background-size: 100% 2px;
   }
   /* The wall's width, for the cqw below. A wrapper, because a container
      cannot measure itself. */
@@ -654,6 +799,54 @@ const GALLERY_CSS = `
     color: var(--fg-dim);
     font-size: 0.9rem;
     line-height: 1.4;
+  }
+  .av-song {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    max-width: 24rem;
+    margin-top: 0.9rem;
+  }
+  /* Wide enough for either word, so the line doesn't shift on play. */
+  .av-song .art-pill {
+    flex: none;
+    justify-content: center;
+    min-width: 4.6rem;
+  }
+  .av-song input {
+    flex: 1;
+    min-width: 0;
+    height: 1.75rem;
+    margin: 0;
+    -webkit-appearance: none;
+    appearance: none;
+    background: linear-gradient(to right, var(--accent) var(--at), var(--line) var(--at)) center / 100% 2px no-repeat;
+    cursor: pointer;
+  }
+  .av-song input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .av-song input::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 0.8rem;
+    height: 0.8rem;
+    border: 0;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .av-song input::-moz-range-thumb {
+    width: 0.8rem;
+    height: 0.8rem;
+    border: 0;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .av-time {
+    flex: none;
+    font-size: 0.8rem;
+    color: var(--fg-dim);
+    font-variant-numeric: tabular-nums;
   }
   .av-controls {
     display: flex;
