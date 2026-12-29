@@ -8,8 +8,6 @@ import type { Artwork } from '@/data/artworks';
 
 interface Props {
   artworks: Artwork[];
-  /** Hang only the first N pieces (the home page's selection). */
-  limit?: number;
   /** Show the Shuffle control, which re-hangs the wall in a random order. */
   shuffle?: boolean;
 }
@@ -75,8 +73,8 @@ function hang(items: Artwork[]) {
  * Ported from the old portfolio's AllImageGrid; rebuilt without HeroUI,
  * Tailwind or lodash, in this site's tokens and controls.
  */
-export default function ArtGallery({ artworks, limit, shuffle = false }: Props) {
-  const [order, setOrder] = useState<Artwork[]>(() => (limit ? artworks.slice(0, limit) : artworks));
+export default function ArtGallery({ artworks, shuffle = false }: Props) {
+  const [order, setOrder] = useState<Artwork[]>(artworks);
   const [open, setOpen] = useState<number | null>(null);
   const [mounted, setMounted] = useState(false);
   const wallRef = useRef<HTMLDivElement>(null);
@@ -157,6 +155,11 @@ export default function ArtGallery({ artworks, limit, shuffle = false }: Props) 
               draggable={false}
               onContextMenu={(e) => e.preventDefault()}
             />
+            {a.video && (
+              <span className="art-play" aria-hidden="true">
+                <svg viewBox="0 0 16 16"><path d="M5 3.2v9.6L12.8 8z" /></svg>
+              </span>
+            )}
           </button>
         ))}
       </div>
@@ -208,7 +211,8 @@ function Viewer({ items, start, origin, thumbAt, onClosed }: ViewerProps) {
   const [index, setIndex] = useState(start);
   const rootRef = useRef<HTMLDivElement>(null);
   const backdropRef = useRef<HTMLDivElement>(null);
-  const imgRef = useRef<HTMLImageElement>(null);
+  // The piece on show: a still, or a video for a moving one.
+  const imgRef = useRef<HTMLElement | null>(null);
   const barRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const dir = useRef(0);
@@ -219,6 +223,13 @@ function Viewer({ items, start, origin, thumbAt, onClosed }: ViewerProps) {
   const item = items[index];
   const ratio = item.width / item.height;
   const meta = [item.year, item.medium, item.dimensions].filter(Boolean).join(' · ');
+  const frame: CSSProperties = {
+    aspectRatio: `${item.width} / ${item.height}`,
+    width: `min(100cqw, calc(100cqh * ${ratio.toFixed(5)}))`,
+    // The wall's copy is already in the cache: show it until the full-size
+    // file arrives, so the flight never carries a blank.
+    backgroundImage: `url("${item.thumb ?? item.src}")`,
+  };
   const count = (n: number) => String(n).padStart(2, '0');
 
   const step = useCallback(
@@ -347,11 +358,13 @@ function Viewer({ items, start, origin, thumbAt, onClosed }: ViewerProps) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') return close();
+      // With the video focused, the arrows are its own: they seek.
+      if (e.target instanceof HTMLVideoElement && e.key !== 'Tab') return;
       if (e.key === 'ArrowLeft') return step(-1);
       if (e.key === 'ArrowRight') return step(1);
       if (e.key !== 'Tab' || !rootRef.current) return;
-      const btns = [...rootRef.current.querySelectorAll<HTMLButtonElement>('button')];
-      const i = btns.indexOf(document.activeElement as HTMLButtonElement);
+      const btns = [...rootRef.current.querySelectorAll<HTMLElement>('video, button')];
+      const i = btns.indexOf(document.activeElement as HTMLElement);
       const next = e.shiftKey ? (i <= 0 ? btns.length - 1 : i - 1) : i === btns.length - 1 ? 0 : i + 1;
       e.preventDefault();
       btns[next]?.focus();
@@ -367,7 +380,8 @@ function Viewer({ items, start, origin, thumbAt, onClosed }: ViewerProps) {
         className="av-stage"
         onClick={(e) => e.target === e.currentTarget && close()}
         onPointerDown={(e) => {
-          if (e.pointerType !== 'mouse') swipeX.current = e.clientX;
+          // A drag on a video is on its controls, not a swipe.
+          if (e.pointerType !== 'mouse' && !(e.target instanceof HTMLVideoElement)) swipeX.current = e.clientX;
         }}
         onPointerUp={(e) => {
           if (swipeX.current === null) return;
@@ -376,30 +390,46 @@ function Viewer({ items, start, origin, thumbAt, onClosed }: ViewerProps) {
           if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1);
         }}
       >
-        <img
-          ref={imgRef}
-          key={item.slug}
-          className="av-img"
-          src={item.src}
-          alt={item.alt}
-          width={item.width}
-          height={item.height}
-          draggable={false}
-          onContextMenu={(e) => e.preventDefault()}
-          style={{
-            aspectRatio: `${item.width} / ${item.height}`,
-            width: `min(100cqw, calc(100cqh * ${ratio.toFixed(5)}))`,
-            // The wall's copy is already in the cache: show it until the
-            // full-size file arrives, so the flight never carries a blank.
-            backgroundImage: `url("${item.thumb ?? item.src}")`,
-          }}
-        />
+        {item.video ? (
+          // Starts silent, since stepping through the wall can land on it;
+          // the sound is one press away on its controls.
+          <video
+            ref={(el) => void (imgRef.current = el)}
+            key={item.slug}
+            className="av-img"
+            src={item.video}
+            poster={item.src}
+            aria-label={item.alt}
+            width={item.width}
+            height={item.height}
+            controls
+            muted
+            loop
+            playsInline
+            autoPlay={!reducedMotion()}
+            style={frame}
+          />
+        ) : (
+          <img
+            ref={(el) => void (imgRef.current = el)}
+            key={item.slug}
+            className="av-img"
+            src={item.src}
+            alt={item.alt}
+            width={item.width}
+            height={item.height}
+            draggable={false}
+            onContextMenu={(e) => e.preventDefault()}
+            style={frame}
+          />
+        )}
       </div>
 
       <div ref={barRef} className="av-bar">
         <div className="av-caption" aria-live="polite">
           {item.title && <p className="av-title">{item.title}</p>}
           {meta && <p className="av-meta">{meta}</p>}
+          {item.note && <p className="av-note">{item.note}</p>}
         </div>
         <div className="av-controls">
           <button type="button" className="art-pill" onClick={() => step(-1)} aria-label="Previous piece">
@@ -493,6 +523,26 @@ const GALLERY_CSS = `
   }
   :root[data-theme='dark'] .art-piece img {
     mix-blend-mode: normal;
+  }
+
+  /* Marks a moving piece. The pill's paper and border, round. */
+  .art-play {
+    position: absolute;
+    left: 0.6rem;
+    bottom: 0.6rem;
+    display: grid;
+    place-items: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--bg);
+    color: var(--fg);
+  }
+  .art-play svg {
+    width: 1rem;
+    height: 1rem;
+    fill: currentColor;
   }
 
   /* The one piece of control chrome, the theme toggle's pill: same type,
@@ -598,6 +648,12 @@ const GALLERY_CSS = `
     font-size: 0.9rem;
     color: var(--fg-dim);
     margin-top: 0.3rem;
+  }
+  .av-caption .av-note {
+    max-width: 52ch;
+    color: var(--fg-dim);
+    font-size: 0.9rem;
+    line-height: 1.4;
   }
   .av-controls {
     display: flex;

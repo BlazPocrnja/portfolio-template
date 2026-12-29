@@ -1,22 +1,26 @@
 @import './fonts.css';
 
 :root {
-  /* Palette 18, "Clock, paper", from the owner's Figma board. Titles take --loud,
-     everything that is read takes --fg. Neither theme has a black or a white
-     in it. Toggled by [data-theme] on <html>, see components/ThemeToggle.tsx. */
-  --bg: #e6cfca;
-  --page: #e6cfca; /* --bg, for places that rebind --bg */
-  --bg-elevated: #dac1bb;
-  --grain: #d8beb8; /* limed grain drawn on the ground, see lib/field.ts */
-  --fg: #3a1c22; /* everything that is read */
-  --loud: #2f4b62; /* titles */
-  --fg-dim: #643b41;
-  --accent: #2f4b62;
-  --line: rgba(58, 28, 34, 0.42);
+  /* One pair of inks, turned over. Dark (the default) is pale olive type
+     on brown; light is that brown on that olive, a little greyed. Lines and
+     dates are orange to red in both.
+     No orange type on near-black, it looks like Halloween. Any
+     blue, teal or plum is only the prism edge of a field, never set. Neither
+     theme has a black or a white in it. Toggled by [data-theme] on <html>,
+     see components/ThemeToggle.tsx. */
+  --bg: #cac69c;
+  --page: #cac69c; /* --bg, for places that rebind --bg */
+  --bg-elevated: #bbb684;
+  --grain: #bbb684; /* limed grain drawn on the ground, see lib/field.ts */
+  --fg: #3a2114; /* the dark ground, as ink */
+  --loud: #3a2114;
+  --fg-dim: #57391b;
+  --accent: #812606;
+  --line: rgba(176, 50, 12, 0.7);
 
   /* Ink for anything set on a field, the same in both themes. */
-  --pale: #ece2dc;
-  --soot: #22161b;
+  --pale: #dddbd6;
+  --soot: #201e15;
 
   --font-sans: 'Aileron', 'Helvetica Neue', Arial, sans-serif;
   --font-display: var(--font-sans);
@@ -47,15 +51,51 @@
 }
 
 :root[data-theme='dark'] {
-  --bg: #2f1f26;
-  --page: #2f1f26;
-  --bg-elevated: #402e36;
-  --grain: #3c2a32;
-  --fg: #e9dcd8;
-  --loud: #b9bb80;
-  --fg-dim: #c3aeac;
-  --accent: #dba79c;
-  --line: rgba(233, 220, 216, 0.3);
+  --bg: #3a2114;
+  --page: #3a2114;
+  --bg-elevated: #4e3120;
+  --grain: #42341a;
+  --fg: #c9c48f;
+  --loud: #dddbd6;
+  --fg-dim: #b0aa75;
+  --accent: #f67c57;
+  --line: rgba(232, 90, 52, 0.6);
+}
+
+/* By night large type is bone and small type olive. These are large but
+   not titles, so by day they stay in the text colour. */
+:root[data-theme='dark'] :is(.lede, .detail-desc, .art-lede) {
+  color: var(--loud);
+}
+/* By day the same roles on the olive: brown titles and reading, a redder
+   brown for names and statements, red for lines, outlines, the progress bar
+   and dates. */
+:root:not([data-theme='dark']) :is(.lede, .detail-desc, .art-lede, .entry-head h3, .about-text, .next-title),
+:root:not([data-theme='dark']) .proj-item:not(:hover, :focus-visible) {
+  color: #5a2c16;
+}
+:root:not([data-theme='dark']) .proj-item:not(:hover, :focus-visible) .proj-item-date,
+:root:not([data-theme='dark']) .entry-head .when {
+  color: var(--accent);
+}
+:root:not([data-theme='dark']) .about-text .other-accent {
+  color: #a5340b;
+}
+/* By night colour says what a thing is. Text is cool: bone for titles and
+   statements, pale olive for names, links and reading, a quieter olive for
+   the details under a name. Orange and red are the interface: lines, outlines,
+   dividers, the progress bar, and the dates that sit on the lines. */
+:root[data-theme='dark'] :is(.next-title, .proj-item:not(:hover, :focus-visible)) {
+  color: var(--fg);
+}
+:root[data-theme='dark'] .entries p {
+  color: var(--fg-dim);
+}
+:root[data-theme='dark'] .entry-head .when {
+  color: var(--accent);
+}
+:root[data-theme='dark'] .about-text .other-accent {
+  color: #c9c48f;
 }
 
 /* Anything printed on a field: pale ink, whatever the theme. */
@@ -63,8 +103,8 @@
   --fg: var(--pale);
   --loud: var(--pale);
   --fg-dim: var(--pale);
-  --accent: #dba79c;
-  --line: rgba(236, 226, 220, 0.5);
+  --accent: #f1bb60;
+  --line: rgba(221, 219, 214, 0.5);
   color: var(--pale);
 }
 
@@ -193,7 +233,6 @@ img {
 .text-link {
   position: relative;
   display: inline-block;
-  border-bottom: 1px solid currentColor;
   padding-bottom: 0.1rem;
 }
 .text-link::before {
@@ -246,57 +285,56 @@ img {
   background: var(--bg);
 }
 .field-tone-heat {
-  --f0: #241820;
-  --f1: #7a3226;
-  --f2: #6f8a9c;
-  --f3: #dba79c;
-  --f4: #f2e0da;
+  --f0: #211f16;
+  --f1: #5a2a12;
+  --f2: #c0420f;
+  --f3: #ee7c3b;
+  --f4: #f1bb60;
 }
 .field-tone-ember {
-  --f0: #241820;
-  --f1: #4a2028;
-  --f2: #7a3226;
-  --f3: #9a4a34;
-  --f4: #dba79c;
+  --f0: #211f16;
+  --f1: #56280f;
+  --f2: #a5340b;
+  --f3: #cb440d;
+  --f4: #ee7c3b;
 }
 .field-tone-coal {
-  --f0: #18222c;
-  --f1: #283b4b;
-  --f2: #38536a;
-  --f3: #476780;
-  --f4: #8fa8b6;
+  --f0: #1c1a14;
+  --f1: #3c1a12;
+  --f2: #7a240c;
+  --f3: #a5360b;
+  --f4: #ee7c3b;
 }
 .field-tone-violet {
-  --f0: #2a1a20;
-  --f1: #6b2a2c;
-  --f2: #b5553c;
-  --f3: #8fa8b6;
-  --f4: #e4e6e4;
+  --f0: #211f16;
+  --f1: #5a2a12;
+  --f2: #c0420f;
+  --f3: #ee7c3b;
+  --f4: #f1bb60;
 }
 .field-tone-dusk {
-  --f0: #22241a;
-  --f1: #5b5d30;
-  --f2: #9a4a34;
-  --f3: #b9bb80;
-  --f4: #e9e6d0;
+  --f0: #17120e;
+  --f1: #57160f;
+  --f2: #c42e12;
+  --f3: #c9838f;
+  --f4: #ebc7c4;
 }
 /* A title set straight on a field. These fields run from near-black to bright,
    too wide for any one ink, so the title is differenced against the field's
-   own bright colour (plus its darkest stop, which the difference takes back
-   off): it prints near-black on the ribbons, in their colour on
+   own bright colour: it prints near-black on the ribbons, in their colour on
    the dark, and turns over as they pass under it. The field has to be 'hide'
    with a low soft, or the letters sink where a ribbon's edge is out of focus. */
 [data-over] {
   mix-blend-mode: difference;
 }
 [data-over='heat'] {
-  color: #ffbfbc;
+  color: #f09c4e;
 }
 [data-over='violet'] {
-  color: #b9c2d6;
+  color: #f09c4e;
 }
 [data-over='dusk'] {
-  color: #dbdf9a;
+  color: #dfa9ae;
 }
 
 /* Character-hover link style: every letter gets its own stacked top/bottom

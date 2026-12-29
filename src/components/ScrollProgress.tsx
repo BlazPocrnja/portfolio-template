@@ -88,7 +88,17 @@ export default function ScrollProgress({ sections }: Props) {
         // of the page) while the About segment reads as just-started.
         pctEl.textContent = `(${Math.round(progress * 100)})`;
 
-        if (progress <= 0 || progress >= 0.95) {
+        // The two readouts sit over whatever is at mid-screen, and some of
+        // those sections are a dark field on one side and bare ground on the
+        // other. Each section says which side needs the pale ink.
+        const mid = window.innerHeight / 2;
+        const under = found.find(({ el }) => {
+          const r = el.getBoundingClientRect();
+          return r.top <= mid && r.bottom > mid;
+        })?.el;
+
+        // No section there yet means About is still rising over the hero.
+        if (progress <= 0 || progress >= 0.95 || !under) {
           wrap.classList.remove('visible');
           pctEl.classList.remove('visible');
           return;
@@ -116,16 +126,8 @@ export default function ScrollProgress({ sections }: Props) {
 
         label.textContent = segs[activeIdx]?.label ?? '';
 
-        // The two readouts sit over whatever is at mid-screen, and some of
-        // those sections are a dark field on one side and bare ground on the
-        // other. Each section says which side needs the pale ink.
-        const mid = window.innerHeight / 2;
-        const under = found.find(({ el }) => {
-          const r = el.getBoundingClientRect();
-          return r.top <= mid && r.bottom > mid;
-        })?.el;
-        pctEl.classList.toggle('is-pale', under?.dataset.inkLeft === 'pale');
-        wrap.classList.toggle('is-pale', under?.dataset.inkRight === 'pale');
+        pctEl.classList.toggle('is-pale', under.dataset.inkLeft === 'pale');
+        wrap.classList.toggle('is-pale', under.dataset.inkRight === 'pale');
       },
     });
 
@@ -224,10 +226,18 @@ export default function ScrollProgress({ sections }: Props) {
         .scroll-pct.visible {
           opacity: 1;
         }
+        /* The bar is interface, so it takes the colour of the lines. */
+        :root:not([data-theme='dark']) :is(.scroll-pct, .scroll-progress):not(.is-pale) {
+          --fg: var(--accent);
+        }
+        /* Tangerine by night, except over a field, where it has to stay pale. */
+        :root[data-theme='dark'] :is(.scroll-pct, .scroll-progress):not(.is-pale) {
+          --fg: #ecc3a0;
+        }
         .scroll-pct.is-pale,
         .scroll-progress.is-pale {
           --fg: var(--pale);
-          --line: rgba(236, 226, 220, 0.4);
+          --line: rgba(221, 219, 214, 0.4);
         }
         @media (max-width: 768px) {
           .scroll-progress,

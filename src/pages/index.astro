@@ -9,7 +9,7 @@ import Footer from '@/components/Footer.astro';
 import Field from '@/components/Field';
 import ScrollProgress from '@/components/ScrollProgress';
 import { projects } from '@/data/projects';
-import { artworks, hasPlaceholders } from '@/data/artworks';
+import { homeWall, hasPlaceholders } from '@/data/artworks';
 
 const sections = [
   { id: 'about', label: 'About' },
@@ -37,7 +37,7 @@ const sections = [
     {hasPlaceholders() && (
       <p class="art-note">Stand-in photographs until the paintings are photographed.</p>
     )}
-    <ArtGallery client:visible artworks={artworks} limit={10} />
+    <ArtGallery client:visible artworks={homeWall} />
     <a href="/art" class="art-more text-link">All the art →</a>
   </section>
 

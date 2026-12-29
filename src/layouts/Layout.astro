@@ -16,7 +16,7 @@ const {
 } = Astro.props;
 ---
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -25,21 +25,21 @@ const {
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
-    <meta name="theme-color" content="#e6cfca" />
-    <link id="favicon" rel="icon" href="/favicon-light.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#3a2114" />
+    <link id="favicon" rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="/fonts/aileron-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/aileron-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <script is:inline>
-      // Set the theme attribute before first paint so there's no flash of
+      // Dark is the default, in the markup above; a visitor who chose light
+      // gets it back here, before first paint, so there's no flash of
       // the wrong theme. Kept as a tiny inline script (not a React effect)
       // specifically so it runs synchronously ahead of any hydration.
       (function () {
         try {
-          var isDark = localStorage.getItem('ground') === 'dark';
-          document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-          if (isDark) {
-            document.getElementById('favicon').setAttribute('href', '/favicon.svg');
-            document.querySelector('meta[name="theme-color"]').setAttribute('content', '#2f1f26');
+          if (localStorage.getItem('ground') === 'light') {
+            document.documentElement.setAttribute('data-theme', 'light');
+            document.getElementById('favicon').setAttribute('href', '/favicon-light.svg');
+            document.querySelector('meta[name="theme-color"]').setAttribute('content', '#cac69c');
           }
         } catch (e) {}
       })();

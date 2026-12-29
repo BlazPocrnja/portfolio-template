@@ -4,7 +4,7 @@ import Field from './Field';
 ---
 <section class="about" id="about" data-ink-right="pale">
   <div class="about-copy">
-    <Field client:visible mode="cerused" />
+    <Field client:visible={{ rootMargin: '600px' }} mode="cerused" />
     <ScrollReveal client:visible as="h2" className="about-text display">
       For six years I helped build the software EllisDon’s construction teams used to
       catch mistakes. I also <span class="other-accent">paint</span>.
@@ -24,14 +24,17 @@ import Field from './Field';
   </div>
 
   <div class="about-panel" aria-hidden="true">
-    <Field client:visible mode="hide" tone="dusk" scale={0.95} seed={6} speed={0.8} fringe={0.3} />
+    <Field client:visible={{ rootMargin: '600px' }} mode="hide" tone="dusk" scale={0.95} seed={6} speed={0.8} fringe={0.3} />
     <div class="about-hand is-left"></div>
     <div class="about-hand is-right"></div>
   </div>
 </section>
 
 <style>
+  /* Rises over the pinned end of the hero, see .hero-scroll-wrap. */
   .about {
+    position: relative;
+    background: var(--bg);
     display: grid;
     grid-template-columns: 1fr 1fr;
     min-height: 100vh;

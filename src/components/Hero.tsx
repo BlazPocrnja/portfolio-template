@@ -86,6 +86,10 @@ const FLOOR_TILT = (FLOOR_TILT_DEG * Math.PI) / 180;
  * like the fade had been retimed, because it had. */
 const KILL_START = 78;
 const KILL_RANGE = 234;
+/* The camera stops with the brain at z 300, short of where that fade ends, so
+   it used to hang over the last frames at 5%: a screenful of coarse dots. It
+   and the lamp behind it are out by here instead, while it is coming apart. */
+const BRAIN_GONE_Z = 225;
 
 /** Deterministic PRNG so the SSR and client renders agree on the starfield. */
 function mulberry32(seed: number) {
@@ -169,6 +173,7 @@ interface SceneLayer {
   asciiLight?: string; // alternate `ascii` source swapped in under the light theme
   ink?: number; // per-layer screen ink strength (see HeroAsciiArt's `ink`)
   dolly?: number; // share of the camera's travel this layer receives, 1 = full. Below 1 holds it back in the distance
+  goneZ?: number; // depth at which the kill fade is complete, when sooner than FLYBY_END_Z
   fade?: number; // % of the layer's width dissolved at each side, so its cut edges never resolve
   render?: 'ascii' | 'lines' | 'dots' | 'cross' | 'dither'; // which renderer draws `ascii` — symbol mosaic (default), engraving line screen, halftone dot screen, stitched glyph screen, or the art as-authored with a hover glitch
   fray?: number; // 'dither' layers: ink density (0..1) below which the plate comes apart into marks
@@ -218,7 +223,7 @@ const BASE_LAYERS: SceneLayer[] = [
      it always was, and the extra width is room for the tail to run out in.
      A falloff that has to finish inside a tight box is a falloff with an
      edge. */
-  { id: 'halo', z: -905, w: 64, ar: 1, y: -10, op: 0.9, kind: 'halo' },
+  { id: 'halo', z: -905, w: 64, ar: 1, y: -10, op: 0.9, kind: 'halo', goneZ: BRAIN_GONE_Z },
   /* The hand-dithered engraving, at the geometry it was authored for — `ar`
      is the file's own 460x689 and MUST track it or the stipple shears, which
      on a 1-bit dot pattern shows up instantly as moire. Drawn as itself
@@ -233,7 +238,7 @@ const BASE_LAYERS: SceneLayer[] = [
      subtle here is the DEPTH, not a smaller number. It sits at the back of
      the box, so frayGain hands it about a third of the hands' intensity at
      rest, and winds up past theirs as the dolly brings it to the camera. */
-  { id: 'brain', z: -890, w: 26, ar: 460 / 689, y: -11, ascii: '/hero/brain.png', render: 'dither', fray: 0.12, idle: 'float' },
+  { id: 'brain', z: -890, w: 26, ar: 460 / 689, y: -11, ascii: '/hero/brain.png', render: 'dither', fray: 0.12, idle: 'float', goneZ: BRAIN_GONE_Z },
   /* far mountains: the twin-peak/valley motif from beside the candles, used
      whole as one formation directly behind the brain. Width matches the
      frieze (w:96, x:0) so both share the same left/right edges — reads as
@@ -607,7 +612,7 @@ function flybyFrame(zNow: number, restZ: number, frames: number, peak: number) {
   return Math.max(0, Math.min(frames - 1, Math.round(t)));
 }
 
-/* AIR. The burnt haze behind the creatures by day is distance, so it thins as
+/* AIR. The burnt haze behind the creatures is distance, so it thins as
  * they come: all of it where they rest, HAZE_NEAR of it by the flyby's peak,
  * nothing once they have gone by. */
 const HAZE_NEAR = 0.15;
@@ -775,7 +780,7 @@ function sweepScrollEnd(sceneW: number, sceneH: number, stageW: number, stageH: 
     const zNow = Math.min(l.z + Math.pow(pl, 1.55) * TRAVEL * (l.dolly ?? 1), PERSP - EYE_MARGIN);
     const k = PERSP / (PERSP - zNow);
     let op = l.op ?? 1;
-    if (zNow > KILL_START) op *= Math.max(0, 1 - (zNow - KILL_START) / KILL_RANGE);
+    if (zNow > KILL_START) op *= Math.max(0, 1 - (zNow - KILL_START) / ((l.goneZ ?? FLYBY_END_Z) - KILL_START));
     const flameX = sceneW / 2 + (SWEEP_END - 0.5) * layoutW * k;
     const bandBottom = sceneH / 2 + dy * k + (layoutH * k) / 2;
     if (flameX > sceneW - railW || bandBottom <= 0 || op <= 0.05) break;
@@ -808,7 +813,6 @@ export default function Hero() {
   const taglineRef = useRef<HTMLDivElement>(null);
   const scrollWrapRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
-  const washRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<HTMLDivElement>(null);
   const layerRefs = useRef<Array<HTMLDivElement | null>>([]);
   const floorCanvasRef = useRef<HTMLCanvasElement>(null);
@@ -904,7 +908,9 @@ export default function Hero() {
           // preloader just falls back to always showing on reload in that case.
         }
       },
-      { threshold: 0 }
+      // The next section overlaps the wrap's last screen, so the line that
+      // decides is just under the window: past it, About has all but landed.
+      { threshold: 0, rootMargin: '-105% 0px 10% 0px' }
     );
     io.observe(wrap);
     return () => io.disconnect();
@@ -1008,9 +1014,7 @@ export default function Hero() {
     if (!wrap || !content) return;
 
     const layers = layerRefs.current.filter((el): el is HTMLDivElement => el !== null);
-    const wash = washRef.current;
     let contentVis = false;
-    let washVis = false;
 
     /* ---- camera aim ----------------------------------------------------
      * The dolly only changes each layer's z. CSS perspective then scales a
@@ -1085,7 +1089,7 @@ export default function Hero() {
         // camera, or to reach the kill fade below.
         const zNow = Math.min(l.z + dz * (l.dolly ?? 1), PERSP - EYE_MARGIN);
         let op = l.op ?? 1;
-        if (zNow > KILL_START) op *= Math.max(0, 1 - (zNow - KILL_START) / KILL_RANGE);
+        if (zNow > KILL_START) op *= Math.max(0, 1 - (zNow - KILL_START) / ((l.goneZ ?? FLYBY_END_Z) - KILL_START));
 
         /* A layer the kill fade has finished with is invisible, but opacity 0
            does not retire it: it keeps its compositor layer, and it keeps
@@ -1170,23 +1174,6 @@ export default function Hero() {
         content.style.opacity = (1 - fadeP).toFixed(3);
         content.style.filter = fadeP > 0 ? `blur(${(fadeP * 6).toFixed(1)}px)` : 'none';
       }
-
-      // Finale: the light swallows the screen over the last stretch, so the
-      // sticky release hands the next section a bright frame to rise over.
-      if (wash) {
-        const wp = Math.min(1, Math.max(0, (p - 0.84) / 0.14));
-        // Nothing at all until the last sixth of the scroll, so it spends
-        // most of its life hidden rather than merely transparent.
-        const washGone = wp <= 0;
-        if (washVis !== washGone) {
-          washVis = washGone;
-          wash.style.visibility = washGone ? 'hidden' : '';
-        }
-        if (!washGone) {
-          const eased = wp * wp * (3 - 2 * wp);
-          wash.style.opacity = eased.toFixed(3);
-        }
-      }
     };
 
     // Dev-only tuning hook: /?heroP=0.5 freezes the dolly at that progress.
@@ -1202,7 +1189,8 @@ export default function Hero() {
     const trigger = ScrollTrigger.create({
       trigger: wrap,
       start: 'top top',
-      end: 'bottom bottom',
+      // Three screens of travel; the rest of the wrap is the hold below.
+      end: '+=300%',
       scrub: true,
       onUpdate: (self) => update(self.progress),
     });
@@ -1302,7 +1290,7 @@ export default function Hero() {
     <div ref={scrollWrapRef} className={`hero-scroll-wrap${tallHero ? '' : ' is-compact'}`}>
       <section className="hero">
         <div className="hero-canvas" aria-hidden="true">
-          <Field mode="hide" tone="sky" scale={1.45} seed={HERO_SEED} fringe={0.5} />
+          <Field mode="hide" tone="sky" scale={1.45} seed={HERO_SEED} />
           <div className="hero-ground" />
           <div ref={sceneRef} className="hero-scene">
             {/* --stageW/--stageH are min() expressions, which getComputedStyle
@@ -1409,11 +1397,14 @@ export default function Hero() {
                         className={`hl-art${l.idle ? ` idle-${l.idle}` : ''}${l.fade ? ' hl-fade' : ''}`}
                         style={l.fade ? ({ '--hl-fade': `${l.fade}%` } as CSSProperties) : undefined}
                       >
-                        {/* By day a haze of the floor's dark tile sits behind each creature, cut
+                        {/* A haze of the sky's burnt orange sits behind each creature, cut
                             from its lit areas, so the brain stays the one pale
                             thing in the scene. The flame is left out of it:
                             that has its own shading. */}
                         {l.frames && l.asciiLight && <div className="hl-back" data-behind={l.id} style={sheetMask(l, l.ascii, l.tint)} />}
+                        {/* By night the ink is the lit areas, so the haze has to
+                            fill the shadows as well to be seen at all. */}
+                        {l.frames && l.asciiLight && <div className="hl-back hl-back-night" data-behind={l.id} style={sheetMask(l, l.asciiLight, l.tint)} />}
                         {l.frames && l.tint && <div className="hl-tint" data-behind={l.id} style={sheetMask(l, l.tint)} />}
                         <HeroAsciiArt src={l.ascii} srcLight={l.asciiLight} seed={i + 1} variant={l.render ?? 'ascii'} ink={l.ink} tone={l.tone} toneLight={l.toneLight} churn={churnForDepth(l.z)} glitch={l.glitch} fray={l.fray} onSweep={l.sweep ? onSweep : undefined} sweepBand={l.sweep ? SWEEP_BAND : undefined} frames={l.frames} frameCols={l.frameCols} onFrames={onFramesFor.get(l.id)} />
                       </div>
@@ -1440,7 +1431,6 @@ export default function Hero() {
 
         </div>
 
-        <div ref={washRef} className="hero-wash" aria-hidden="true" />
 
         <div ref={contentRef} className="hero-content">
           <div className="hero-foot" />
@@ -1481,10 +1471,16 @@ export default function Hero() {
       <style dangerouslySetInnerHTML={{ __html: `
         .hero-scroll-wrap {
           position: relative;
-          height: 400vh;
+          /* The camera travels for 300vh. The hero stays pinned 55vh longer and
+             the next section is pulled up a full screen over it, so About
+             starts to rise while the brain fills the frame and has covered the
+             ground by the time the scene is empty. */
+          height: 455vh;
+          margin-bottom: -100vh;
         }
         .hero-scroll-wrap.is-compact {
           height: 100vh;
+          margin-bottom: 0;
         }
         .hero {
           position: sticky;
@@ -1509,30 +1505,30 @@ export default function Hero() {
            from (see handOffsets). */
         .hero {
           --rail-w: 0px;
-          --fg: #1c1316;
-          --bg: #c08e7e;
-          --accent: #f3ddd0;
-          --floor-ink: #3f5c74; /* also the haze behind the creatures */
+          --fg: #1a140d;
+          --bg: #c0420f;
+          --accent: #f6cd7c;
+          --floor-ink: #33241a;
         }
         :root[data-theme='dark'] .hero {
-          --fg: #efe4df;
-          --bg: #241820;
-          --accent: #8c3e2c;
-          --floor-ink: #4c657a;
+          --fg: #e6d9c6;
+          --bg: #2c190f;
+          --accent: #d8641f;
+          --floor-ink: #643620;
         }
         .field-tone-sky {
-          --f0: #6d7040;
-          --f1: #8e3a2c;
-          --f2: #7f98a6;
-          --f3: #d9a89a;
-          --f4: #f0ddd2;
+          --f0: #2a2119;
+          --f1: #6a2c12;
+          --f2: #c0420f;
+          --f3: #e87a40;
+          --f4: #eeb07c;
         }
         :root[data-theme='dark'] .field-tone-sky {
-          --f0: #1d1217;
-          --f1: #33495b;
-          --f2: #74342a;
-          --f3: #85864f;
-          --f4: #b79a83;
+          --f0: #1e120b;
+          --f1: #4a200f;
+          --f2: #a8380c;
+          --f3: #d8641f;
+          --f4: #e59a5c;
         }
         .hero-scene {
           position: absolute;
@@ -1628,14 +1624,20 @@ export default function Hero() {
           mask-position: 0 0;
         }
         .hl-back {
-          background: var(--floor-ink);
-          opacity: calc(0.45 * var(--haze, 1)); /* --haze: see AIR */
+          background: var(--bg);
+          opacity: calc(0.72 * var(--haze, 1)); /* --haze: see AIR */
         }
         .hl-tint {
           background: var(--fg);
           opacity: 0.16;
         }
-        :root[data-theme='dark'] .hl-back,
+        .hl-back-night {
+          display: none;
+        }
+        :root[data-theme='dark'] .hl-back {
+          display: block;
+          background: #b03c0d;
+        }
         :root[data-theme='dark'] .hl-tint {
           display: none;
         }
@@ -1736,65 +1738,20 @@ export default function Hero() {
           background: radial-gradient(ellipse 62% 58% at 50% 40%, color-mix(in srgb, var(--accent) 34%, transparent), transparent 72%);
           animation: hl-flicker 5.2s ease-in-out infinite;
         }
+        /* The lamp is a pale sun, for the brain to stand against. By day only: the
+           brain is pale at night and would vanish into it. */
         .hl-halo {
-          /* Two stacked washes, and neither of them a linear ramp.
-             The disc came from the falloff being straight: alpha dropping
-             at a constant rate arrives at zero all at once, all the way
-             round, and the eye finds that terminus as an edge — Mach
-             banding sharpens it further, so a 3% rim still reads as the
-             rim of something. Light does not do that. It drops fast near
-             the source and then trails for a long way, so these stops
-             follow a gaussian: half the peak by a third of the radius,
-             under a tenth by two thirds, and a tail that is still
-             technically alive at the boundary. There is no radius at which
-             it ends, which is the whole point.
-             Fourteen stops rather than a handful. Between any two stops the
-             browser interpolates STRAIGHT, so a sparse ladder is a chain of
-             linear ramps meeting at angles, and every one of those corners
-             draws its own faint ring. Sampling the curve finely enough that
-             the kinks fall below a perceptible step is what keeps it read-
-             ing as light instead of as contours.
-             Peak stays at the 42% it always was: the brief here was softer
-             edges, not a brighter lamp.
-             The second wash is broad, faint and deliberately off-centre.
-             Perfect radial symmetry is the other half of what reads as a
-             stamped disc; pooling the light a little to one side is what a
-             glow in a real box does. */
-          background:
-            radial-gradient(ellipse 48% 50% at 50% 47%,
-              color-mix(in srgb, var(--accent) 42.0%, transparent) 0%,
-              color-mix(in srgb, var(--accent) 40.7%, transparent) 8%,
-              color-mix(in srgb, var(--accent) 37.1%, transparent) 15%,
-              color-mix(in srgb, var(--accent) 31.7%, transparent) 23%,
-              color-mix(in srgb, var(--accent) 25.5%, transparent) 31%,
-              color-mix(in srgb, var(--accent) 19.2%, transparent) 38%,
-              color-mix(in srgb, var(--accent) 13.6%, transparent) 46%,
-              color-mix(in srgb, var(--accent) 9.1%, transparent) 54%,
-              color-mix(in srgb, var(--accent) 5.7%, transparent) 62%,
-              color-mix(in srgb, var(--accent) 3.3%, transparent) 69%,
-              color-mix(in srgb, var(--accent) 1.8%, transparent) 77%,
-              color-mix(in srgb, var(--accent) 1.0%, transparent) 85%,
-              color-mix(in srgb, var(--accent) 0.5%, transparent) 92%,
-              transparent 100%),
-            radial-gradient(ellipse 66% 46% at 43% 60%,
-              color-mix(in srgb, var(--accent) 5.0%, transparent) 0%,
-              color-mix(in srgb, var(--accent) 3.2%, transparent) 30%,
-              color-mix(in srgb, var(--accent) 1.5%, transparent) 55%,
-              color-mix(in srgb, var(--accent) 0.6%, transparent) 75%,
-              color-mix(in srgb, var(--accent) 0.2%, transparent) 90%,
-              transparent 100%);
-          animation: hl-flicker 4.1s ease-in-out -1.7s infinite;
-        }
-        /* By day the lamp is a pale sun, for the brain to stand against. */
-        :root:not([data-theme='dark']) .hl-halo {
           background: radial-gradient(ellipse 50% 50% at 50% 48%,
-            rgba(248, 236, 229, 0.96) 0%,
-            rgba(247, 233, 225, 0.92) 30%,
-            rgba(244, 226, 216, 0.72) 45%,
-            rgba(241, 218, 207, 0.4) 62%,
-            rgba(238, 210, 198, 0.14) 80%,
+            rgba(243, 234, 219, 0.96) 0%,
+            rgba(242, 230, 212, 0.92) 30%,
+            rgba(240, 217, 190, 0.72) 45%,
+            rgba(239, 202, 164, 0.4) 62%,
+            rgba(238, 188, 142, 0.14) 80%,
             transparent 100%);
           animation: none;
+        }
+        :root[data-theme='dark'] .hl-halo {
+          display: none;
         }
         /* The ground. A canvas across the frame, drawn per pixel by
            lib/floor.ts — see that file for why it is not a tilted div any
@@ -1809,10 +1766,10 @@ export default function Hero() {
         .hero-ground {
           position: absolute;
           inset: 60% 0 0;
-          background: linear-gradient(transparent, #22303d 24%);
+          background: linear-gradient(transparent, #2b1d12 24%);
         }
         :root[data-theme='dark'] .hero-ground {
-          background: linear-gradient(transparent, #241820 24%);
+          background: linear-gradient(transparent, #2c190f 24%);
         }
         .hl-floor {
           position: absolute;
@@ -1820,7 +1777,7 @@ export default function Hero() {
           display: block;
           width: 100%;
           height: 100%;
-          color: #dfc8c2;
+          color: #d98a4e;
         }
         :root[data-theme='dark'] .hl-floor {
           color: var(--bg);
@@ -1877,17 +1834,6 @@ export default function Hero() {
           to { transform: translate(-0.5%, -1.4%) rotate(-0.25deg); }
         }
         .idle-hands { animation: hl-idle-hands 5s ease-in-out infinite alternate; }
-        /* Finale: the light at the back fills the screen, then cools to the
-           page's own ground, so the next section rises out of it. */
-        .hero-wash {
-          position: absolute;
-          inset: 0;
-          z-index: 2;
-          pointer-events: none;
-          opacity: 0;
-          background: var(--page);
-          will-change: opacity;
-        }
         .hero-content {
           position: absolute;
           inset: 0;
@@ -1908,19 +1854,21 @@ export default function Hero() {
           color: var(--pale);
         }
         /* The floor darkens toward the camera, so the figures stand on bright
-           tiles and the name and nav sit on dark ones. */
+           tiles and the name and nav sit on dark ones. The top is shaded for
+           the intro line, as in the footer: pale words on the dark. */
         .hero-foot {
           position: absolute;
-          inset: 64% 0 0;
-          background: linear-gradient(transparent, rgba(34, 48, 61, 0.86) 46%, #1c2833);
+          inset: 0;
+          background:
+            linear-gradient(rgba(33, 31, 22, 0.86) 3rem, transparent 13rem),
+            linear-gradient(transparent 64%, rgba(33, 31, 22, 0.86) 81%, #211f16);
           pointer-events: none;
         }
-        /* In the dark theme the trouble is at the other end: the intro line is
-           pale and the sky behind it can run bright orange. */
+        /* The same two shades by night, in the brown of the page. */
         :root[data-theme='dark'] .hero-foot {
-          inset: 0 0 auto;
-          height: 15rem;
-          background: linear-gradient(rgba(36, 24, 32, 0.86) 34%, transparent);
+          background:
+            linear-gradient(rgba(38, 22, 13, 0.86) 3rem, transparent 13rem),
+            linear-gradient(transparent 64%, rgba(38, 22, 13, 0.86) 81%, #26160d);
         }
         .hero-tagline {
           position: absolute;
@@ -1931,7 +1879,10 @@ export default function Hero() {
           letter-spacing: -0.045em;
           line-height: 1.02;
           max-width: 25ch;
-          color: var(--fg);
+          color: var(--pale);
+        }
+        .hero-tagline .other-accent {
+          color: #d3cc98;
         }
         .hero-bottom {
           position: absolute;
@@ -1957,14 +1908,20 @@ export default function Hero() {
           gap: 0.75rem;
         }
         .hero-bar-left {
+          color: #d3cc98;
           justify-self: start;
         }
         .hero-bar-center {
+          color: #d3cc98;
           justify-self: center;
           display: flex;
           gap: 0.5em;
         }
+        .hero-bar-center .sep {
+          color: #f58a66;
+        }
         .hero-bar-right {
+          color: #d3cc98;
           justify-self: end;
           display: flex;
           gap: 1.5em;

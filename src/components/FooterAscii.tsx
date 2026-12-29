@@ -57,8 +57,8 @@ export default function FooterAscii() {
           position: absolute;
           height: min(96vh, 64vw);
           aspect-ratio: 3 / 4;
-          color: #b9bb80;
-          --ascii-hit-bg: #b9bb80;
+          color: #f1bb60;
+          --ascii-hit-bg: #f1bb60;
           --ascii-hit-fg: var(--soot);
           pointer-events: auto;
         }

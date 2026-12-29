@@ -128,8 +128,11 @@ export default function ProjectsList({ projects }: Props) {
           line-height: 1;
           letter-spacing: -0.02em;
           font-weight: 700;
-          color: var(--fg);
-          transition: color 0.25s;
+        }
+        /* By night the titles are bone and the small dates red, as by day, until the
+           field comes up behind them. */
+        :root[data-theme='dark'] .proj-item:not(:hover, :focus-visible) .proj-item-date {
+          color: var(--accent);
         }
         /* The field wipes up behind the row the pointer is on. */
         .proj-wipe {
@@ -140,8 +143,8 @@ export default function ProjectsList({ projects }: Props) {
           transform-origin: bottom;
           transition: transform 0.45s var(--ease-out);
         }
-        .proj-item:is(:hover, :focus-visible),
-        .proj-item:is(:hover, :focus-visible) .proj-item-date {
+        .proj-item:hover,
+        .proj-item:focus-visible {
           color: var(--pale);
         }
         .proj-item:hover .proj-wipe,

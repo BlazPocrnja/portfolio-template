@@ -95,15 +95,15 @@ export default function Preloader() {
           align-items: center;
           justify-content: center;
           background: var(--under);
-          /* Each theme in its own colours. By day: the page's ground with the name
-             in the title colour, lifting off a sheet of that colour. */
+          /* Each theme in its own colours. By day: the page's olive board with
+             the name in brown, lifting off a sheet of the same brown. */
           --sheet: var(--bg);
           --under: var(--loud);
         }
-        /* By night: the name on a sheet of the title colour. */
+        /* By night: the pale name on a sheet of burnt orange, lifting off the soot. */
         :root[data-theme='dark'] .preloader {
-          --loud: #7a3226;
-          --sheet: #b9bb80;
+          --loud: var(--pale);
+          --sheet: #b83d0d;
           --under: var(--bg);
         }
         .preloader-name {

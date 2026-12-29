@@ -4,20 +4,20 @@ import HoverLink from './HoverLink';
 type Theme = 'dark' | 'light';
 
 function readTheme(): Theme {
-  if (typeof document === 'undefined') return 'light';
-  return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  if (typeof document === 'undefined') return 'dark';
+  return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
 }
 
 /**
- * Toggles [data-theme] on <html> between 'light' (the default) and
- * 'dark', persisting the choice to localStorage. The actual
+ * Toggles [data-theme] on <html> between 'dark' (the default) and
+ * 'light', persisting the choice to localStorage. The actual
  * color values live entirely in the CSS custom properties in global.css
  * (:root vs :root[data-theme="dark"]) — this component just flips the
  * attribute. See the inline anti-flash script in Layout.astro, which sets
  * the attribute before first paint so there's no flash of the wrong theme.
  */
 export default function ThemeToggle() {
-  const [theme, setTheme] = useState<Theme>('light');
+  const [theme, setTheme] = useState<Theme>('dark');
 
   useEffect(() => {
     setTheme(readTheme());
@@ -27,7 +27,7 @@ export default function ThemeToggle() {
     const next: Theme = theme === 'dark' ? 'light' : 'dark';
     setTheme(next);
     document.documentElement.setAttribute('data-theme', next);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'light' ? '#e6cfca' : '#2f1f26');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'light' ? '#cac69c' : '#3a2114');
     document.getElementById('favicon')?.setAttribute('href', next === 'light' ? '/favicon-light.svg' : '/favicon.svg');
     try {
       localStorage.setItem('ground', next);
