@@ -6,16 +6,15 @@ import PageBand from '@/components/PageBand.astro';
 import Footer from '@/components/Footer.astro';
 import { artworks, hasPlaceholders } from '@/data/artworks';
 ---
-<Layout title="Art — Blaz Pocrnja" description="Paintings, prints, and drawings by Blaz Pocrnja.">
+<Layout title="Art — Blaz Pocrnja" description="Paintings, drawings, prints, sculpture, video, and sound by Blaz Pocrnja.">
   <PageBand title="Art" tone="violet" seed={14} scale={1} />
 
   <section class="section-pad art-body grained">
     <Field client:load mode="cerused" />
-    <p class="art-lede">Paintings, prints, and drawings.</p>
     {hasPlaceholders() && (
       <p class="art-note">The wall is hung with stand-in photographs until the paintings are photographed.</p>
     )}
-    <ArtGallery client:load artworks={artworks} shuffle />
+    <ArtGallery client:load artworks={artworks} filter shuffle />
   </section>
 
   <Footer />
@@ -25,12 +24,6 @@ import { artworks, hasPlaceholders } from '@/data/artworks';
   .art-body {
     padding-top: clamp(1.5rem, 3vw, 2.5rem);
     padding-bottom: clamp(4rem, 10vw, 7rem);
-  }
-  .art-lede {
-    font-size: clamp(1.25rem, 2.2vw, 1.75rem);
-    font-weight: 700;
-    letter-spacing: -0.04em;
-    margin: 0 0 1.5rem;
   }
   .art-note {
     max-width: 46ch;
