@@ -1,5 +1,5 @@
 /* Art CV. Everything not set here comes from ../sidebar/style.css. */
-/* The pink and black of the site's About panel. */
+/* The lilac and soot of the site's About panel. */
 :root { --field: url(../img/about.jpg); }
 
 .main { grid-template-rows: 314pt 192pt 1fr 59.23pt; }

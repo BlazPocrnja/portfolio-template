@@ -184,7 +184,7 @@ export default function ScrollProgress({ sections }: Props) {
         .sp-seg {
           flex: 1;
           position: relative;
-          background: var(--line);
+          background: var(--track);
           cursor: pointer;
           pointer-events: auto;
           transform-origin: center;
@@ -237,7 +237,7 @@ export default function ScrollProgress({ sections }: Props) {
         .scroll-pct.is-pale,
         .scroll-progress.is-pale {
           --fg: var(--pale);
-          --line: rgba(221, 219, 214, 0.4);
+          --track: rgba(221, 219, 214, 0.4);
         }
         @media (max-width: 768px) {
           .scroll-progress,

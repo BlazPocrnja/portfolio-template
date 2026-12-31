@@ -820,7 +820,7 @@ const GALLERY_CSS = `
     margin: 0;
     -webkit-appearance: none;
     appearance: none;
-    background: linear-gradient(to right, var(--accent) var(--at), var(--line) var(--at)) center / 100% 2px no-repeat;
+    background: linear-gradient(to right, var(--accent) var(--at), var(--track) var(--at)) center / 100% 2px no-repeat;
     cursor: pointer;
   }
   .av-song input:focus-visible {

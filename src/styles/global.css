@@ -1,26 +1,31 @@
 @import './fonts.css';
 
 :root {
-  /* One pair of inks, turned over. Dark (the default) is pale olive type
-     on brown; light is that brown on that olive, a little greyed. Lines and
-     dates are orange to red in both.
+  /* Dark (the default) is pale olive type on brown. Light is grown from the
+     owner's Contact screen on palette 15, "Cave, daylight": soot type on a
+     cool lilac grey, fields in soot, olive and lilac, and the paintings and
+     the top titles left as the only strong colour.
+     Lines and dates are orange to red in both.
      No orange type on near-black, it looks like Halloween. Any
      blue, teal or plum is only the prism edge of a field, never set. Neither
      theme has a black or a white in it. Toggled by [data-theme] on <html>,
      see components/ThemeToggle.tsx. */
-  --bg: #cac69c;
-  --page: #cac69c; /* --bg, for places that rebind --bg */
-  --bg-elevated: #bbb684;
-  --grain: #bbb684; /* limed grain drawn on the ground, see lib/field.ts */
-  --fg: #3a2114; /* the dark ground, as ink */
-  --loud: #3a2114;
-  --fg-dim: #57391b;
-  --accent: #812606;
-  --line: rgba(176, 50, 12, 0.7);
+  --bg: #dad9dc;
+  --page: #dad9dc; /* --bg, for places that rebind --bg */
+  --bg-elevated: #cac8cd;
+  --grain: #c8c6cb; /* limed grain drawn on the ground, see lib/field.ts */
+  --fg: #35342b;
+  --loud: #c23f0c; /* titles only: too light for small type */
+  --fg-dim: #565344;
+  --accent: #8f3512;
+  --page-accent: var(--accent); /* each theme's own, for places that rebind --accent */
+  --line: #8f3512; /* solid, the same rust as the dates: thinned, it went peach */
+  --track: rgba(143, 53, 18, 0.3); /* the unfilled part of a progress bar */
 
-  /* Ink for anything set on a field, the same in both themes. */
-  --pale: #dddbd6;
-  --soot: #201e15;
+  /* Ink for anything set on a field, and the dark a field is shaded with.
+     Each theme has its own pair, a hair apart. */
+  --pale: #e6e3e2;
+  --soot: #1d1c18;
 
   --font-sans: 'Aileron', 'Helvetica Neue', Arial, sans-serif;
   --font-display: var(--font-sans);
@@ -51,6 +56,8 @@
 }
 
 :root[data-theme='dark'] {
+  --pale: #dddbd6;
+  --soot: #201e15;
   --bg: #3a2114;
   --page: #3a2114;
   --bg-elevated: #4e3120;
@@ -60,6 +67,7 @@
   --fg-dim: #b0aa75;
   --accent: #f67c57;
   --line: rgba(232, 90, 52, 0.6);
+  --track: var(--line);
 }
 
 /* By night large type is bone and small type olive. These are large but
@@ -67,19 +75,20 @@
 :root[data-theme='dark'] :is(.lede, .detail-desc, .art-lede) {
   color: var(--loud);
 }
-/* By day the same roles on the olive: brown titles and reading, a redder
-   brown for names and statements, red for lines, outlines, the progress bar
-   and dates. */
+/* By day the top titles are the painting's burnt orange and everything else
+   that is read is soot; rust is for lines, outlines, the progress bar and
+   dates. */
 :root:not([data-theme='dark']) :is(.lede, .detail-desc, .art-lede, .entry-head h3, .about-text, .next-title),
 :root:not([data-theme='dark']) .proj-item:not(:hover, :focus-visible) {
-  color: #5a2c16;
+  color: var(--fg);
 }
 :root:not([data-theme='dark']) .proj-item:not(:hover, :focus-visible) .proj-item-date,
+:root:not([data-theme='dark']) .art-group[aria-pressed='true'],
 :root:not([data-theme='dark']) .entry-head .when {
   color: var(--accent);
 }
 :root:not([data-theme='dark']) .about-text .other-accent {
-  color: #a5340b;
+  color: var(--loud);
 }
 /* By night colour says what a thing is. Text is cool: bone for titles and
    statements, pale olive for names, links and reading, a quieter olive for
@@ -105,6 +114,7 @@
   --fg-dim: var(--pale);
   --accent: #f1bb60;
   --line: rgba(221, 219, 214, 0.5);
+  --track: var(--line);
   color: var(--pale);
 }
 
@@ -319,6 +329,52 @@ img {
   --f3: #c9838f;
   --f4: #ebc7c4;
 }
+/* By day the fields go quiet, soot to olive, and their colour is only the
+   prism at a ribbon's edge. Work ends in the page's own lilac and Art is
+   mostly that. About, Info and the footer have the titles' burnt orange as
+   their middle stop, so it shows only along the edges. */
+:root:not([data-theme='dark']) .field-tone-heat {
+  --f0: #1d1c18;
+  --f1: #38372b;
+  --f2: #55523f;
+  --f3: #7d7859;
+  --f4: #d3cfd6;
+}
+:root:not([data-theme='dark']) .field-tone-ember {
+  --f0: #1d1c18;
+  --f1: #3a3a2e;
+  --f2: #504e3c;
+  --f3: #6a6549;
+  --f4: #928a66;
+}
+:root:not([data-theme='dark']) .field-tone-coal {
+  --f0: #1d1c18;
+  --f1: #3a3a2e;
+  --f2: #504e3c;
+  --f3: #605d48;
+  --f4: #8d8876;
+}
+:root:not([data-theme='dark']) .field-tone-violet {
+  --f0: #1d1c18;
+  --f1: #3f3e33;
+  --f2: #77736a;
+  --f3: #b7b2b6;
+  --f4: #dcdade;
+}
+:root:not([data-theme='dark']) .field-tone-dusk {
+  --f0: #1d1c18;
+  --f1: #3d3730;
+  --f2: #a8431a;
+  --f3: #aaa1b4;
+  --f4: #d8d3dc;
+}
+:root:not([data-theme='dark']) .footer .field-tone-heat {
+  --f0: #1d1c18;
+  --f1: #3a3020;
+  --f2: #a8431a;
+  --f3: #a39a7a;
+  --f4: #d8d2d3;
+}
 /* A title set straight on a field. These fields run from near-black to bright,
    too wide for any one ink, so the title is differenced against the field's
    own bright colour: it prints near-black on the ribbons, in their colour on
@@ -335,6 +391,15 @@ img {
 }
 [data-over='dusk'] {
   color: #dfa9ae;
+}
+:root:not([data-theme='dark']) [data-over='heat'] {
+  color: #9a9471;
+}
+:root:not([data-theme='dark']) [data-over='violet'] {
+  color: #d4cece;
+}
+:root:not([data-theme='dark']) [data-over='dusk'] {
+  color: #c7bdcc;
 }
 
 /* Character-hover link style: every letter gets its own stacked top/bottom

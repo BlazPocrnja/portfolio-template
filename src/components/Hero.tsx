@@ -1498,30 +1498,33 @@ export default function Hero() {
           z-index: 0;
           background: var(--bg);
         }
-        /* The scene is a print: one dark ink over the field's oranges. The
+        /* The scene is a print: one dark ink over the field's pale ribbons. The
            renderers read --fg and --bg off their own canvas, so scoping the
            two here re-inks the whole cast. At night the ink turns pale and
            the field burns lower. --rail-w is the edge the hands reach in
            from (see handOffsets). */
         .hero {
           --rail-w: 0px;
-          --fg: #1a140d;
-          --bg: #c0420f;
-          --accent: #f6cd7c;
-          --floor-ink: #33241a;
+          --fg: #1a1815;
+          --bg: #8c6f4c;
+          --accent: #dcd6d8;
+          --floor-ink: #34332a;
+          /* The small type over the scene: lilac by day, olive by night. */
+          --hero-small: #cfcbd3;
         }
         :root[data-theme='dark'] .hero {
           --fg: #e6d9c6;
           --bg: #2c190f;
           --accent: #d8641f;
           --floor-ink: #643620;
+          --hero-small: #d3cc98;
         }
         .field-tone-sky {
-          --f0: #2a2119;
-          --f1: #6a2c12;
-          --f2: #c0420f;
-          --f3: #e87a40;
-          --f4: #eeb07c;
+          --f0: #23221b;
+          --f1: #4b4130;
+          --f2: #8c6f4c;
+          --f3: #bfa98f;
+          --f4: #dcd6d8;
         }
         :root[data-theme='dark'] .field-tone-sky {
           --f0: #1e120b;
@@ -1742,11 +1745,11 @@ export default function Hero() {
            brain is pale at night and would vanish into it. */
         .hl-halo {
           background: radial-gradient(ellipse 50% 50% at 50% 48%,
-            rgba(243, 234, 219, 0.96) 0%,
-            rgba(242, 230, 212, 0.92) 30%,
-            rgba(240, 217, 190, 0.72) 45%,
-            rgba(239, 202, 164, 0.4) 62%,
-            rgba(238, 188, 142, 0.14) 80%,
+            rgba(236, 234, 236, 0.96) 0%,
+            rgba(232, 229, 231, 0.92) 30%,
+            rgba(224, 219, 219, 0.72) 45%,
+            rgba(214, 208, 200, 0.4) 62%,
+            rgba(214, 208, 200, 0.14) 80%,
             transparent 100%);
           animation: none;
         }
@@ -1766,7 +1769,7 @@ export default function Hero() {
         .hero-ground {
           position: absolute;
           inset: 60% 0 0;
-          background: linear-gradient(transparent, #2b1d12 24%);
+          background: linear-gradient(transparent, #24231c 24%);
         }
         :root[data-theme='dark'] .hero-ground {
           background: linear-gradient(transparent, #2c190f 24%);
@@ -1777,7 +1780,7 @@ export default function Hero() {
           display: block;
           width: 100%;
           height: 100%;
-          color: #d98a4e;
+          color: #b9b29a;
         }
         :root[data-theme='dark'] .hl-floor {
           color: var(--bg);
@@ -1860,8 +1863,8 @@ export default function Hero() {
           position: absolute;
           inset: 0;
           background:
-            linear-gradient(rgba(33, 31, 22, 0.86) 3rem, transparent 13rem),
-            linear-gradient(transparent 64%, rgba(33, 31, 22, 0.86) 81%, #211f16);
+            linear-gradient(rgba(29, 28, 24, 0.86) 3rem, transparent 13rem),
+            linear-gradient(transparent 64%, rgba(29, 28, 24, 0.86) 81%, #1d1c18);
           pointer-events: none;
         }
         /* The same two shades by night, in the brown of the page. */
@@ -1882,7 +1885,7 @@ export default function Hero() {
           color: var(--pale);
         }
         .hero-tagline .other-accent {
-          color: #d3cc98;
+          color: var(--hero-small);
         }
         .hero-bottom {
           position: absolute;
@@ -1908,20 +1911,20 @@ export default function Hero() {
           gap: 0.75rem;
         }
         .hero-bar-left {
-          color: #d3cc98;
+          color: var(--hero-small);
           justify-self: start;
         }
         .hero-bar-center {
-          color: #d3cc98;
+          color: var(--hero-small);
           justify-self: center;
           display: flex;
           gap: 0.5em;
         }
         .hero-bar-center .sep {
-          color: #f58a66;
+          color: var(--page-accent);
         }
         .hero-bar-right {
-          color: #d3cc98;
+          color: var(--hero-small);
           justify-self: end;
           display: flex;
           gap: 1.5em;

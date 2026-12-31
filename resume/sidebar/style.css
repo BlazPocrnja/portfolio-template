@@ -1,12 +1,14 @@
 :root {
   /* The site's light theme, value for value (src/styles/global.css):
-     --paper is its --bg, --ink its --fg, --rule its --line. Section headings
-     take --loud and everything else --ink, so the red changes with size. */
-  --paper: #d9d8d5;
-  --ink: #9c2004;
-  --loud: #c72808;
-  --pale: #dddbd6;
-  --rule: rgba(156, 32, 4, 0.5);
+     --paper is its --bg, --ink its --fg, --date its --accent, --rule its
+     --line. Section headings take --loud, dates take --date and everything
+     else is --ink. */
+  --paper: #dad9dc;
+  --ink: #35342b;
+  --loud: #c23f0c;
+  --date: #8f3512;
+  --pale: #e6e3e2;
+  --rule: #8f3512;
   --hairline: 1;
   --field: url(../img/footer.jpg);
   --text: 12.6pt;
@@ -42,7 +44,7 @@ section { position: relative; padding: var(--pad-top) 46.78pt 0 26.27pt; }
 h2 { font-size: 23pt; line-height: 24pt; margin-bottom: var(--h2-gap); color: var(--loud); }
 /* No tight tracking here: with it, PDF readers lose the spaces between words. */
 h3 { font-weight: 700; word-spacing: .06em; margin-bottom: 1pt; }
-.dates { white-space: nowrap; }
+.dates { white-space: nowrap; color: var(--date); }
 
 .summary { --pad-top: 21.79pt; --h2-gap: 11.14pt; }
 .experience { --pad-top: 20pt; --h2-gap: 9.5pt; --li-gap: 3.4pt; }
