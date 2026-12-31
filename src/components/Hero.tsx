@@ -189,6 +189,10 @@ interface SceneLayer {
    * the ground does not fly, so its resting depth stops describing where it
    * belongs in the order the moment the dolly starts. See the floor. */
   order?: number;
+  /** Shown in the floor, from a copy this many px (powers of two: they are
+   *  mipmapped). `foot` is the row its feet are on, 0..1 down the plate; a
+   *  figure without one hangs in the air. At most four. See lib/floor.ts. */
+  mirror?: { size: [number, number]; foot?: number };
   /** This layer carries the scroll sweep. One layer only. */
   sweep?: boolean;
   /** This layer's art is an ATLAS of this many stills rather than one
@@ -238,7 +242,7 @@ const BASE_LAYERS: SceneLayer[] = [
      subtle here is the DEPTH, not a smaller number. It sits at the back of
      the box, so frayGain hands it about a third of the hands' intensity at
      rest, and winds up past theirs as the dolly brings it to the camera. */
-  { id: 'brain', z: -890, w: 26, ar: 460 / 689, y: -11, ascii: '/hero/brain.png', render: 'dither', tone: 'var(--invert-ink)', invert: 'near', fray: 0.12, idle: 'float', goneZ: BRAIN_GONE_Z },
+  { id: 'brain', z: -890, w: 26, ar: 460 / 689, y: -11, ascii: '/hero/brain.png', render: 'dither', tone: 'var(--invert-ink)', invert: 'near', fray: 0.12, idle: 'float', goneZ: BRAIN_GONE_Z, mirror: { size: [256, 512] } },
   /* far mountains: the twin-peak/valley motif from beside the candles, used
      whole as one formation directly behind the brain. Width matches the
      frieze (w:96, x:0) so both share the same left/right edges — reads as
@@ -267,7 +271,7 @@ const BASE_LAYERS: SceneLayer[] = [
      At 240 the solid part of the range runs past both screen edges on every
      viewport from a phone to a 3440-wide ultrawide, so the dissolve, and
      the art's own ends, always happen off-screen. */
-  { id: 'mountains', z: -980, w: 240, ar: 1550 / 345, x: 0, y: 5, ascii: '/hero/mountains.png', render: 'cross', ink: 0.32, tone: 'var(--invert-ink)', invert: 'far', dolly: 0.09, fade: 12 },
+  { id: 'mountains', z: -980, w: 240, ar: 1550 / 345, x: 0, y: 5, ascii: '/hero/mountains.png', render: 'cross', ink: 0.32, tone: 'var(--invert-ink)', invert: 'far', dolly: 0.09, fade: 12, mirror: { size: [1024, 256] } },
   /* Inks near full: the frieze is hairline cloud linework, and a screen
      that averages hairlines into 6px cells lands them mid-ramp — at the
      shared strength the whole band greyed out and stopped holding the top
@@ -345,7 +349,7 @@ const BASE_LAYERS: SceneLayer[] = [
      The flame reaches out to the right, into the gap between him and the
      brain — it needs no more box than the staff and snakes already claimed,
      which is why the crop did not have to widen for it. */
-  { id: 'devil', z: -250, track: 'left', w: 16, ar: 555 / 947, x: -24, y: 6.93, ascii: '/hero/devil-anim.png', frames: 20, frameCols: 6, peakFrame: 11, render: 'dither', tone: 'var(--invert-ink)', invert: 'near', fray: 0.12, idle: 'float-b' },
+  { id: 'devil', z: -250, track: 'left', w: 16, ar: 555 / 947, x: -24, y: 6.93, ascii: '/hero/devil-anim.png', frames: 20, frameCols: 6, peakFrame: 11, render: 'dither', tone: 'var(--invert-ink)', invert: 'near', fray: 0.12, idle: 'float-b', mirror: { size: [256, 512], foot: 0.997 } },
   /* The second atlas: the bird beats its wings, twice, as the camera comes
      for it. Its box grew far more than the devil's did (19 -> 23.25 wide, and
      a 1.24 aspect where the still was 1.09) and that is not a change of
@@ -366,7 +370,7 @@ const BASE_LAYERS: SceneLayer[] = [
      Both creatures wear the plate that marks what is LIT, in both themes:
      inverted against the sky they print pale, and the plate that marks the
      shadows would make them photographic negatives. */
-  { id: 'cockatrice', z: -490, track: 'right', w: 23.25, ar: 700 / 564, x: 19.08, y: 9.76, ascii: '/hero/cockatrice-anim.png', frames: 20, frameCols: 4, peakFrame: 17, render: 'dither', tone: 'var(--invert-ink)', invert: 'near', fray: 0.12, idle: 'float-c' },
+  { id: 'cockatrice', z: -490, track: 'right', w: 23.25, ar: 700 / 564, x: 19.08, y: 9.76, ascii: '/hero/cockatrice-anim.png', frames: 20, frameCols: 4, peakFrame: 17, render: 'dither', tone: 'var(--invert-ink)', invert: 'near', fray: 0.12, idle: 'float-c', mirror: { size: [512, 512], foot: 0.835 } },
   /* hands: one shared near-camera plane — first-person hands entering from
      the wings, at the framing the dithered exports were authored for. `ar`
      is the files' own 375x500 and MUST track it; the earlier photo cutouts
@@ -792,6 +796,19 @@ function sweepScrollEnd(sceneW: number, sceneH: number, stageW: number, stageH: 
 /* Which stretch of the pattern the scene opens on. */
 const HERO_SEED = 7;
 
+/* The idle bob, for the reflection: it has to sink as the figure rises. The
+ * CSS animation is asked for its own clock, which costs no layout, and the
+ * two ends are hl-idle-float's. */
+function bobOf(el: HTMLElement | null | undefined) {
+  const art = el?.querySelector('.hl-art');
+  let anim: Animation | undefined;
+  return () => {
+    anim ??= art?.getAnimations()[0];
+    const t = anim?.effect?.getComputedTiming().progress ?? 0;
+    return 0.014 - 0.034 * t * t * (3 - 2 * t);
+  };
+}
+
 const CONTENT_FADE_END = 0.12; // hero tagline/name/nav are gone by this fraction
 
 export default function Hero() {
@@ -806,6 +823,13 @@ export default function Hero() {
   const floorCanvasRef = useRef<HTMLCanvasElement>(null);
   const stageProbeRef = useRef<HTMLDivElement>(null);
   const floorRef = useRef<ReturnType<typeof createFloor> | null>(null);
+  const skyRef = useRef<HTMLCanvasElement | null>(null);
+  const platesRef = useRef(new Map<string, ReturnType<ReturnType<typeof createFloor>['addPlate']>>());
+  // The sky mounts before the floor does, so its canvas is kept for it.
+  const onSky = useCallback((canvas: HTMLCanvasElement) => {
+    skyRef.current = canvas;
+    floorRef.current?.setSky(canvas);
+  }, []);
   const sweepRef = useRef<((p: number) => void) | null>(null);
   const sweepEndRef = useRef(1);
   // Stable, so publishing the handle never re-runs the renderer's effect.
@@ -953,6 +977,22 @@ export default function Hero() {
     });
     floorRef.current = floor;
 
+    const plates = platesRef.current;
+    const elOf = (id: string) => layerRefs.current[LAYERS.findIndex((x) => x.id === id)];
+    // LAYERS is already back to front.
+    for (const m of LAYERS) {
+      if (!m.mirror || !m.ascii) continue;
+      const plate = floor.addPlate(m.ascii, m.mirror.size, m.frames, m.frameCols);
+      plate.set({ z: m.z, op: (m.op ?? 1) * (m.ink ?? 1), foot: m.mirror.foot, bob: m.idle ? bobOf(elOf(m.id)) : undefined });
+      plates.set(m.id, plate);
+    }
+    const halo = LAYERS.find((x) => x.kind === 'halo');
+    if (halo) floor.setLamp({ z: halo.z, op: halo.op ?? 1 });
+    if (skyRef.current) floor.setSky(skyRef.current);
+    /* Where each is laid out, before the projection: offsetLeft and offsetTop
+       are the untransformed box, and every layer is centred on them. */
+    const spot = (el: HTMLElement) => ({ cx: el.offsetLeft, cy: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight });
+
     const measure = () => {
       const stageW = probe.clientWidth;
       const stageH = probe.clientHeight;
@@ -969,6 +1009,12 @@ export default function Hero() {
         tileD: floorTileD(window.innerWidth),
         planeH: (stageW * FLOOR_PLANE_W_PCT * f) / 100 / FLOOR_PLANE_AR,
       });
+      for (const [id, plate] of plates) {
+        const el = elOf(id);
+        if (el) plate.set(spot(el));
+      }
+      const lampEl = halo && elOf(halo.id);
+      if (lampEl) floor.setLamp(spot(lampEl));
       floor.resize();
       applyFloorCamera();
     };
@@ -980,6 +1026,7 @@ export default function Hero() {
       ro.disconnect();
       floor.destroy();
       floorRef.current = null;
+      plates.clear();
     };
   }, []);
 
@@ -1058,6 +1105,7 @@ export default function Hero() {
         const panY = aimOffY * rest * centring - aimOffY * now;
         const pan = `translate3d(${panX.toFixed(2)}px, ${panY.toFixed(2)}px, 0)`;
         for (const el of [scene, farRef.current, nearRef.current]) if (el) el.style.transform = pan;
+        floorRef.current?.setPan(panX, panY);
       }
 
       layers.forEach((el, i) => {
@@ -1079,6 +1127,8 @@ export default function Hero() {
            the sparks alone are 64 of those. `visibility: hidden` is the one
            way to say "stop" that the compositor acts on, and it is exactly
            as visible as opacity 0 — which is to say, not at all. */
+        if (l.mirror) platesRef.current.get(l.id)?.set({ z: zNow, op: op * (l.ink ?? 1) });
+        if (l.kind === 'halo') floorRef.current?.setLamp({ z: zNow, op });
         const gone = op <= 0.001;
         const vis = gone ? 'hidden' : '';
         if (state[i].vis !== vis) {
@@ -1110,7 +1160,11 @@ export default function Hero() {
            early-outs on a repeat, and only a CHANGE of frame costs anything
            — twenty rasterisations per animated layer across the whole
            dolly. */
-        if (l.frames) framesRef.current.get(l.id)?.(flybyFrame(zNow, l.z, l.frames, l.peakFrame ?? 0));
+        if (l.frames) {
+          const frame = flybyFrame(zNow, l.z, l.frames, l.peakFrame ?? 0);
+          framesRef.current.get(l.id)?.(frame);
+          platesRef.current.get(l.id)?.setFrame(frame);
+        }
       });
 
       /* ---- floor flow --------------------------------------------------
@@ -1194,6 +1248,12 @@ export default function Hero() {
         .from(prop('hand-left'), { xPercent: -75, opacity: 0, duration: 0.9, ...ir }, 1.55)
         .from(prop('hand-right'), { xPercent: 75, opacity: 0, duration: 0.9, ...ir }, 1.7)
         .from(q('[data-spark]'), { opacity: 0, scale: 0.5, duration: 0.7, stagger: 0.045, ...ir }, 0.75);
+      // Each reflection comes up as its figure lands.
+      for (const [id, at] of [['brain', 1.2], ['devil', 1.6], ['cockatrice', 1.8]] as const) {
+        const arrive = { seen: 0 };
+        platesRef.current.get(id)?.set(arrive);
+        entrance.to(arrive, { seen: 1, duration: 0.5, onUpdate: () => platesRef.current.get(id)?.set(arrive) }, at);
+      }
     }
 
     // Head-tracking parallax: easing the perspective-origin toward the
@@ -1248,6 +1308,7 @@ export default function Hero() {
     return () => {
       trigger.kill();
       entrance?.kill();
+      for (const plate of platesRef.current.values()) plate.set({ seen: 1 });
       window.removeEventListener('resize', measureAim);
       for (const el of [sceneRef.current, farRef.current, nearRef.current]) if (el) el.style.transform = '';
       if (canHover && scene) {
@@ -1382,7 +1443,7 @@ export default function Hero() {
     <div ref={scrollWrapRef} className={`hero-scroll-wrap${tallHero ? '' : ' is-compact'}`}>
       <section className="hero">
         <div className="hero-canvas" aria-hidden="true">
-          <Field mode="hide" tone="sky" scale={1.45} seed={HERO_SEED} />
+          <Field mode="hide" tone="sky" scale={1.45} seed={HERO_SEED} onPaint={onSky} />
           <div className="hero-ground" />
           {/* A scene is its own blending group, so a layer inside it cannot see
               the sky. The inverting layers hang in two more, and the whole of
@@ -1481,8 +1542,8 @@ export default function Hero() {
           --bg: #8c6f4c;
           --accent: #dcd6d8;
           --floor-ink: #34332a;
-          /* The small type over the scene: lilac by day, olive by night. */
-          --hero-small: #cfcbd3;
+          /* How polished the floor is: 0 is matt. */
+          --floor-shine: 0.85;
           /* The inverting ink, for the figures and the candle frieze (see
              hero-scene-invert). Never seen as itself: what shows is the
              difference between it and the sky. */
@@ -1499,7 +1560,7 @@ export default function Hero() {
           --bg: #2c190f;
           --accent: #d8641f;
           --floor-ink: #643620;
-          --hero-small: #d3cc98;
+          --floor-shine: 0.85;
           --invert-ink: #f7ac67;
           --lamp-1: 22 12 7;
           --lamp-2: 24 14 8;
@@ -1851,7 +1912,7 @@ export default function Hero() {
           color: var(--pale);
         }
         .hero-tagline .other-accent {
-          color: var(--hero-small);
+          color: var(--pale-link);
         }
         .hero-bottom {
           position: absolute;
@@ -1877,11 +1938,11 @@ export default function Hero() {
           gap: 0.75rem;
         }
         .hero-bar-left {
-          color: var(--hero-small);
+          color: var(--pale-link);
           justify-self: start;
         }
         .hero-bar-center {
-          color: var(--hero-small);
+          color: var(--pale-link);
           justify-self: center;
           display: flex;
           gap: 0.5em;
@@ -1890,7 +1951,7 @@ export default function Hero() {
           color: var(--page-accent);
         }
         .hero-bar-right {
-          color: var(--hero-small);
+          color: var(--pale-link);
           justify-self: end;
           display: flex;
           gap: 1.5em;

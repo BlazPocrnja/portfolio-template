@@ -77,6 +77,10 @@ const piece = artworks.find((a) => a.slug === 'year-of-the-tiger') ?? artworks[0
   .contact-copy :global(p) {
     margin: 0 0 1rem;
   }
+  .contact-copy :global(.other-accent),
+  .contact-bottom a {
+    color: var(--pale-link);
+  }
   .contact-bottom {
     margin-top: auto;
     display: grid;

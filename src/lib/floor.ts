@@ -61,6 +61,14 @@
  *
  * `A + S*sin == 0` is the vanishing line: above it there is no ground, which
  * is the one branch this shader discards.
+ *
+ * THE REFLECTION. The ground is polished, and it is cheap because of all the
+ * above: every pixel already knows its own point on the plane, so the line of
+ * sight can be bounced off it exactly. The bounced ray is followed to the
+ * plates that stand in the room (flat, upright, at one depth, so one division
+ * each) and then out to the sky. Nothing in the scene is drawn twice. What the
+ * floor holds is a small copy of the sky and one small copy of each plate,
+ * and their mipmaps are the blur.
  */
 
 import { resolveColor } from './halftone';
@@ -88,6 +96,25 @@ export interface FloorOptions {
   planeH: number;
 }
 
+/** A plate the floor can see. Layout px, in the canvas's own space. */
+export interface MirrorPlate {
+  cx: number;
+  cy: number;
+  w: number;
+  h: number;
+  /** Row its feet are on, 0..1 down the plate. Set, the plate is taken to
+   *  stand on whatever tile its feet are drawn over, so it meets its own
+   *  reflection. Unset, it hangs in the air at its true depth. */
+  foot?: number;
+  /** Idle bob, as a fraction of its height. Read as the floor is drawn. */
+  bob?: () => number;
+}
+
+/* Plates in the order they stack, back to front. Four samplers in the shader. */
+const MAX_PLATES = 4;
+const SKY_W = 512;
+const SKY_H = 256;
+
 const VERT = `attribute vec2 aPos;
 void main() { gl_Position = vec4(aPos, 0.0, 1.0); }`;
 
@@ -99,6 +126,34 @@ uniform float uDpr, uCanvasH;
 uniform vec2 uTile;
 uniform float uFlow, uHalfH;
 uniform vec3 uLight, uInk;
+uniform vec2 uView, uPan;
+uniform float uShine;
+uniform sampler2D uSky, uTex0, uTex1, uTex2, uTex3;
+uniform vec4 uBox[4];      // centre from the origin, and size
+uniform vec2 uFig[4];      // depth, strength
+uniform vec4 uLampBox;
+uniform vec2 uLampFig;
+uniform vec3 uLampIn, uLampOut, uInvert;
+
+float hash(vec2 p) {
+  vec3 q = fract(vec3(p.xyx) * 0.1031);
+  q += dot(q, q.yzx + 33.33);
+  return fract((q.x + q.y) * q.z);
+}
+
+/* Where the bounced ray crosses an upright plate. xy is the place on the
+   plate, 0..1; z is how far the ray went, negative when it never gets there. */
+vec3 meet(vec3 from, vec3 ray, vec4 box, float z) {
+  float t = (z - from.z) / ray.z;
+  return vec3((from.xy + t * ray.xy - box.xy) / box.zw + 0.5, t * length(ray));
+}
+/* A figure turns over what is behind it, in the mirror as in the room. */
+vec3 turn(vec3 col, sampler2D tex, vec3 at, float strength) {
+  vec2 e = smoothstep(vec2(0.0), vec2(0.01), at.xy) * smoothstep(vec2(0.0), vec2(0.01), 1.0 - at.xy);
+  float a = texture2D(tex, at.xy, clamp(at.z * 0.0014, 0.0, 1.4)).a;
+  a *= e.x * e.y * step(0.0, at.z) * strength;
+  return mix(col, abs(col - uInvert), a);
+}
 
 /* Integral from 0 to x of a half-duty square wave of period T: the exact
    area of "dark" in [0, x]. Two of these differenced give the fraction of
@@ -139,13 +194,57 @@ void main() {
 
   // this pixel's own footprint on the plane, along each axis
   float du = (uB * uA + uP * dy * uSin) / (den * den * uDpr);
-  float da = 1.0 / (k * uDpr);
+  /* Columns lean, more so toward the sides, so a pixel crosses them on its way
+     down as well as across. Counting only the way across left stair-steps. */
+  float da = length(vec2(1.0 / (k * uDpr), (px.x - uOrigin.x) * uSin * du / uP));
 
   float cd = cov(u - uFlow + uHalfH, du, uTile.y);
-  float cw = cov(a, da, uTile.x);
+  float cw = cov(a - 0.5 * da, da, uTile.x);
   float tone = cw + cd - 2.0 * cw * cd;     // XOR, and exact for a box filter
 
-  gl_FragColor = vec4(mix(uLight, uInk, tone) * alpha, alpha);
+  vec3 col = mix(uLight, uInk, tone);
+
+  if (uShine > 0.0) {
+    vec3 from = vec3((px - uOrigin) / k, uP - uB + u * uSin);
+    /* Laid by hand: no two tiles are quite level, so the reflection breaks a
+       little from one to the next. Gone in the distance, where a tile is too
+       few pixels to carry it. */
+    vec2 cell = vec2(a, u - uFlow + uHalfH) / (uTile * 0.5);
+    vec2 id = floor(cell);
+    float level = 1.0 - smoothstep(0.04, 0.2, du / uTile.y);
+    vec2 lean = (vec2(hash(id), hash(id + 31.7)) - 0.5) * vec2(0.05, 0.03) * level;
+    vec3 ray = vec3(px.x - uOrigin.x + 2.0 * den * lean.x,
+                    S - 2.0 * den * (uSin + lean.y),
+                    -uP + 2.0 * den * uA / uP);
+
+    // The sky is painted on the frame, so it is met where the ray points.
+    vec2 sky = uOrigin + uP * ray.xy / -ray.z + uPan;
+    vec3 refl = texture2D(uSky, sky / uView, 1.0).rgb;
+
+    vec3 lamp = meet(from, ray, uLampBox, uLampFig.x);
+    float r = length(lamp.xy - vec2(0.5, 0.48)) / 0.35;
+    refl = mix(refl, mix(uLampIn, uLampOut, min(r, 1.0)),
+               0.96 * (1.0 - smoothstep(0.15, 1.0, r)) * step(0.0, lamp.z) * uLampFig.y);
+
+    refl = turn(refl, uTex0, meet(from, ray, uBox[0], uFig[0].x), uFig[0].y);
+    refl = turn(refl, uTex1, meet(from, ray, uBox[1], uFig[1].x), uFig[1].y);
+    refl = turn(refl, uTex2, meet(from, ray, uBox[2], uFig[2].x), uFig[2].y);
+    refl = turn(refl, uTex3, meet(from, ray, uBox[3], uFig[3].x), uFig[3].y);
+
+    /* Polish: strongest at a glancing angle, far off, and least underfoot. The
+       joint between two tiles is matt, a pixel wide, which also hides the step
+       from one tile's lean to the next. */
+    float glance = 1.0 - den / length(vec3(px - uOrigin, uP));
+    vec2 edge = (0.5 - abs(cell - id - 0.5)) * uTile * 0.5 / vec2(da, du);
+    float joint = mix(1.0, clamp(min(edge.x, edge.y), 0.0, 1.0), level);
+    /* Dark stone mirrors, pale stone hardly does. It is what keeps the checker
+       a checker, and the figures' legs, which invert it, off a mid grey. */
+    vec3 lum = vec3(0.3, 0.59, 0.11);
+    float pale = dot(uInk, lum) > dot(uLight, lum) ? tone : 1.0 - tone;
+    col = mix(col, refl * 0.88, uShine * (1.0 - 0.65 * pale) * joint * (0.5 + 0.5 * glance * glance * glance));
+  }
+
+  gl_FragColor = vec4(col * alpha, alpha);
 }`;
 
 function compile(gl: WebGLRenderingContext, type: number, src: string) {
@@ -183,6 +282,104 @@ export function createFloor(canvas: HTMLCanvasElement, options: FloorOptions) {
   let bh = 0;
   let raf = 0;
 
+  /* The mirror's own state. Without a sky there is nothing to reflect and the
+     floor is drawn dull, as it was. */
+  let sky: HTMLCanvasElement | null = null;
+  let skyDirty = false;
+  let skyTex: WebGLTexture | null = null;
+  const skyCopy = document.createElement('canvas');
+  skyCopy.width = SKY_W;
+  skyCopy.height = SKY_H;
+  const skyCtx = skyCopy.getContext('2d', { alpha: false });
+  let shine = 0;
+  let invert: [number, number, number] = [240, 220, 196];
+  let lampIn: [number, number, number] = [0, 0, 0];
+  let lampOut: [number, number, number] = [0, 0, 0];
+  let pan = { x: 0, y: 0 };
+  let lamp = { cx: 0, cy: 0, w: 1, h: 1, z: Z, op: 0 };
+  interface Plate extends MirrorPlate {
+    img: HTMLImageElement;
+    cut: HTMLCanvasElement;
+    cols: number;
+    rows: number;
+    frame: number;
+    dirty: boolean;
+    tex: WebGLTexture | null;
+    z: number;
+    op: number;
+    /** Held down until the plate has made its entrance. */
+    seen: number;
+  }
+  const plates: Plate[] = [];
+  const box = new Float32Array(MAX_PLATES * 4);
+  const fig = new Float32Array(MAX_PLATES * 2);
+
+  function texture(unit: number, wrap: number) {
+    const t = gl!.createTexture();
+    gl!.activeTexture(gl!.TEXTURE0 + unit);
+    gl!.bindTexture(gl!.TEXTURE_2D, t);
+    gl!.texParameteri(gl!.TEXTURE_2D, gl!.TEXTURE_WRAP_S, wrap);
+    gl!.texParameteri(gl!.TEXTURE_2D, gl!.TEXTURE_WRAP_T, wrap);
+    gl!.texParameteri(gl!.TEXTURE_2D, gl!.TEXTURE_MIN_FILTER, gl!.LINEAR_MIPMAP_LINEAR);
+    // Something to sample until the real picture lands.
+    gl!.texImage2D(gl!.TEXTURE_2D, 0, gl!.RGBA, 1, 1, 0, gl!.RGBA, gl!.UNSIGNED_BYTE, new Uint8Array(4));
+    gl!.generateMipmap(gl!.TEXTURE_2D);
+    return t;
+  }
+  function upload(unit: number, tex: WebGLTexture | null, from: HTMLCanvasElement) {
+    gl!.activeTexture(gl!.TEXTURE0 + unit);
+    gl!.bindTexture(gl!.TEXTURE_2D, tex);
+    gl!.texImage2D(gl!.TEXTURE_2D, 0, gl!.RGBA, gl!.RGBA, gl!.UNSIGNED_BYTE, from);
+    gl!.generateMipmap(gl!.TEXTURE_2D);
+  }
+
+  /* Small copies go to the card only when what they show has changed: the sky
+     as often as it repaints, a plate when the scroll turns its page. */
+  function refresh() {
+    if (!shine) return;
+    if (sky && skyDirty && skyCtx && sky.width) {
+      skyDirty = false;
+      skyCtx.drawImage(sky, 0, 0, SKY_W, SKY_H);
+      upload(0, skyTex, skyCopy);
+    }
+    plates.forEach((p, i) => {
+      if (!p.dirty || !p.img.naturalWidth) return;
+      p.dirty = false;
+      const c = p.cut.getContext('2d');
+      if (!c) return;
+      const sw = p.img.naturalWidth / p.cols;
+      const sh = p.img.naturalHeight / p.rows;
+      c.clearRect(0, 0, p.cut.width, p.cut.height);
+      c.drawImage(p.img, (p.frame % p.cols) * sw, Math.floor(p.frame / p.cols) * sh, sw, sh, 0, 0, p.cut.width, p.cut.height);
+      upload(i + 1, p.tex, p.cut);
+    });
+  }
+
+  /** Where the mirror should take a plate to be, from where it is drawn. */
+  function place(p: Plate, i: number) {
+    const lift = (p.bob?.() ?? 0) * p.h;
+    let x = p.cx - camera.ox;
+    let y = p.cy - camera.oy;
+    let z = p.z;
+    let s = 1;
+    if (p.foot !== undefined) {
+      /* Slide it along the line of sight, keeping its size on screen, until
+         its feet touch the ground. The sum is the shader's own, for one row. */
+      const k = P / (P - z);
+      const S = (y + (p.foot - 0.5) * p.h) * k;
+      const den = A + S * sin;
+      if (den > 1) {
+        const u = (S * B - P * (camera.cy - camera.oy)) / den;
+        z = Math.min(Z + u * sin, P - 20);
+        s = (k * (P - z)) / P;
+        x *= s;
+        y *= s;
+      }
+    }
+    box.set([x, y + lift * s, p.w * s, p.h * s], i * 4);
+    fig.set([z, p.op * p.seen], i * 2);
+  }
+
   function init() {
     gl = canvas.getContext('webgl', {
       alpha: true,
@@ -218,22 +415,40 @@ export function createFloor(canvas: HTMLCanvasElement, options: FloorOptions) {
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
 
     uni = {};
-    for (const n of ['uOrigin', 'uCentre', 'uP', 'uB', 'uA', 'uSin', 'uDpr', 'uCanvasH', 'uTile', 'uFlow', 'uHalfH', 'uLight', 'uInk']) {
+    for (const n of ['uOrigin', 'uCentre', 'uP', 'uB', 'uA', 'uSin', 'uDpr', 'uCanvasH', 'uTile', 'uFlow', 'uHalfH', 'uLight', 'uInk', 'uView', 'uPan', 'uShine', 'uSky', 'uTex0', 'uTex1', 'uTex2', 'uTex3', 'uBox[0]', 'uFig[0]', 'uLampBox', 'uLampFig', 'uLampIn', 'uLampOut', 'uInvert']) {
       uni[n] = gl.getUniformLocation(prog, n);
     }
     gl.uniform1f(uni.uP, P);
     gl.uniform1f(uni.uB, B);
     gl.uniform1f(uni.uA, A);
     gl.uniform1f(uni.uSin, sin);
+    gl.uniform1i(uni.uSky, 0);
+    // The sky is only as big as the frame; past its edge it folds back.
+    skyTex = texture(0, gl.MIRRORED_REPEAT);
+    skyDirty = true;
+    for (let i = 0; i < MAX_PLATES; i++) {
+      gl.uniform1i(uni[`uTex${i}`], i + 1);
+      const t = texture(i + 1, gl.CLAMP_TO_EDGE);
+      if (plates[i]) {
+        plates[i].tex = t;
+        plates[i].dirty = true;
+      }
+      spare[i] = t;
+    }
     return true;
   }
 
+  const spare: (WebGLTexture | null)[] = [];
   const ok = init();
 
   function readColors() {
     const cs = getComputedStyle(canvas);
     light = resolveColor(cs.color, light);
     ink = resolveColor(cs.getPropertyValue('--floor-ink').trim(), ink);
+    invert = resolveColor(cs.getPropertyValue('--invert-ink').trim(), invert);
+    lampIn = resolveColor(`rgb(${cs.getPropertyValue('--lamp-1').trim()})`, lampIn);
+    lampOut = resolveColor(`rgb(${cs.getPropertyValue('--lamp-4').trim()})`, lampOut);
+    shine = Number(cs.getPropertyValue('--floor-shine')) || 0;
     schedule();
   }
 
@@ -268,6 +483,20 @@ export function createFloor(canvas: HTMLCanvasElement, options: FloorOptions) {
     gl.uniform1f(uni.uHalfH, halfH);
     gl.uniform3f(uni.uLight, light[0] / 255, light[1] / 255, light[2] / 255);
     gl.uniform3f(uni.uInk, ink[0] / 255, ink[1] / 255, ink[2] / 255);
+    refresh();
+    gl.uniform1f(uni.uShine, sky ? shine : 0);
+    if (sky && shine) {
+      plates.forEach(place);
+      gl.uniform2f(uni.uView, bw / dpr, bh / dpr);
+      gl.uniform2f(uni.uPan, pan.x, pan.y);
+      gl.uniform4fv(uni['uBox[0]'], box);
+      gl.uniform2fv(uni['uFig[0]'], fig);
+      gl.uniform4f(uni.uLampBox, lamp.cx - camera.ox, lamp.cy - camera.oy, lamp.w, lamp.h);
+      gl.uniform2f(uni.uLampFig, lamp.z, lamp.op);
+      gl.uniform3f(uni.uInvert, invert[0] / 255, invert[1] / 255, invert[2] / 255);
+      gl.uniform3f(uni.uLampIn, lampIn[0] / 255, lampIn[1] / 255, lampIn[2] / 255);
+      gl.uniform3f(uni.uLampOut, lampOut[0] / 255, lampOut[1] / 255, lampOut[2] / 255);
+    }
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -300,6 +529,7 @@ export function createFloor(canvas: HTMLCanvasElement, options: FloorOptions) {
   const themeObserver = new MutationObserver(readColors);
   themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
+  box.fill(1);
   if (ok) {
     readColors();
     resize();
@@ -324,7 +554,54 @@ export function createFloor(canvas: HTMLCanvasElement, options: FloorOptions) {
       flow = next;
       schedule();
     },
+    /** The sky over it, handed on each time that repaints. */
+    setSky(canvas: HTMLCanvasElement) {
+      sky = canvas;
+      skyDirty = true;
+      schedule();
+    },
+    /** How far the scene has been panned off the sky behind it. */
+    setPan(x: number, y: number) {
+      pan = { x, y };
+      schedule();
+    },
+    setLamp(next: Partial<typeof lamp>) {
+      lamp = { ...lamp, ...next };
+      schedule();
+    },
+    /** Adds a plate to the reflection, back to front, and returns its handle.
+     *  size is the small copy's, powers of two. */
+    addPlate(src: string, size: [number, number], frames = 1, cols = 1) {
+      const cut = document.createElement('canvas');
+      cut.width = size[0];
+      cut.height = size[1];
+      const img = new Image();
+      const p: Plate = {
+        img, cut, cols, rows: Math.ceil(frames / cols), frame: 0, dirty: false,
+        tex: spare[plates.length] ?? null,
+        cx: 0, cy: 0, w: 1, h: 1, z: Z, op: 0, seen: 1,
+      };
+      if (plates.length < MAX_PLATES) plates.push(p);
+      img.onload = () => {
+        p.dirty = true;
+        schedule();
+      };
+      img.src = src;
+      return {
+        set(next: Partial<MirrorPlate & { z: number; op: number; seen: number }>) {
+          Object.assign(p, next);
+          schedule();
+        },
+        setFrame(frame: number) {
+          if (frame === p.frame) return;
+          p.frame = frame;
+          p.dirty = true;
+          schedule();
+        },
+      };
+    },
     destroy() {
+      for (const p of plates) p.img.onload = null;
       if (raf) cancelAnimationFrame(raf);
       themeObserver.disconnect();
       canvas.removeEventListener('webglcontextlost', onLost);

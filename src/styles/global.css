@@ -25,6 +25,7 @@
   /* Ink for anything set on a field, and the dark a field is shaded with.
      Each theme has its own pair, a hair apart. */
   --pale: #e6e3e2;
+  --pale-link: #cfcbd3; /* links on a field, and the phrase picked out in italics */
   --soot: #1d1c18;
 
   --font-sans: 'Aileron', 'Helvetica Neue', Arial, sans-serif;
@@ -57,6 +58,7 @@
 
 :root[data-theme='dark'] {
   --pale: #dddbd6;
+  --pale-link: #d3cc98;
   --soot: #201e15;
   --bg: #3a2114;
   --page: #3a2114;

@@ -123,6 +123,7 @@ interface Entry {
   /** Where the canvas sits on the page, in CSS px. Grain only. */
   x: number;
   y: number;
+  onPaint?: (canvas: HTMLCanvasElement) => void;
 }
 
 export interface FieldOptions {
@@ -136,6 +137,9 @@ export interface FieldOptions {
   /** How far 'hide' may drift out of focus. Low keeps every ribbon's edge
    *  sharp, which a title blended against it needs ([data-over]). */
   soft?: number;
+  /** Told after every paint, for anything that shows this field again. The
+   *  hero's floor reflects its sky. */
+  onPaint?: (canvas: HTMLCanvasElement) => void;
 }
 
 /* The field is mostly blur, so it renders below the display's resolution and
@@ -248,6 +252,7 @@ function paint(e: Entry, now: number) {
   gl.drawArrays(gl.TRIANGLES, 0, 3);
   e.ctx.drawImage(glCanvas, 0, glCanvas.height - e.h, e.w, e.h, 0, 0, e.w, e.h);
   e.dirty = false;
+  e.onPaint?.(e.canvas);
 }
 
 function loop(now: number) {
@@ -336,6 +341,7 @@ export function createField(canvas: HTMLCanvasElement, o: FieldOptions = {}) {
     t: (o.seed ?? 1) * 1.3,
     visible: false, active: true, dirty: true,
     colors: new Float32Array(15), w: 0, h: 0, x: 0, y: 0,
+    onPaint: o.onPaint,
   };
   readColors(e);
   entries.add(e);
