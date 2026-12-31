@@ -59,6 +59,10 @@ export interface DotScreenOptions {
    * at all: a cell of N rendered px can only hold N/2 distinct radii, so a
    * tight pitch buys resolution at the cost of tonal range. */
   pitch?: number;
+  /** Fewest cells the screen may have across. A picture drawn small keeps this
+   * many by going finer, down to one device px per rendered px, rather than
+   * losing its outline to a handful of cells. */
+  minCols?: number;
   /** 'dot' only. Peak dot diameter as a fraction of the cell. Past ~1.0
    * neighbouring dots merge into a solid field and it stops reading as
    * dots. The stitch ramp sizes its glyphs to the cell instead. */
@@ -401,6 +405,7 @@ export function createDotScreen(canvas: HTMLCanvasElement, options: DotScreenOpt
    * the element's own (projected-down) layout space there. */
   let pixel = pixelMin;
   const pitch = pitchMin;
+  const minCols = options.minCols ?? 0;
 
   // Kept as the raw CSS string and handed to fillStyle rather than parsed —
   // getComputedStyle resolves the token to color(srgb 0.91 0.9 0.89), i.e.
@@ -485,7 +490,13 @@ export function createDotScreen(canvas: HTMLCanvasElement, options: DotScreenOpt
     // alone also keeps a cell the same number of RENDERED px, so the glyph
     // stamps keep their internal resolution no matter how deep the layer is.
     // Coarsen further if that still asks for more buffer than it is worth.
-    pixel = Math.max(pixelMin * projScale, Math.max(viewW, viewH) / maxSide);
+    let grain = pixelMin;
+    if (minCols && projected > 0) {
+      const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+      // Whole device px, or some marks come out fatter than others.
+      grain = Math.min(pixelMin, Math.max(1, Math.round((projected / (minCols * pitch)) * dpr)) / dpr);
+    }
+    pixel = Math.max(grain * projScale, Math.max(viewW, viewH) / maxSide);
     ow = Math.max(2, Math.round(viewW / pixel));
     oh = Math.max(2, Math.round(viewH / pixel));
 

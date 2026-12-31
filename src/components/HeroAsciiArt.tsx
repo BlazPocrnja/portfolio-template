@@ -98,6 +98,8 @@ interface Props {
   onSweep?: (set: ((p: number) => void) | null) => void;
   /** Half-width of that sweep's lit column, in cells. */
   sweepBand?: number;
+  /** 'cross' only: fewest cells across, however small it is drawn. */
+  minCols?: number;
   /** Which renderer draws this layer. 'ascii' is the symbol mosaic;
    * 'lines' is the engraving-style line screen (see lib/linescreen.ts);
    * 'dots' is the halftone dot screen and 'cross' the stitched glyph screen
@@ -163,7 +165,7 @@ interface Props {
  * inside the hero's 3D dolly, where apparent size comes from a CSS
  * perspective transform on a fixed-layout box, not a layout resize.
  */
-export default function HeroAsciiArt({ src, seed = 61, hoverRadius = 3, variant = 'ascii', srcLight, ink, tone, toneLight, churn, glitch, fray, onSweep, sweepBand, frames, frameCols, onFrames }: Props) {
+export default function HeroAsciiArt({ src, seed = 61, hoverRadius = 3, variant = 'ascii', srcLight, ink, tone, toneLight, churn, glitch, fray, onSweep, sweepBand, minCols, frames, frameCols, onFrames }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   /* Survives the renderer. This effect re-runs on a theme flip and builds a
@@ -202,7 +204,7 @@ export default function HeroAsciiArt({ src, seed = 61, hoverRadius = 3, variant 
         : variant === 'dots'
           ? createDotScreen(canvas, { pixel: DOT_PIXEL, pitch: DOT_PITCH, gamma: DOT_GAMMA, angle: SCREEN_ANGLE, churn: reducedMotion ? 0 : churn, patchRadius: hoverRadius })
           : variant === 'cross'
-            ? createDotScreen(canvas, { mark: 'cross', pixel: CROSS_PIXEL, pitch: CROSS_PITCH, gamma: CROSS_GAMMA, cutoff: CROSS_CUTOFF, angle: SCREEN_ANGLE, churn: reducedMotion ? 0 : churn, accent: glitch, patchRadius: hoverRadius, sweepBand })
+            ? createDotScreen(canvas, { mark: 'cross', pixel: CROSS_PIXEL, pitch: CROSS_PITCH, gamma: CROSS_GAMMA, cutoff: CROSS_CUTOFF, angle: SCREEN_ANGLE, churn: reducedMotion ? 0 : churn, accent: glitch, patchRadius: hoverRadius, sweepBand, minCols })
             : variant === 'dither'
               ? createDither(canvas, { fray, churn: reducedMotion ? 0 : churn })
               : createAsciiMosaic(canvas, { hoverRadius, churn: reducedMotion ? 0 : 0.1 });
@@ -336,7 +338,7 @@ export default function HeroAsciiArt({ src, seed = 61, hoverRadius = 3, variant 
       renderer.destroy();
       window.clearTimeout(resizeTimer);
     };
-  }, [source, seed, hoverRadius, variant, churn, glitch, fray, onSweep, sweepBand, frames, frameCols, onFrames]);
+  }, [source, seed, hoverRadius, variant, churn, glitch, fray, onSweep, sweepBand, minCols, frames, frameCols, onFrames]);
 
   return (
     <div ref={wrapRef} className="hero-ascii-art-wrap">

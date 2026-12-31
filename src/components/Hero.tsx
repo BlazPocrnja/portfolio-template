@@ -73,7 +73,11 @@ const FLOOR_PLANE_AR = 3.2;
    a cell that is square on the plane does not project square. */
 const floorTileW = (vw: number) => Math.min(177, Math.max(96, vw * 0.1275));
 const floorTileD = (vw: number) => Math.min(131, Math.max(71, vw * 0.0944));
-const FLOOR_TILT = (FLOOR_TILT_DEG * Math.PI) / 180;
+/* The same floor on an upright screen. The scene is smaller there, so what
+   shows of the ground is nearer the horizon and would be seen almost edge on.
+   Tipped up this far, it is looked down on from the angle it has on a desktop.
+   Lowering it a little (y, as in the layer) keeps its far edge in place. */
+const FLOOR_TALL = { tiltDeg: 73, y: 36 };
 /* Where a layer passing the camera fades out, in z. These are NOT free
  * numbers and they do not scale with the lens by simple proportion: what
  * the eye reads is how big the thing has got, so the fade has to begin and
@@ -165,6 +169,8 @@ interface SceneLayer {
   ar?: number; // aspect ratio w/h
   x?: number; // projected offset from stage center, % of stage width
   y?: number; // projected offset from stage center, % of stage height
+  /** Its w, x and y on an upright screen, where they differ. See uprightRules(). */
+  tall?: { w: number; x: number; y: number };
   rot?: number;
   op?: number;
   mask?: string; // CSS mask url — /hero/*.png slot or data-URI
@@ -193,6 +199,8 @@ interface SceneLayer {
    *  mipmapped). `foot` is the row its feet are on, 0..1 down the plate; a
    *  figure without one hangs in the air. At most four. See lib/floor.ts. */
   mirror?: { size: [number, number]; foot?: number };
+  /** 'cross' layers: fewest marks across, however small it is drawn. */
+  minCols?: number;
   /** This layer carries the scroll sweep. One layer only. */
   sweep?: boolean;
   /** This layer's art is an ATLAS of this many stills rather than one
@@ -227,7 +235,7 @@ const BASE_LAYERS: SceneLayer[] = [
      it always was, and the extra width is room for the tail to run out in.
      A falloff that has to finish inside a tight box is a falloff with an
      edge. */
-  { id: 'halo', z: -905, w: 64, ar: 1, y: -10, op: 0.9, kind: 'halo', goneZ: BRAIN_GONE_Z },
+  { id: 'halo', z: -905, w: 64, ar: 1, y: -10, tall: { w: 84, x: 0, y: -58 }, op: 0.9, kind: 'halo', goneZ: BRAIN_GONE_Z },
   /* The hand-dithered engraving, at the geometry it was authored for — `ar`
      is the file's own 460x689 and MUST track it or the stipple shears, which
      on a 1-bit dot pattern shows up instantly as moire. Drawn as itself
@@ -242,7 +250,7 @@ const BASE_LAYERS: SceneLayer[] = [
      subtle here is the DEPTH, not a smaller number. It sits at the back of
      the box, so frayGain hands it about a third of the hands' intensity at
      rest, and winds up past theirs as the dolly brings it to the camera. */
-  { id: 'brain', z: -890, w: 26, ar: 460 / 689, y: -11, ascii: '/hero/brain.png', render: 'dither', tone: 'var(--invert-ink)', invert: 'near', fray: 0.12, idle: 'float', goneZ: BRAIN_GONE_Z, mirror: { size: [256, 512] } },
+  { id: 'brain', z: -890, w: 26, ar: 460 / 689, y: -11, tall: { w: 38, x: -0.7, y: -50.8 }, ascii: '/hero/brain.png', render: 'dither', tone: 'var(--invert-ink)', invert: 'near', fray: 0.12, idle: 'float', goneZ: BRAIN_GONE_Z, mirror: { size: [256, 512] } },
   /* far mountains: the twin-peak/valley motif from beside the candles, used
      whole as one formation directly behind the brain. Width matches the
      frieze (w:96, x:0) so both share the same left/right edges — reads as
@@ -276,7 +284,7 @@ const BASE_LAYERS: SceneLayer[] = [
      that averages hairlines into 6px cells lands them mid-ramp — at the
      shared strength the whole band greyed out and stopped holding the top
      of the scene. */
-  { id: 'clouds', z: -770, sweep: true, w: 96, ar: 3958 / 1005, y: -31, ascii: '/hero/clouds-ink.png', render: 'cross', ink: 0.95, tone: 'var(--invert-ink)', invert: 'near' },
+  { id: 'clouds', z: -770, sweep: true, w: 96, ar: 3958 / 1005, y: -31, tall: { w: 62.5, x: 0.75, y: -83 }, minCols: 128, ascii: '/hero/clouds-ink.png', render: 'cross', ink: 0.95, tone: 'var(--invert-ink)', invert: 'near' },
   /* `w` and `ar` move together (170/1.6 -> 340/3.2), which doubles the
      plane's WIDTH and leaves its depth untouched: the element's height in
      layout px, and therefore the z range it spans and where its near edge
@@ -349,7 +357,7 @@ const BASE_LAYERS: SceneLayer[] = [
      The flame reaches out to the right, into the gap between him and the
      brain — it needs no more box than the staff and snakes already claimed,
      which is why the crop did not have to widen for it. */
-  { id: 'devil', z: -250, track: 'left', w: 16, ar: 555 / 947, x: -24, y: 6.93, ascii: '/hero/devil-anim.png', frames: 20, frameCols: 6, peakFrame: 11, render: 'dither', tone: 'var(--invert-ink)', invert: 'near', fray: 0.12, idle: 'float-b', mirror: { size: [256, 512], foot: 0.997 } },
+  { id: 'devil', z: -250, track: 'left', w: 16, ar: 555 / 947, x: -24, y: 6.93, tall: { w: 27, x: -17.5, y: -2.2 }, ascii: '/hero/devil-anim.png', frames: 20, frameCols: 6, peakFrame: 11, render: 'dither', tone: 'var(--invert-ink)', invert: 'near', fray: 0.12, idle: 'float-b', mirror: { size: [256, 512], foot: 0.997 } },
   /* The second atlas: the bird beats its wings, twice, as the camera comes
      for it. Its box grew far more than the devil's did (19 -> 23.25 wide, and
      a 1.24 aspect where the still was 1.09) and that is not a change of
@@ -370,7 +378,7 @@ const BASE_LAYERS: SceneLayer[] = [
      Both creatures wear the plate that marks what is LIT, in both themes:
      inverted against the sky they print pale, and the plate that marks the
      shadows would make them photographic negatives. */
-  { id: 'cockatrice', z: -490, track: 'right', w: 23.25, ar: 700 / 564, x: 19.08, y: 9.76, ascii: '/hero/cockatrice-anim.png', frames: 20, frameCols: 4, peakFrame: 17, render: 'dither', tone: 'var(--invert-ink)', invert: 'near', fray: 0.12, idle: 'float-c', mirror: { size: [512, 512], foot: 0.835 } },
+  { id: 'cockatrice', z: -490, track: 'right', w: 23.25, ar: 700 / 564, x: 19.08, y: 9.76, tall: { w: 36, x: 16.8, y: 5 }, ascii: '/hero/cockatrice-anim.png', frames: 20, frameCols: 4, peakFrame: 17, render: 'dither', tone: 'var(--invert-ink)', invert: 'near', fray: 0.12, idle: 'float-c', mirror: { size: [512, 512], foot: 0.835 } },
   /* hands: one shared near-camera plane — first-person hands entering from
      the wings, at the framing the dithered exports were authored for. `ar`
      is the files' own 375x500 and MUST track it; the earlier photo cutouts
@@ -729,6 +737,28 @@ function handOffsets() {
   return hands.map((l) => `--hand-off-${l.track}: ${term(l)};`).join('\n          ');
 }
 
+/* THE UPRIGHT SCENE. On a phone the wide composition would be a small strip,
+ * so the main figures have places of their own there: the candle frieze whole
+ * across the top, like a health bar over the brain, and the creatures large
+ * and near, either side below it. The numbers place the INK, not the box: the
+ * brain is drawn 2% right of centre in its file. The bird stands behind the
+ * devil: smaller, its feet higher up the floor, and in under the brain, which
+ * would have a hole beside it otherwise. Only their feet reach the floor,
+ * whose middle tones an inverted figure sinks into. */
+function uprightRules() {
+  return BASE_LAYERS.filter((l) => l.tall)
+    .map((l) => {
+      const at = (v: number) => ((v * proj(l.z)) / 100).toFixed(4);
+      const { w, x, y } = l.tall!;
+      return `.hl[data-tall='${l.id}'] {
+            width: calc(var(--stageW) * ${at(w)}) !important;
+            left: calc(50% + var(--stageW) * ${at(x)}) !important;
+            top: calc(50% + var(--stageH) * ${at(y)}) !important;
+          }`;
+    })
+    .join('\n          ');
+}
+
 /* THE SCROLL SWEEP.
  *
  * The cloud frieze doubles as the hero's progress bar. It is the same light
@@ -768,14 +798,12 @@ const SWEEP_BAND = 4.5;
  * Scanned rather than solved in closed form because three different things
  * can end it — the flame crossing the rail, the band rising out of the top,
  * the kill fade — and whichever happens first is the answer. It runs once per
- * resize, not per frame. */
-function sweepScrollEnd(sceneW: number, sceneH: number, stageW: number, stageH: number, railW: number) {
+ * resize, not per frame. `band` is the frieze's laid-out box, by its centre. */
+function sweepScrollEnd(sceneW: number, sceneH: number, band: { cx: number; cy: number; w: number; h: number }) {
   const l = LAYERS.find((x) => x.sweep);
   if (!l) return 1;
-  const f = proj(l.z);
-  const layoutW = (stageW * (l.w ?? 0) * f) / 100;
-  const layoutH = layoutW / (l.ar ?? 1);
-  const dy = (stageH * (l.y ?? 0) * f) / 100;
+  const dx = band.cx - sceneW / 2 + (SWEEP_END - 0.5) * band.w;
+  const dy = band.cy - sceneH / 2;
   let last = 0;
   for (let i = 1; i <= 400; i++) {
     const p = i / 400;
@@ -784,9 +812,9 @@ function sweepScrollEnd(sceneW: number, sceneH: number, stageW: number, stageH: 
     const k = PERSP / (PERSP - zNow);
     let op = l.op ?? 1;
     if (zNow > KILL_START) op *= Math.max(0, 1 - (zNow - KILL_START) / ((l.goneZ ?? FLYBY_END_Z) - KILL_START));
-    const flameX = sceneW / 2 + (SWEEP_END - 0.5) * layoutW * k;
-    const bandBottom = sceneH / 2 + dy * k + (layoutH * k) / 2;
-    if (flameX > sceneW - railW || bandBottom <= 0 || op <= 0.05) break;
+    const flameX = sceneW / 2 + dx * k;
+    const bandBottom = sceneH / 2 + dy * k + (band.h * k) / 2;
+    if (flameX > sceneW || bandBottom <= 0 || op <= 0.05) break;
     last = p;
   }
   // A floor, so a freak viewport can never divide by nothing.
@@ -819,6 +847,7 @@ export default function Hero() {
   /* The inverting layers, behind the scene and in front of it. Same camera. */
   const farRef = useRef<HTMLDivElement>(null);
   const nearRef = useRef<HTMLDivElement>(null);
+  const groundRef = useRef<HTMLDivElement>(null);
   const layerRefs = useRef<Array<HTMLDivElement | null>>([]);
   const floorCanvasRef = useRef<HTMLCanvasElement>(null);
   const stageProbeRef = useRef<HTMLDivElement>(null);
@@ -858,8 +887,9 @@ export default function Hero() {
     return m;
   }, []);
   /* Stage geometry in px, shared by the two effects that move the ground:
-     resize owns w/h/cx/cy, the pointer parallax owns lookX/lookY. */
-  const stageRef = useRef({ w: 0, h: 0, cx: 0, cy: 0, lookX: 0, lookY: 0 });
+     resize owns w/h/cx/cy, the pointer parallax owns lookX/lookY, the scroll
+     owns panX/panY. */
+  const stageRef = useRef({ w: 0, h: 0, cx: 0, cy: 0, lookX: 0, lookY: 0, panX: 0, panY: 0, tilt: FLOOR_TILT_DEG });
 
   /* The ground's camera is the scene's OWN camera, read back out of CSS:
      perspective-origin is a percentage of .hero-scene's box, and that is the
@@ -1002,12 +1032,16 @@ export default function Hero() {
       // Exactly where the old element's centre sat: the same `top` calc,
       // with the -50% self-centring translate already accounted for.
       m.cx = m.w / 2;
-      m.cy = m.h / 2 + (stageH * (l.y ?? 0) * f) / 100;
-      sweepEndRef.current = sweepScrollEnd(m.w, m.h, stageW, stageH, 0);
+      const upright = m.h > m.w;
+      m.cy = m.h / 2 + (stageH * (upright ? FLOOR_TALL.y : (l.y ?? 0)) * f) / 100;
+      m.tilt = upright ? FLOOR_TALL.tiltDeg : FLOOR_TILT_DEG;
+      const band = layerRefs.current[LAYERS.findIndex((x) => x.sweep)];
+      if (band) sweepEndRef.current = sweepScrollEnd(m.w, m.h, spot(band));
       floor.setPlane({
         tileW: floorTileW(window.innerWidth),
         tileD: floorTileD(window.innerWidth),
         planeH: (stageW * FLOOR_PLANE_W_PCT * f) / 100 / FLOOR_PLANE_AR,
+        tiltDeg: m.tilt,
       });
       for (const [id, plate] of plates) {
         const el = elOf(id);
@@ -1015,6 +1049,8 @@ export default function Hero() {
       }
       const lampEl = halo && elOf(halo.id);
       if (lampEl) floor.setLamp(spot(lampEl));
+      // Upright, the scene hangs off the hero's own box, and the sky does not.
+      floor.setPan(m.panX, m.panY + scene.offsetTop);
       floor.resize();
       applyFloorCamera();
     };
@@ -1105,7 +1141,13 @@ export default function Hero() {
         const panY = aimOffY * rest * centring - aimOffY * now;
         const pan = `translate3d(${panX.toFixed(2)}px, ${panY.toFixed(2)}px, 0)`;
         for (const el of [scene, farRef.current, nearRef.current]) if (el) el.style.transform = pan;
-        floorRef.current?.setPan(panX, panY);
+        /* Upright, the brain hangs so high that following it tips the floor
+           out of the frame. The colour under the floor goes with it. */
+        const upright = stageRef.current.h > stageRef.current.w;
+        if (groundRef.current) groundRef.current.style.transform = upright ? `translateY(${panY.toFixed(1)}px)` : '';
+        stageRef.current.panX = panX;
+        stageRef.current.panY = panY;
+        floorRef.current?.setPan(panX, panY + scene.offsetTop);
       }
 
       layers.forEach((el, i) => {
@@ -1170,14 +1212,14 @@ export default function Hero() {
       /* ---- floor flow --------------------------------------------------
        * The camera's travel, converted into distance along the ground and
        * spent on the pattern rather than on the plane. dz is measured
-       * straight into the screen; the surface runs at FLOOR_TILT to that,
+       * straight into the screen; the surface runs at the tilt to that,
        * so a dz of camera travel is dz / sin(tilt) of ground covered.
        * Positive moves the tiles toward the viewer, which is what the
        * ground does when you advance over it.
        * Handed to the ground renderer as a plain distance: it is a term in
        * the shader's phase, so there is no pattern to re-tile, no mask to
        * rebuild and nothing to wrap. */
-      floorRef.current?.setFlow(dz / Math.sin(FLOOR_TILT));
+      floorRef.current?.setFlow(dz / Math.sin((stageRef.current.tilt * Math.PI) / 180));
 
       /* Linear in the RAW scroll fraction, not the eased dolly: the light is
          reporting how far through the section you are, and a reading that
@@ -1310,7 +1352,7 @@ export default function Hero() {
       entrance?.kill();
       for (const plate of platesRef.current.values()) plate.set({ seen: 1 });
       window.removeEventListener('resize', measureAim);
-      for (const el of [sceneRef.current, farRef.current, nearRef.current]) if (el) el.style.transform = '';
+      for (const el of [sceneRef.current, farRef.current, nearRef.current, groundRef.current]) if (el) el.style.transform = '';
       if (canHover && scene) {
         window.removeEventListener('pointermove', onPointerMove);
         gsap.ticker.remove(lookTick);
@@ -1326,7 +1368,7 @@ export default function Hero() {
       ref={(el) => {
         layerRefs.current[i] = el;
       }}
-      className={`hl${l.kind === 'floor' ? ' hl-ground' : ''}${l.kind === 'spark' ? ' hl-mote' : ''}`}
+      className={`hl${l.kind === 'floor' ? ' hl-ground' : ''}${l.kind === 'spark' ? ' hl-mote' : ''}${l.inkReach ? ' hl-hand' : ''}`}
       /* The ground covers the frame instead of occupying a box
          in it: it is drawn per pixel, so its extent is the
          viewport, and it needs no width, no aspect and no
@@ -1365,6 +1407,7 @@ export default function Hero() {
          of the blanket promotion below. */
       data-kind={l.kind === 'floor' ? 'floor' : undefined}
       data-track={l.track}
+      data-tall={l.tall ? l.id : undefined}
       data-near={l.fray ? frayGain(l.z).toFixed(3) : undefined}
       data-band={l.kind === 'spark' ? l.band : undefined}
       data-proj={l.kind === 'spark' ? f.toFixed(4) : undefined}
@@ -1417,7 +1460,7 @@ export default function Hero() {
             className={`hl-art${l.idle ? ` idle-${l.idle}` : ''}${l.fade ? ' hl-fade' : ''}`}
             style={l.fade ? ({ '--hl-fade': `${l.fade}%` } as CSSProperties) : undefined}
           >
-            <HeroAsciiArt src={l.ascii} srcLight={l.asciiLight} seed={i + 1} variant={l.render ?? 'ascii'} ink={l.ink} tone={l.tone} toneLight={l.toneLight} churn={churnForDepth(l.z)} glitch={l.glitch} fray={l.fray} onSweep={l.sweep ? onSweep : undefined} sweepBand={l.sweep ? SWEEP_BAND : undefined} frames={l.frames} frameCols={l.frameCols} onFrames={onFramesFor.get(l.id)} />
+            <HeroAsciiArt src={l.ascii} srcLight={l.asciiLight} seed={i + 1} variant={l.render ?? 'ascii'} ink={l.ink} tone={l.tone} toneLight={l.toneLight} churn={churnForDepth(l.z)} glitch={l.glitch} fray={l.fray} onSweep={l.sweep ? onSweep : undefined} sweepBand={l.sweep ? SWEEP_BAND : undefined} minCols={l.minCols} frames={l.frames} frameCols={l.frameCols} onFrames={onFramesFor.get(l.id)} />
           </div>
         )}
         {l.mask && l.kind !== 'spark' && (
@@ -1444,7 +1487,7 @@ export default function Hero() {
       <section className="hero">
         <div className="hero-canvas" aria-hidden="true">
           <Field mode="hide" tone="sky" scale={1.45} seed={HERO_SEED} onPaint={onSky} />
-          <div className="hero-ground" />
+          <div ref={groundRef} className="hero-ground" />
           {/* A scene is its own blending group, so a layer inside it cannot see
               the sky. The inverting layers hang in two more, and the whole of
               each blends: the far one under the floor, the near one over all. */}
@@ -1613,9 +1656,39 @@ export default function Hero() {
         .hero-scene-invert .hl-mote {
           mix-blend-mode: difference;
         }
-        @media (max-width: 640px) {
+        /* UPRIGHT: phones, tablets held tall, tall windows. The stage is half
+           as wide again as the screen and the figures are placed for it, see
+           uprightRules(). The hands have no side to reach in from and stay
+           out. */
+        @media (orientation: portrait) {
           .hero-scene {
-            --stageW: min(96vw, 120vh);
+            /* The room between the intro line and the name. All of it hangs
+               from this, so the creatures stand just above the name on a
+               short phone and a long one. */
+            --head: 5.5rem;
+            --foot: calc(31vw + 6rem);
+            --room: calc(100vh - var(--head) - var(--foot));
+            --stageW: min(150vw, var(--room) * 1.2);
+            --stageH: calc(var(--room) * 0.7236);
+            --drop: calc(var(--head) + var(--room) * 0.75 - 50vh);
+            top: var(--drop);
+            bottom: calc(var(--drop) * -1);
+          }
+          ${uprightRules()}
+          .hl-hand {
+            display: none;
+          }
+          /* He stands across the brain here, in the same ink, so he turns
+             over against it as the sparks do. */
+          .hero-scene-invert .hl[data-tall='devil'] {
+            mix-blend-mode: difference;
+          }
+        }
+        /* The name is one line again. */
+        @media (orientation: portrait) and (min-width: 641px) {
+          .hero-scene {
+            --head: 4.5rem;
+            --foot: calc(13vw + 1.5rem);
           }
         }
         .hl {
@@ -1887,18 +1960,28 @@ export default function Hero() {
            tiles and the name and nav sit on dark ones. The top is shaded for
            the intro line, as in the footer: pale words on the dark. */
         .hero-foot {
+          --foot-from: 64%;
+          --foot-to: 81%;
           position: absolute;
           inset: 0;
           background:
             linear-gradient(rgba(29, 28, 24, 0.86) 3rem, transparent 13rem),
-            linear-gradient(transparent 64%, rgba(29, 28, 24, 0.86) 81%, #1d1c18);
+            linear-gradient(transparent var(--foot-from), rgba(29, 28, 24, 0.86) var(--foot-to), #1d1c18);
           pointer-events: none;
         }
         /* The same two shades by night, in the brown of the page. */
         :root[data-theme='dark'] .hero-foot {
           background:
             linear-gradient(rgba(38, 22, 13, 0.86) 3rem, transparent 13rem),
-            linear-gradient(transparent 64%, rgba(38, 22, 13, 0.86) 81%, #26160d);
+            linear-gradient(transparent var(--foot-from), rgba(38, 22, 13, 0.86) var(--foot-to), #26160d);
+        }
+        /* On an upright tablet the name is low and the creatures stand right
+           above it, so the dark waits for the name. */
+        @media (orientation: portrait) and (min-width: 641px) {
+          .hero-foot {
+            --foot-from: 80%;
+            --foot-to: 91%;
+          }
         }
         .hero-tagline {
           position: absolute;

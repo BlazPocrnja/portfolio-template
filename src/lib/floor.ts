@@ -261,10 +261,15 @@ function compile(gl: WebGLRenderingContext, type: number, src: string) {
 
 export function createFloor(canvas: HTMLCanvasElement, options: FloorOptions) {
   const { perspective: P, z: Z, tiltDeg, planeH } = options;
-  const tilt = (tiltDeg * Math.PI) / 180;
-  const A = P * Math.cos(tilt);
   const B = P - Z;
-  const sin = Math.sin(tilt);
+  let A = 0;
+  let sin = 1;
+  function lay(deg: number) {
+    const tilt = (deg * Math.PI) / 180;
+    A = P * Math.cos(tilt);
+    sin = Math.sin(tilt);
+  }
+  lay(tiltDeg);
 
   let gl: WebGLRenderingContext | null = null;
   let prog: WebGLProgram | null = null;
@@ -420,8 +425,6 @@ export function createFloor(canvas: HTMLCanvasElement, options: FloorOptions) {
     }
     gl.uniform1f(uni.uP, P);
     gl.uniform1f(uni.uB, B);
-    gl.uniform1f(uni.uA, A);
-    gl.uniform1f(uni.uSin, sin);
     gl.uniform1i(uni.uSky, 0);
     // The sky is only as big as the frame; past its edge it folds back.
     skyTex = texture(0, gl.MIRRORED_REPEAT);
@@ -476,6 +479,8 @@ export function createFloor(canvas: HTMLCanvasElement, options: FloorOptions) {
     if (!gl || !prog || lost || !bw || !bh) return;
     gl.uniform2f(uni.uOrigin, camera.ox, camera.oy);
     gl.uniform2f(uni.uCentre, camera.cx, camera.cy);
+    gl.uniform1f(uni.uA, A);
+    gl.uniform1f(uni.uSin, sin);
     gl.uniform1f(uni.uDpr, dpr);
     gl.uniform1f(uni.uCanvasH, bh);
     gl.uniform2f(uni.uTile, tile.w, tile.d);
@@ -539,7 +544,8 @@ export function createFloor(canvas: HTMLCanvasElement, options: FloorOptions) {
     supported: ok,
     resize,
     /** Plane geometry that depends on the stage size, so it moves on resize. */
-    setPlane(next: { tileW: number; tileD: number; planeH: number }) {
+    setPlane(next: { tileW: number; tileD: number; planeH: number; tiltDeg: number }) {
+      lay(next.tiltDeg);
       tile = { w: next.tileW, d: next.tileD };
       halfH = next.planeH / 2;
       schedule();
