@@ -125,6 +125,7 @@ One WebGL context paints every field on the page and skips the ones off screen. 
 
 ## 5. Components
 
+- **Loading screen** (`Preloader.tsx`): the name rises on the page's own still grain, then the board lifts away in one piece. Theme tokens only, no colours or effects of its own.
 - **Page band** (`PageBand.astro`): a subpage opens with its title at the foot of a full-width field, back link at the top.
 - **Index list** (`ProjectsList.tsx`): titles sit on their own rules and swing from margin to margin, with dates at the open end. An ember field wipes up behind the row under the pointer or focus. The preview card stays at the open end and never covers its own title.
 - **Art wall** (`ArtGallery.tsx`): uncropped masonry. At rest each piece is a single tone multiplied into the ground; hover brings the colour.

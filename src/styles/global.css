@@ -30,7 +30,7 @@
   /* Semantic z-index scale for the fixed/overlay layers. Ordering (not the
      raw numbers) is the contract: preview card < intro curtain < fixed
      chrome < scroll UI < cursor. Values inside a component's own stacking
-     context (e.g. Preloader's panels at 1/2/3) stay local and unscaled. */
+     context stay local and unscaled. */
   --z-preview: 50; /* cursor-following project preview card */
   --z-preloader: 200; /* intro curtain */
   --z-chrome: 300; /* fixed UI chrome (theme toggle) */
@@ -132,7 +132,7 @@ html[data-theme='dark'] {
 
 /* Preloader.tsx's curtain only animates out of the way via a React effect
    (runs after first paint), so on a repeat visit / reduced motion there'd
-   otherwise be one painted frame of the solid accent-colored curtain before
+   otherwise be one painted frame of the opaque curtain before
    React hides it. The attribute is set synchronously in Layout.astro's head
    script, ahead of any paint; the attribute selector's specificity beats
    the component's own `.preloader` rule regardless of source order. */

@@ -48,7 +48,7 @@ const {
       // are opaque and only get animated out of the way by a React effect,
       // which runs after first paint. Without deciding synchronously here,
       // before any paint, the browser would still paint one frame of the
-      // solid accent-colored curtain before React hydrates and hides it.
+      // opaque curtain before React hydrates and hides it.
       //
       // Whether it plays at all is keyed off `hero-in-view` (kept live by
       // an IntersectionObserver in Hero.tsx): reloading while any part of

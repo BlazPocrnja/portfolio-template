@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { gsap } from '@/lib/gsap';
 import { getLenis } from '@/lib/lenis';
+import Field from './Field';
 
 /**
- * Full-screen intro that reveals the site name letter-by-letter, holds
- * briefly, then wipes away with a two-panel transition to expose the hero.
+ * Full-screen intro: the site name rises letter-by-letter on the page's own
+ * wood grain, holds briefly, then the whole board lifts away to expose the
+ * page. Every colour is a theme token, so it follows the theme and any
+ * palette swap.
  * Replays on every reload for as long as the hero is still on screen
  * (tracked by Hero.tsx's IntersectionObserver into `hero-in-view`) and skips
  * itself once the page has been scrolled past the hero, or for users who
@@ -12,8 +15,7 @@ import { getLenis } from '@/lib/lenis';
  */
 export default function Preloader() {
   const rootRef = useRef<HTMLDivElement>(null);
-  const panelDarkRef = useRef<HTMLDivElement>(null);
-  const panelAccentRef = useRef<HTMLDivElement>(null);
+  const nameRef = useRef<HTMLDivElement>(null);
   // Layout.astro's inline head script sets this synchronously, before first
   // paint, so a skipped run never mounts (or paints) the curtain at all —
   // reading it here (instead of only deciding in an effect, which runs
@@ -36,12 +38,14 @@ export default function Preloader() {
     const tl = gsap.timeline({
       delay: 0.2,
       onComplete: () => {
+        if (rootRef.current) rootRef.current.style.display = 'none';
         document.documentElement.style.overflow = '';
         getLenis()?.start();
       },
     });
 
     tl.set(letters ?? [], { yPercent: 110 })
+      .set(nameRef.current, { visibility: 'visible' })
       .to(letters ?? [], {
         yPercent: 0,
         duration: 0.9,
@@ -49,21 +53,7 @@ export default function Preloader() {
         stagger: 0.035,
       })
       .to({}, { duration: 0.5 }) // hold
-      .to(
-        panelDarkRef.current,
-        { yPercent: -100, duration: 0.8, ease: 'power3.inOut' },
-        '+=0'
-      )
-      .to(
-        panelAccentRef.current,
-        { yPercent: -100, duration: 0.8, ease: 'power3.inOut' },
-        '<0.08'
-      )
-      .to(
-        rootRef.current,
-        { autoAlpha: 0, duration: 0.2 },
-        '<0.4'
-      );
+      .to(rootRef.current, { yPercent: -100, duration: 0.8, ease: 'power3.inOut' });
 
     return () => {
       tl.kill();
@@ -76,15 +66,14 @@ export default function Preloader() {
 
   return (
     <div ref={rootRef} className="preloader" aria-hidden="true">
-      <div className="preloader-name">
+      <Field mode="cerused" />
+      <div ref={nameRef} className="preloader-name">
         {name.split('').map((ch, i) => (
           <span className="pre-letter-wrap" key={i}>
             <span className="pre-letter">{ch === ' ' ? '\u00A0' : ch}</span>
           </span>
         ))}
       </div>
-      <div ref={panelDarkRef} className="preloader-panel panel-dark" />
-      <div ref={panelAccentRef} className="preloader-panel panel-accent" />
 
       <style>{`
         .preloader {
@@ -94,28 +83,24 @@ export default function Preloader() {
           display: flex;
           align-items: center;
           justify-content: center;
-          background: var(--under);
-          /* Each theme in its own colours. By day: the page's olive board with
-             the name in brown, lifting off a sheet of the same brown. */
-          --sheet: var(--bg);
-          --under: var(--loud);
+          background: var(--bg);
+          will-change: transform;
         }
-        /* By night: the pale name on a sheet of burnt orange, lifting off the soot. */
-        :root[data-theme='dark'] .preloader {
-          --loud: var(--pale);
-          --sheet: #b83d0d;
-          --under: var(--bg);
-        }
+        /* Hidden until the script has the letters in place to rise. */
         .preloader-name {
           position: relative;
-          z-index: 3;
+          visibility: hidden;
           display: flex;
           font-family: var(--font-display);
           font-size: clamp(2rem, 7vw, 6rem);
           font-weight: 800;
           line-height: 1;
           text-transform: uppercase;
-          color: var(--loud);
+          /* Quieter than a title, so it sits back into the wood. */
+          color: var(--fg-dim);
+        }
+        :root[data-theme='dark'] .preloader-name {
+          color: var(--fg);
         }
         .pre-letter-wrap {
           overflow: hidden;
@@ -125,19 +110,6 @@ export default function Preloader() {
         .pre-letter {
           display: inline-block;
           will-change: transform;
-        }
-        .preloader-panel {
-          position: fixed;
-          inset: 0;
-          will-change: transform;
-        }
-        .panel-dark {
-          background: var(--under);
-          z-index: 1;
-        }
-        .panel-accent {
-          background: var(--sheet);
-          z-index: 2;
         }
       `}</style>
     </div>
