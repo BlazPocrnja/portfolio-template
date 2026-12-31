@@ -180,6 +180,9 @@ interface SceneLayer {
   glitch?: boolean; // 'cross' layers only: dresses this layer's cursor patch in the accent instead of merely brightening it (see HeroAsciiArt's `glitch`)
   maskLight?: string; // alternate mask swapped in under the light theme
   toneLight?: string; // fill for the light-theme variant
+  /** Printed by difference, so it turns over against whatever is behind it:
+   *  'far' against the sky alone, under the floor; 'near' against everything. */
+  invert?: 'far' | 'near';
   idle?: 'float' | 'float-b' | 'float-c' | 'hands'; // idle-animation role
   /* Paint slot, when it must differ from `z`. The stack is sorted by depth,
    * which is right for everything that flies at the camera together — but
@@ -197,9 +200,6 @@ interface SceneLayer {
   /** The still this layer should be wearing as it passes the camera — the
    *  top of its gesture. Chosen off the sheet, not guessed; see THE FLYBY. */
   peakFrame?: number;
-  /** An atlas on the same grid as `ascii` marking one part of the figure to
-   *  shade faintly in its own ink, light theme only. The devil's flame. */
-  tint?: string;
   /** Ties this layer's horizontal place to the hand on that side, so it
    *  keeps its PROPORTION of the centre-to-hand span as the frame widens.
    *  The hand itself is the case where that proportion is 1. See handSpan(). */
@@ -238,7 +238,7 @@ const BASE_LAYERS: SceneLayer[] = [
      subtle here is the DEPTH, not a smaller number. It sits at the back of
      the box, so frayGain hands it about a third of the hands' intensity at
      rest, and winds up past theirs as the dolly brings it to the camera. */
-  { id: 'brain', z: -890, w: 26, ar: 460 / 689, y: -11, ascii: '/hero/brain.png', render: 'dither', fray: 0.12, idle: 'float', goneZ: BRAIN_GONE_Z },
+  { id: 'brain', z: -890, w: 26, ar: 460 / 689, y: -11, ascii: '/hero/brain.png', render: 'dither', tone: 'var(--invert-ink)', invert: 'near', fray: 0.12, idle: 'float', goneZ: BRAIN_GONE_Z },
   /* far mountains: the twin-peak/valley motif from beside the candles, used
      whole as one formation directly behind the brain. Width matches the
      frieze (w:96, x:0) so both share the same left/right edges — reads as
@@ -267,12 +267,12 @@ const BASE_LAYERS: SceneLayer[] = [
      At 240 the solid part of the range runs past both screen edges on every
      viewport from a phone to a 3440-wide ultrawide, so the dissolve, and
      the art's own ends, always happen off-screen. */
-  { id: 'mountains', z: -980, w: 240, ar: 1550 / 345, x: 0, y: 5, ascii: '/hero/mountains.png', render: 'cross', ink: 0.24, dolly: 0.09, fade: 12 },
+  { id: 'mountains', z: -980, w: 240, ar: 1550 / 345, x: 0, y: 5, ascii: '/hero/mountains.png', render: 'cross', ink: 0.32, tone: 'var(--invert-ink)', invert: 'far', dolly: 0.09, fade: 12 },
   /* Inks near full: the frieze is hairline cloud linework, and a screen
      that averages hairlines into 6px cells lands them mid-ramp — at the
      shared strength the whole band greyed out and stopped holding the top
      of the scene. */
-  { id: 'clouds', z: -770, sweep: true, w: 96, ar: 3958 / 1005, y: -31, ascii: '/hero/clouds-ink.png', render: 'cross', ink: 0.95 },
+  { id: 'clouds', z: -770, sweep: true, w: 96, ar: 3958 / 1005, y: -31, ascii: '/hero/clouds-ink.png', render: 'cross', ink: 0.95, tone: 'var(--invert-ink)', invert: 'near' },
   /* `w` and `ar` move together (170/1.6 -> 340/3.2), which doubles the
      plane's WIDTH and leaves its depth untouched: the element's height in
      layout px, and therefore the z range it spans and where its near edge
@@ -345,7 +345,7 @@ const BASE_LAYERS: SceneLayer[] = [
      The flame reaches out to the right, into the gap between him and the
      brain — it needs no more box than the staff and snakes already claimed,
      which is why the crop did not have to widen for it. */
-  { id: 'devil', z: -250, track: 'left', w: 16, ar: 555 / 947, x: -24, y: 6.93, ascii: '/hero/devil-anim.png', asciiLight: '/hero/devil-anim-ink.png', tint: '/hero/devil-anim-flame.png', frames: 20, frameCols: 6, peakFrame: 11, render: 'dither', tone: 'color-mix(in srgb, var(--fg) 74%, var(--bg))', toneLight: 'var(--fg)', fray: 0.12, idle: 'float-b' },
+  { id: 'devil', z: -250, track: 'left', w: 16, ar: 555 / 947, x: -24, y: 6.93, ascii: '/hero/devil-anim.png', frames: 20, frameCols: 6, peakFrame: 11, render: 'dither', tone: 'var(--invert-ink)', invert: 'near', fray: 0.12, idle: 'float-b' },
   /* The second atlas: the bird beats its wings, twice, as the camera comes
      for it. Its box grew far more than the devil's did (19 -> 23.25 wide, and
      a 1.24 aspect where the still was 1.09) and that is not a change of
@@ -363,9 +363,10 @@ const BASE_LAYERS: SceneLayer[] = [
      The feet land on the same row in all twenty frames, so the bird never
      wanders inside the box; only the wings move, which is the whole point of
      cropping to the union rather than per frame.
-     `asciiLight` is not optional on either creature. The dark theme's plate
-     marks what is LIT, so in dark ink it is a photographic negative. */
-  { id: 'cockatrice', z: -490, track: 'right', w: 23.25, ar: 700 / 564, x: 19.08, y: 9.76, ascii: '/hero/cockatrice-anim.png', asciiLight: '/hero/cockatrice-anim-ink.png', frames: 20, frameCols: 4, peakFrame: 17, render: 'dither', tone: 'color-mix(in srgb, var(--fg) 82%, var(--bg))', toneLight: 'var(--fg)', fray: 0.12, idle: 'float-c' },
+     Both creatures wear the plate that marks what is LIT, in both themes:
+     inverted against the sky they print pale, and the plate that marks the
+     shadows would make them photographic negatives. */
+  { id: 'cockatrice', z: -490, track: 'right', w: 23.25, ar: 700 / 564, x: 19.08, y: 9.76, ascii: '/hero/cockatrice-anim.png', frames: 20, frameCols: 4, peakFrame: 17, render: 'dither', tone: 'var(--invert-ink)', invert: 'near', fray: 0.12, idle: 'float-c' },
   /* hands: one shared near-camera plane — first-person hands entering from
      the wings, at the framing the dithered exports were authored for. `ar`
      is the files' own 375x500 and MUST track it; the earlier photo cutouts
@@ -387,9 +388,11 @@ const BASE_LAYERS: SceneLayer[] = [
      the plate starts dropping dots and marks scatter through it. On these
      plates that is the falling-off tone at the edge of the light, which on
      a photographic dither is the only edge there is — the shadow side of a
-     hand has no outline, it just thins to nothing. */
-  { id: 'hand-left', z: -70, track: 'left', inkReach: 0.4811, w: 44, ar: 375 / 500, x: -50, y: 20, rot: -6, ascii: '/hero/hand-left.png', render: 'dither', ink: 0.85, fray: 0.12, idle: 'hands' },
-  { id: 'hand-right', z: -70, track: 'right', inkReach: 0.4682, w: 44, ar: 375 / 500, x: 50, y: 10, rot: 4, ascii: '/hero/hand-right.png', render: 'dither', ink: 0.85, fray: 0.12, idle: 'hands' },
+     hand has no outline, it just thins to nothing.
+     The mountains, the brain, the candle frieze, the creatures and the
+     hands all invert what they cover. */
+  { id: 'hand-left', z: -70, track: 'left', inkReach: 0.4811, w: 44, ar: 375 / 500, x: -50, y: 20, rot: -6, ascii: '/hero/hand-left.png', render: 'dither', ink: 0.85, tone: 'var(--invert-ink)', invert: 'near', fray: 0.12, idle: 'hands' },
+  { id: 'hand-right', z: -70, track: 'right', inkReach: 0.4682, w: 44, ar: 375 / 500, x: 50, y: 10, rot: 4, ascii: '/hero/hand-right.png', render: 'dither', ink: 0.85, tone: 'var(--invert-ink)', invert: 'near', fray: 0.12, idle: 'hands' },
 ];
 
 /* Depth-scattered particles: ink sparkles + glowing lights (some accent,
@@ -435,8 +438,8 @@ const SPARKS: SceneLayer[] = [];
     if (SPARKS.some((s) => Math.hypot(s.x! - x, (s.y! - y) * 0.625) < 10)) continue;
     // no rotation — the marks are axis-aligned by construction, and turning
     // one off its grid is what would make it read as a drawn star again.
-    // all lights glow uncolored (bone in dark, ink in light) — the accent
-    // belongs to the big ember glow alone
+    // all of them wear the inverting ink, lit or not — the accent belongs to
+    // the big ember glow alone
     SPARKS.push({
       id: `spark-${SPARKS.length}`, z, w, ar: 1, x, y, op, dur, delay,
       // rhythm from the INDEX, not the rng: the three fields each start on a
@@ -446,8 +449,8 @@ const SPARKS: SceneLayer[] = [];
       band: 0,
       kind: 'spark', spark: light ? 'light' : 'star',
       mask: SPARK_GLYPHS[glyph],
-      tone: 'color-mix(in srgb, var(--fg) 85%, var(--bg))',
-      lightc: 'var(--fg)',
+      tone: 'color-mix(in srgb, var(--invert-ink) 85%, transparent)',
+      lightc: 'var(--invert-ink)',
     });
   }
 }
@@ -482,8 +485,8 @@ const SPARKS: SceneLayer[] = [];
       band: 1,
       kind: 'spark', spark: light ? 'light' : 'star',
       mask: SPARK_GLYPHS[glyph],
-      tone: 'color-mix(in srgb, var(--fg) 70%, var(--bg))',
-      lightc: 'var(--fg)',
+      tone: 'color-mix(in srgb, var(--invert-ink) 70%, transparent)',
+      lightc: 'var(--invert-ink)',
     });
   }
   SPARKS.push(...deep);
@@ -516,12 +519,17 @@ const SPARKS: SceneLayer[] = [];
       band: 2,
       kind: 'spark', spark: light ? 'light' : 'star',
       mask: SPARK_GLYPHS[glyph],
-      tone: 'color-mix(in srgb, var(--fg) 60%, var(--bg))',
-      lightc: 'var(--fg)',
+      tone: 'color-mix(in srgb, var(--invert-ink) 60%, transparent)',
+      lightc: 'var(--invert-ink)',
     });
   }
   SPARKS.push(...dust);
 }
+
+/* The sparks invert too. The floor hides what lies past it, so those go under
+ * it with the mountains and the rest in front with the figures. */
+const FLOOR_ORDER = BASE_LAYERS.find((l) => l.kind === 'floor')!.order!;
+for (const s of SPARKS) s.invert = s.z < FLOOR_ORDER ? 'far' : 'near';
 
 /* Back-to-front by depth — DOM order is paint order. */
 const LAYERS: SceneLayer[] = [...BASE_LAYERS, ...SPARKS].sort(
@@ -610,15 +618,6 @@ function flybyFrame(zNow: number, restZ: number, frames: number, peak: number) {
       : // exit: peak -> last frame across what is left of the kill fade
         peak + ((frames - 1 - peak) * (zNow - pz)) / (FLYBY_END_Z - pz);
   return Math.max(0, Math.min(frames - 1, Math.round(t)));
-}
-
-/* AIR. The burnt haze behind the creatures is distance, so it thins as
- * they come: all of it where they rest, HAZE_NEAR of it by the flyby's peak,
- * nothing once they have gone by. */
-const HAZE_NEAR = 0.15;
-function hazeAt(zNow: number, restZ: number) {
-  const t = (zNow - restZ) / (peakZ(restZ) - restZ);
-  return Math.max(0, Math.min(1, 1 - t * (1 - HAZE_NEAR)));
 }
 
 /* How hard the fray runs, as a function of how near the camera a layer
@@ -795,25 +794,14 @@ const HERO_SEED = 7;
 
 const CONTENT_FADE_END = 0.12; // hero tagline/name/nav are gone by this fraction
 
-/** Masks a box by one frame of a layer's atlas, less the same frame of `cut`. */
-function sheetMask(l: { frames?: number; frameCols?: number }, src: string, cut?: string): CSSProperties {
-  const cols = l.frameCols ?? l.frames ?? 1;
-  const image = cut ? `url(${src}), url(${cut})` : `url(${src})`;
-  const size = `${cols * 100}% ${Math.ceil((l.frames ?? 1) / cols) * 100}%`;
-  return {
-    WebkitMaskImage: image,
-    maskImage: image,
-    WebkitMaskSize: size,
-    maskSize: size,
-    ...(cut ? { maskComposite: 'subtract' } : null),
-  };
-}
-
 export default function Hero() {
   const taglineRef = useRef<HTMLDivElement>(null);
   const scrollWrapRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<HTMLDivElement>(null);
+  /* The inverting layers, behind the scene and in front of it. Same camera. */
+  const farRef = useRef<HTMLDivElement>(null);
+  const nearRef = useRef<HTMLDivElement>(null);
   const layerRefs = useRef<Array<HTMLDivElement | null>>([]);
   const floorCanvasRef = useRef<HTMLCanvasElement>(null);
   const stageProbeRef = useRef<HTMLDivElement>(null);
@@ -840,19 +828,7 @@ export default function Hero() {
           framesRef.current.delete(l.id);
           return;
         }
-        const cols = l.frameCols ?? l.frames!;
-        const rows = Math.ceil(l.frames! / cols);
-        framesRef.current.set(l.id, (frame) => {
-          set(frame);
-          // What is laid behind the linework wears the same still as it.
-          const pos = `${((frame % cols) / Math.max(1, cols - 1)) * 100}% ${(Math.floor(frame / cols) / Math.max(1, rows - 1)) * 100}%`;
-          sceneRef.current?.querySelectorAll<HTMLElement>(`[data-behind="${l.id}"]`).forEach((el) => {
-            if (el.dataset.pos === pos) return;
-            el.dataset.pos = pos;
-            el.style.setProperty('-webkit-mask-position', pos);
-            el.style.maskPosition = pos;
-          });
-        });
+        framesRef.current.set(l.id, set);
       });
     }
     return m;
@@ -931,8 +907,9 @@ export default function Hero() {
    * Math.random, not the seeded sprng: the seed exists to keep hydration
    * stable, and by now hydration is long done. */
   useEffect(() => {
-    const scene = sceneRef.current;
-    if (!scene) return;
+    // Their common parent: the stars are split between the scenes.
+    const canvas = sceneRef.current?.parentElement;
+    if (!canvas) return;
     function onIteration(e: AnimationEvent) {
       const mark = e.target;
       // Lit stars carry a glow element animating on the same cycle; keying off
@@ -948,8 +925,8 @@ export default function Hero() {
       hl.style.left = `calc(50% + var(--stageW) * ${((x * projection) / 100).toFixed(4)})`;
       hl.style.top = `calc(50% + var(--stageH) * ${((y * projection) / 100).toFixed(4)})`;
     }
-    scene.addEventListener('animationiteration', onIteration);
-    return () => scene.removeEventListener('animationiteration', onIteration);
+    canvas.addEventListener('animationiteration', onIteration);
+    return () => canvas.removeEventListener('animationiteration', onIteration);
   }, []);
 
   /* The ground, and the stage numbers it is driven by. Kept apart from the
@@ -1049,7 +1026,7 @@ export default function Hero() {
 
     /* Last value written per layer, so the loop below can tell a real change
        from a re-statement of what is already there. */
-    const state = layers.map(() => ({ tf: '', op: '', vis: '', haze: '' }));
+    const state = layers.map(() => ({ tf: '', op: '', vis: '' }));
 
     const update = (p: number) => {
       // exponent > 1 makes the camera accelerate through the scroll — the
@@ -1079,7 +1056,8 @@ export default function Hero() {
         const centring = 1 - pe;
         const panX = aimOffX * rest * centring - aimOffX * now;
         const panY = aimOffY * rest * centring - aimOffY * now;
-        scene.style.transform = `translate3d(${panX.toFixed(2)}px, ${panY.toFixed(2)}px, 0)`;
+        const pan = `translate3d(${panX.toFixed(2)}px, ${panY.toFixed(2)}px, 0)`;
+        for (const el of [scene, farRef.current, nearRef.current]) if (el) el.style.transform = pan;
       }
 
       layers.forEach((el, i) => {
@@ -1132,13 +1110,6 @@ export default function Hero() {
            early-outs on a repeat, and only a CHANGE of frame costs anything
            — twenty rasterisations per animated layer across the whole
            dolly. */
-        if (l.frames && l.asciiLight) {
-          const haze = hazeAt(zNow, l.z).toFixed(2);
-          if (state[i].haze !== haze) {
-            state[i].haze = haze;
-            el.style.setProperty('--haze', haze);
-          }
-        }
         if (l.frames) framesRef.current.get(l.id)?.(flybyFrame(zNow, l.z, l.frames, l.peakFrame ?? 0));
       });
 
@@ -1260,7 +1231,7 @@ export default function Hero() {
       const next = `${(50 + look.x).toFixed(3)}% ${(50 + look.y).toFixed(3)}%`;
       if (next === lookOrigin) return;
       lookOrigin = next;
-      if (scene) scene.style.perspectiveOrigin = next;
+      for (const el of [scene, farRef.current, nearRef.current]) if (el) el.style.perspectiveOrigin = next;
       // The ground pivots on the same origin, so it has to hear about it.
       stageRef.current.lookX = look.x;
       stageRef.current.lookY = look.y;
@@ -1278,7 +1249,7 @@ export default function Hero() {
       trigger.kill();
       entrance?.kill();
       window.removeEventListener('resize', measureAim);
-      if (sceneRef.current) sceneRef.current.style.transform = '';
+      for (const el of [sceneRef.current, farRef.current, nearRef.current]) if (el) el.style.transform = '';
       if (canHover && scene) {
         window.removeEventListener('pointermove', onPointerMove);
         gsap.ticker.remove(lookTick);
@@ -1286,149 +1257,150 @@ export default function Hero() {
     };
   }, [tallHero, applyFloorCamera]);
 
+  const renderLayer = (l: SceneLayer, i: number) => {
+  const f = proj(l.z);
+  return (
+    <div
+      key={l.id}
+      ref={(el) => {
+        layerRefs.current[i] = el;
+      }}
+      className={`hl${l.kind === 'floor' ? ' hl-ground' : ''}${l.kind === 'spark' ? ' hl-mote' : ''}`}
+      /* The ground covers the frame instead of occupying a box
+         in it: it is drawn per pixel, so its extent is the
+         viewport, and it needs no width, no aspect and no
+         transform of its own. Every other layer is still a
+         plate hung at a depth. */
+      style={
+        l.kind === 'floor'
+          ? { opacity: l.op ?? 1 }
+          : {
+              width: `calc(var(--stageW) * ${((l.w! * f) / 100).toFixed(4)})`,
+              aspectRatio: `${l.ar}`,
+              /* An edge layer must NOT set `left` here. An inline
+                 declaration outranks every stylesheet rule, so
+                 leaving one meant the media query below could
+                 never win and the hands sat where the stage put
+                 them — mid-screen on an ultrawide. It publishes
+                 its two terms as custom properties instead and
+                 lets the cascade choose. Everything else is
+                 placed against the stage and nothing else. */
+              ...(l.track
+                ? ({ '--hx-k': `${spanCoeff(l).toFixed(4)}` } as CSSProperties)
+                : { left: `calc(50% + var(--stageW) * ${(((l.x ?? 0) * f) / 100).toFixed(4)})` }),
+              top: `calc(50% + var(--stageH) * ${(((l.y ?? 0) * f) / 100).toFixed(4)})`,
+              transform: layerTransform(l, l.z),
+              opacity: l.op ?? 1,
+            }
+      }
+      /* Both read back by the drift effect, which rewrites
+         left/top and needs this layer's own projection factor to
+         convert a stage-space position into one. */
+      /* Read by the dither renderer every tick — see frayGain.
+         Seeded here at the layer's RESTING depth so the static
+         scene (reduced motion, first paint) is already right. */
+      /* Only the floor needs naming: it is the one layer the
+         dolly never moves, and the only one that has to opt out
+         of the blanket promotion below. */
+      data-kind={l.kind === 'floor' ? 'floor' : undefined}
+      data-track={l.track}
+      data-near={l.fray ? frayGain(l.z).toFixed(3) : undefined}
+      data-band={l.kind === 'spark' ? l.band : undefined}
+      data-proj={l.kind === 'spark' ? f.toFixed(4) : undefined}
+    >
+      <div
+        className="hl-prop"
+        data-prop={l.id}
+        data-spark={l.kind === 'spark' ? '' : undefined}
+        data-flick={l.kind === 'spark' ? l.flick : undefined}
+      >
+        {l.kind === 'spark' && (
+          <>
+            {/* A lit particle is the same MARK as a dark one, sat
+                on a bloom its own size — not a soft blob. The
+                glyph has to stay legible or the sky goes back to
+                being lens flares. Both children share one
+                duration/delay so the bloom blinks with its mark
+                rather than beating against it. */}
+            {l.spark === 'light' && (
+              <div
+                className="hl-light"
+                style={{
+                  animationDuration: `${l.dur}s`,
+                  animationDelay: `${l.delay}s`,
+                  ...({ '--lightc': l.lightc } as CSSProperties),
+                }}
+              />
+            )}
+            <div
+              className="hl-ink hl-spark"
+              style={{
+                backgroundColor: l.spark === 'light' ? l.lightc : l.tone,
+                WebkitMaskImage: l.mask,
+                maskImage: l.mask,
+                animationDuration: `${l.dur}s`,
+                animationDelay: `${l.delay}s`,
+              }}
+            />
+          </>
+        )}
+        {l.kind === 'interior' && (
+          <div className="hl-interior">
+            <div className="hl-glow" />
+          </div>
+        )}
+        {l.kind === 'halo' && <div className="hl-halo" />}
+        {l.kind === 'floor' && <canvas ref={floorCanvasRef} className="hl-floor" aria-hidden="true" />}
+        {l.ascii && (
+          <div
+            className={`hl-art${l.idle ? ` idle-${l.idle}` : ''}${l.fade ? ' hl-fade' : ''}`}
+            style={l.fade ? ({ '--hl-fade': `${l.fade}%` } as CSSProperties) : undefined}
+          >
+            <HeroAsciiArt src={l.ascii} srcLight={l.asciiLight} seed={i + 1} variant={l.render ?? 'ascii'} ink={l.ink} tone={l.tone} toneLight={l.toneLight} churn={churnForDepth(l.z)} glitch={l.glitch} fray={l.fray} onSweep={l.sweep ? onSweep : undefined} sweepBand={l.sweep ? SWEEP_BAND : undefined} frames={l.frames} frameCols={l.frameCols} onFrames={onFramesFor.get(l.id)} />
+          </div>
+        )}
+        {l.mask && l.kind !== 'spark' && (
+          <div className={`hl-art${l.idle ? ` idle-${l.idle}` : ''}`}>
+            <div
+              className={`hl-ink${l.maskLight ? ' theme-dark-only' : ''}`}
+              style={{ backgroundColor: l.tone, WebkitMaskImage: l.mask, maskImage: l.mask }}
+            />
+            {l.maskLight && (
+              <div
+                className="hl-ink theme-light-only"
+                style={{ backgroundColor: l.toneLight, WebkitMaskImage: l.maskLight, maskImage: l.maskLight }}
+              />
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+  };
+
   return (
     <div ref={scrollWrapRef} className={`hero-scroll-wrap${tallHero ? '' : ' is-compact'}`}>
       <section className="hero">
         <div className="hero-canvas" aria-hidden="true">
           <Field mode="hide" tone="sky" scale={1.45} seed={HERO_SEED} />
           <div className="hero-ground" />
+          {/* A scene is its own blending group, so a layer inside it cannot see
+              the sky. The inverting layers hang in two more, and the whole of
+              each blends: the far one under the floor, the near one over all. */}
+          <div ref={farRef} className="hero-scene hero-scene-invert">
+            {LAYERS.map((l, i) => (l.invert === 'far' ? renderLayer(l, i) : null))}
+          </div>
           <div ref={sceneRef} className="hero-scene">
             {/* --stageW/--stageH are min() expressions, which getComputedStyle
                 hands back unresolved, and the floor renderer needs them as
                 numbers. A zero-cost element that IS those two lengths is the
                 only way to read them that cannot drift from the CSS. */}
             <div ref={stageProbeRef} className="hero-stage-probe" />
-            {LAYERS.map((l, i) => {
-              const f = proj(l.z);
-              return (
-                <div
-                  key={l.id}
-                  ref={(el) => {
-                    layerRefs.current[i] = el;
-                  }}
-                  className={`hl${l.kind === 'floor' ? ' hl-ground' : ''}`}
-                  /* The ground covers the frame instead of occupying a box
-                     in it: it is drawn per pixel, so its extent is the
-                     viewport, and it needs no width, no aspect and no
-                     transform of its own. Every other layer is still a
-                     plate hung at a depth. */
-                  style={
-                    l.kind === 'floor'
-                      ? { opacity: l.op ?? 1 }
-                      : {
-                          width: `calc(var(--stageW) * ${((l.w! * f) / 100).toFixed(4)})`,
-                          aspectRatio: `${l.ar}`,
-                          /* An edge layer must NOT set `left` here. An inline
-                             declaration outranks every stylesheet rule, so
-                             leaving one meant the media query below could
-                             never win and the hands sat where the stage put
-                             them — mid-screen on an ultrawide. It publishes
-                             its two terms as custom properties instead and
-                             lets the cascade choose. Everything else is
-                             placed against the stage and nothing else. */
-                          ...(l.track
-                            ? ({ '--hx-k': `${spanCoeff(l).toFixed(4)}` } as CSSProperties)
-                            : { left: `calc(50% + var(--stageW) * ${(((l.x ?? 0) * f) / 100).toFixed(4)})` }),
-                          top: `calc(50% + var(--stageH) * ${(((l.y ?? 0) * f) / 100).toFixed(4)})`,
-                          transform: layerTransform(l, l.z),
-                          opacity: l.op ?? 1,
-                        }
-                  }
-                  /* Both read back by the drift effect, which rewrites
-                     left/top and needs this layer's own projection factor to
-                     convert a stage-space position into one. */
-                  /* Read by the dither renderer every tick — see frayGain.
-                     Seeded here at the layer's RESTING depth so the static
-                     scene (reduced motion, first paint) is already right. */
-                  /* Only the floor needs naming: it is the one layer the
-                     dolly never moves, and the only one that has to opt out
-                     of the blanket promotion below. */
-                  data-kind={l.kind === 'floor' ? 'floor' : undefined}
-                  data-track={l.track}
-                  data-near={l.fray ? frayGain(l.z).toFixed(3) : undefined}
-                  data-band={l.kind === 'spark' ? l.band : undefined}
-                  data-proj={l.kind === 'spark' ? f.toFixed(4) : undefined}
-                >
-                  <div
-                    className="hl-prop"
-                    data-prop={l.id}
-                    data-spark={l.kind === 'spark' ? '' : undefined}
-                    data-flick={l.kind === 'spark' ? l.flick : undefined}
-                  >
-                    {l.kind === 'spark' && (
-                      <>
-                        {/* A lit particle is the same MARK as a dark one, sat
-                            on a bloom its own size — not a soft blob. The
-                            glyph has to stay legible or the sky goes back to
-                            being lens flares. Both children share one
-                            duration/delay so the bloom blinks with its mark
-                            rather than beating against it. */}
-                        {l.spark === 'light' && (
-                          <div
-                            className="hl-light"
-                            style={{
-                              animationDuration: `${l.dur}s`,
-                              animationDelay: `${l.delay}s`,
-                              ...({ '--lightc': l.lightc } as CSSProperties),
-                            }}
-                          />
-                        )}
-                        <div
-                          className="hl-ink hl-spark"
-                          style={{
-                            backgroundColor: l.spark === 'light' ? l.lightc : l.tone,
-                            WebkitMaskImage: l.mask,
-                            maskImage: l.mask,
-                            animationDuration: `${l.dur}s`,
-                            animationDelay: `${l.delay}s`,
-                          }}
-                        />
-                      </>
-                    )}
-                    {l.kind === 'interior' && (
-                      <div className="hl-interior">
-                        <div className="hl-glow" />
-                      </div>
-                    )}
-                    {l.kind === 'halo' && <div className="hl-halo" />}
-                    {l.kind === 'floor' && <canvas ref={floorCanvasRef} className="hl-floor" aria-hidden="true" />}
-                    {l.ascii && (
-                      <div
-                        className={`hl-art${l.idle ? ` idle-${l.idle}` : ''}${l.fade ? ' hl-fade' : ''}`}
-                        style={l.fade ? ({ '--hl-fade': `${l.fade}%` } as CSSProperties) : undefined}
-                      >
-                        {/* A haze of the sky's burnt orange sits behind each creature, cut
-                            from its lit areas, so the brain stays the one pale
-                            thing in the scene. The flame is left out of it:
-                            that has its own shading. */}
-                        {l.frames && l.asciiLight && <div className="hl-back" data-behind={l.id} style={sheetMask(l, l.ascii, l.tint)} />}
-                        {/* By night the ink is the lit areas, so the haze has to
-                            fill the shadows as well to be seen at all. */}
-                        {l.frames && l.asciiLight && <div className="hl-back hl-back-night" data-behind={l.id} style={sheetMask(l, l.asciiLight, l.tint)} />}
-                        {l.frames && l.tint && <div className="hl-tint" data-behind={l.id} style={sheetMask(l, l.tint)} />}
-                        <HeroAsciiArt src={l.ascii} srcLight={l.asciiLight} seed={i + 1} variant={l.render ?? 'ascii'} ink={l.ink} tone={l.tone} toneLight={l.toneLight} churn={churnForDepth(l.z)} glitch={l.glitch} fray={l.fray} onSweep={l.sweep ? onSweep : undefined} sweepBand={l.sweep ? SWEEP_BAND : undefined} frames={l.frames} frameCols={l.frameCols} onFrames={onFramesFor.get(l.id)} />
-                      </div>
-                    )}
-                    {l.mask && l.kind !== 'spark' && (
-                      <div className={`hl-art${l.idle ? ` idle-${l.idle}` : ''}`}>
-                        <div
-                          className={`hl-ink${l.maskLight ? ' theme-dark-only' : ''}`}
-                          style={{ backgroundColor: l.tone, WebkitMaskImage: l.mask, maskImage: l.mask }}
-                        />
-                        {l.maskLight && (
-                          <div
-                            className="hl-ink theme-light-only"
-                            style={{ backgroundColor: l.toneLight, WebkitMaskImage: l.maskLight, maskImage: l.maskLight }}
-                          />
-                        )}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
+            {LAYERS.map((l, i) => (l.invert ? null : renderLayer(l, i)))}
           </div>
-
+          <div ref={nearRef} className="hero-scene hero-scene-invert">
+            {LAYERS.map((l, i) => (l.invert === 'near' ? renderLayer(l, i) : null))}
+          </div>
         </div>
 
 
@@ -1511,6 +1483,16 @@ export default function Hero() {
           --floor-ink: #34332a;
           /* The small type over the scene: lilac by day, olive by night. */
           --hero-small: #cfcbd3;
+          /* The inverting ink, for the figures and the candle frieze (see
+             hero-scene-invert). Never seen as itself: what shows is the
+             difference between it and the sky. */
+          --invert-ink: #f0dcc4;
+          /* The lamp behind the brain, core to edge. Light by day, so the brain
+             inverts to dark; a pool of darkness by night, so it comes out lit. */
+          --lamp-1: 236 234 236;
+          --lamp-2: 232 229 231;
+          --lamp-3: 224 219 219;
+          --lamp-4: 214 208 200;
         }
         :root[data-theme='dark'] .hero {
           --fg: #e6d9c6;
@@ -1518,6 +1500,11 @@ export default function Hero() {
           --accent: #d8641f;
           --floor-ink: #643620;
           --hero-small: #d3cc98;
+          --invert-ink: #f7ac67;
+          --lamp-1: 22 12 7;
+          --lamp-2: 24 14 8;
+          --lamp-3: 28 16 10;
+          --lamp-4: 32 19 11;
         }
         .field-tone-sky {
           --f0: #23221b;
@@ -1555,6 +1542,15 @@ export default function Hero() {
           .hero-scene {
             ${handOffsets()}
           }
+        }
+        .hero-scene-invert {
+          mix-blend-mode: difference;
+          pointer-events: none;
+        }
+        /* A spark shares its scene with the figures and wears their ink, so it
+           would vanish in front of one. It inverts them as well. */
+        .hero-scene-invert .hl-mote {
+          mix-blend-mode: difference;
         }
         @media (max-width: 640px) {
           .hero-scene {
@@ -1614,35 +1610,6 @@ export default function Hero() {
           mask-size: 100% 100%;
           -webkit-mask-repeat: no-repeat;
           mask-repeat: no-repeat;
-        }
-        /* The devil's flame in his own ink, thinned, under his linework:
-           left clear it could not be seen. No colour of its own. */
-        .hl-back,
-        .hl-tint {
-          position: absolute;
-          inset: 0;
-          -webkit-mask-repeat: no-repeat;
-          mask-repeat: no-repeat;
-          -webkit-mask-position: 0 0;
-          mask-position: 0 0;
-        }
-        .hl-back {
-          background: var(--bg);
-          opacity: calc(0.72 * var(--haze, 1)); /* --haze: see AIR */
-        }
-        .hl-tint {
-          background: var(--fg);
-          opacity: 0.16;
-        }
-        .hl-back-night {
-          display: none;
-        }
-        :root[data-theme='dark'] .hl-back {
-          display: block;
-          background: #b03c0d;
-        }
-        :root[data-theme='dark'] .hl-tint {
-          display: none;
         }
         .theme-light-only {
           display: none;
@@ -1741,20 +1708,19 @@ export default function Hero() {
           background: radial-gradient(ellipse 62% 58% at 50% 40%, color-mix(in srgb, var(--accent) 34%, transparent), transparent 72%);
           animation: hl-flicker 5.2s ease-in-out infinite;
         }
-        /* The lamp is a pale sun, for the brain to stand against. By day only: the
-           brain is pale at night and would vanish into it. */
+        /* The lamp is a pale sun by day and its opposite by night, a pool of
+           darkness: the brain turns over against either. Kept to the brain's own width: over the
+           creatures it greys the sky, and a mid tone inverts to itself, so
+           they would sink into it. */
         .hl-halo {
-          background: radial-gradient(ellipse 50% 50% at 50% 48%,
-            rgba(236, 234, 236, 0.96) 0%,
-            rgba(232, 229, 231, 0.92) 30%,
-            rgba(224, 219, 219, 0.72) 45%,
-            rgba(214, 208, 200, 0.4) 62%,
-            rgba(214, 208, 200, 0.14) 80%,
+          background: radial-gradient(ellipse 35% 35% at 50% 48%,
+            rgb(var(--lamp-1) / 0.96) 0%,
+            rgb(var(--lamp-2) / 0.92) 30%,
+            rgb(var(--lamp-3) / 0.72) 45%,
+            rgb(var(--lamp-4) / 0.4) 62%,
+            rgb(var(--lamp-4) / 0.14) 80%,
             transparent 100%);
           animation: none;
-        }
-        :root[data-theme='dark'] .hl-halo {
-          display: none;
         }
         /* The ground. A canvas across the frame, drawn per pixel by
            lib/floor.ts — see that file for why it is not a tilted div any
